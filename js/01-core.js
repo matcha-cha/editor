@@ -159,6 +159,7 @@ function persist() {
     localStorage.setItem("excerpt-presets-v1", JSON.stringify(presets));
     $("status").textContent = "브라우저에 자동 저장됨";
     persist.warned = false;
+    if (typeof archiveAutosave === "function") archiveAutosave();
   } catch (e) {
     $("status").textContent = "저장 공간 부족 · 자동 저장 안 됨";
     if (!persist.warned) notice("브라우저 저장 공간이 부족해 자동 저장이 멈췄어요. 사진 수를 줄이거나 지금 이미지를 저장해 두세요.");
@@ -462,15 +463,35 @@ async function storeMedia(blob) {
   }
   return blobToDataURL(blob);
 }
-function mediaRefs() {
+/* 발췌 보관함 (IndexedDB): 작업 하나하나를 문서로 보관. 사진 정리할 때 보관함 문서가 쓰는 사진도 지키려고 여기서 연다 */
+const archiveDB = new Promise((resolve) => {
+  try {
+    let r = indexedDB.open("excerpt-archive", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("docs", { keyPath: "id" });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => resolve(null);
+  } catch (e) {
+    resolve(null);
+  }
+});
+async function archiveAll() {
+  let db = await archiveDB;
+  if (!db) return null;
+  return idbReq(db.transaction("docs").objectStore("docs").getAll());
+}
+function mediaRefs(docs = []) {
   let refs = new Set(),
     addStyle = (st) => {
       (st?.characters || []).forEach((c) => c.avatar && refs.add(c.avatar));
       if (st?.bgImage) refs.add(st.bgImage);
+    },
+    addState = (st) => {
+      (st?.photos || []).forEach((x) => x?.src && refs.add(x.src));
+      addStyle(st?.style);
     };
-  photoList().forEach((x) => refs.add(x.src));
-  addStyle(state.style);
+  addState(state);
   presets.forEach((p) => addStyle(p.style));
+  docs.forEach((d) => addState(d.state));
   return refs;
 }
 async function initMedia() {
@@ -495,9 +516,10 @@ async function initMedia() {
     for (let c of state.style.characters) await migrate(c, "avatar");
     await migrate(state.style, "bgImage");
     for (let p of presets) for (let c of p.style?.characters || []) await migrate(c, "avatar");
-    // 어디에서도 쓰지 않는 사진은 정리
-    let refs = mediaRefs();
-    for (let id of [...mediaBlobs.keys()])
+    // 어디에서도(지금 작업·프리셋·보관함) 쓰지 않는 사진은 정리. 보관함을 못 읽으면 지우지 않는다
+    let docs = await archiveAll().catch(() => null),
+      refs = docs ? mediaRefs(docs) : null;
+    if (refs) for (let id of [...mediaBlobs.keys()])
       if (!refs.has("idb:" + id)) {
         db.transaction("media", "readwrite").objectStore("media").delete(id);
         URL.revokeObjectURL(mediaURLs.get(id));

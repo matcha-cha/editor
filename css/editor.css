@@ -2807,3 +2807,83 @@ body.dark .help:focus-visible::after {
 .guide-tabs dd {
   margin: 0;
 }
+
+/* ───────── 발췌 보관함 ───────── */
+.archive-dialog {
+  width: min(600px, calc(100vw - 32px));
+}
+.archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+  max-height: 46vh;
+  overflow: auto;
+}
+.archive-item {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--line) 50%, transparent);
+}
+.archive-item.current {
+  background: color-mix(in srgb, var(--accent) 45%, transparent);
+}
+.archive-main {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.archive-main b {
+  font-size: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.archive-main small {
+  font-size: 11px;
+  opacity: 0.75;
+}
+.archive-preview {
+  font-size: 12px;
+  opacity: 0.85;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.archive-tag {
+  align-self: flex-start;
+  font-size: 10px;
+  padding: 1px 6px;
+  border: 1px solid var(--ink);
+  margin: 2px 0;
+}
+.archive-actions {
+  display: flex;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.archive-actions button {
+  font-size: 12px;
+  padding: 6px 8px;
+}
+.archive-empty {
+  padding: 18px 4px;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.archive-storage {
+  font-size: 11px;
+}
+@media (max-width: 560px) {
+  .archive-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .archive-actions button {
+    flex: 1;
+  }
+}
