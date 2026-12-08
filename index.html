@@ -2271,6 +2271,62 @@ h1.logo {
   writing-mode: horizontal-tb;
 }
 
+/* 넘침 안내: 다른 버튼처럼 각진 칩 하나로 (왼쪽 안내 + 오른쪽 버튼) */
+.page-nav #overflowNote {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  border: 1px solid #b9543a;
+  border-radius: 2px;
+  overflow: hidden;
+  color: #9c4229;
+  font-size: 11px;
+}
+.page-nav #overflowNote[hidden] {
+  display: none;
+}
+.page-nav #overflowNote .ov-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+  background: #b9543a14;
+  white-space: nowrap;
+}
+.page-nav #overflowNote .ov-label i {
+  display: inline-grid;
+  place-items: center;
+  width: 13px;
+  height: 13px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 9px/1 system-ui, sans-serif;
+  font-style: normal;
+}
+.page-nav #overflowNote button {
+  min-height: 24px;
+  padding: 2px 9px;
+  border: 0;
+  border-left: 1px solid #b9543a;
+  border-radius: 0;
+  background: #b9543a;
+  color: #fff;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.page-nav #overflowNote button:hover {
+  background: #9c4229;
+}
+body.dark .page-nav #overflowNote {
+  color: #f2a48c;
+  border-color: #e0876d;
+}
+body.dark .page-nav #overflowNote button {
+  background: #e0876d;
+  border-color: #e0876d;
+  color: #1c231d;
+}
+
 /* ───────── 문단 도구막대 (미리보기에서 문단에 마우스를 올리거나 선택했을 때) ───────── */
 #paper .para-tools {
   bottom: calc(100% + 6px);
@@ -2658,6 +2714,8 @@ const defaults = {
   bgDim: 45,
   canvasHeight: 1350,
   bgArea: "full",
+  bgSizeMode: "auto",
+  bgAspect: 0,
   bgSize: 45,
   bgHeight: 320,
   bgFit: "cover",
@@ -3769,6 +3827,8 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
   if (natural) root.dataset.natural = "1";
   root.className = "paper";
   root.setAttribute("lang", "ko");
+  delete root.dataset.art;
+  delete root.dataset.natural;
   root.style.cssText = "";
   Object.assign(root.style, {
     width: s.width + "px",
@@ -3821,6 +3881,16 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
         cap = area[0].toUpperCase() + area.slice(1);
       Object.assign(im.style, { position: "absolute", [area]: "0", [side ? "top" : "left"]: "0", [side ? "width" : "height"]: size + "px", [side ? "height" : "width"]: "100%" });
       root.style["padding" + cap] = size + (side ? s.padding : s[area === "top" ? "top" : "bottom"]) + "px";
+      if ((s.bgSizeMode || "auto") === "auto") {
+        // 자동: 글 영역은 원래 폭 그대로 두고, 사진을 원래 비율대로 옆(또는 위·아래)에 붙인다 → 크기는 조판 뒤 fitIllustration에서
+        root.dataset.art = area;
+        root.style["padding" + cap] = (side ? s.padding : s[area === "top" ? "top" : "bottom"]) + "px";
+        im.onload = () => {
+          if (!root.isConnected) return;
+          fitIllustration(root);
+          if (root.id === "paper") layoutPreview();
+        };
+      }
     }
     root.append(bg);
   }
@@ -4052,11 +4122,15 @@ function backgroundPanel() {
           ["bottom", "아래쪽 띠 · 글은 위"],
           ["full", "페이지 전체 배경 (글 아래)"],
         ]) +
-        (!pageHeight() && (area === "left" || area === "right")
-          ? '<button type="button" data-canvas="1200x675" class="divider-add">가로형 캔버스(16:9)로 맞추기</button>'
+
+        (area !== "full"
+          ? select("bgSizeMode", "칸 크기" + help("자동: 글 영역은 그대로 두고 사진을 원래 비율대로 붙여 캔버스를 넓혀요. 직접: 칸 크기를 정하고 사진은 칸에 맞춰 잘려요."), [
+              ["auto", "자동 (사진 원래 비율, 글은 그대로)"],
+              ["manual", "직접 조절"],
+            ])
           : "") +
-        (area === "left" || area === "right" ? range("bgSize", "칸 너비 (%)", 15, 75, 1) : "") +
-        (area === "top" || area === "bottom" ? range("bgHeight", "띠 높이 (px)", 60, 1400, 10) : "") +
+        ((s.bgSizeMode || "auto") === "manual" && (area === "left" || area === "right") ? range("bgSize", "칸 너비 (%)", 15, 75, 1) : "") +
+        ((s.bgSizeMode || "auto") === "manual" && (area === "top" || area === "bottom") ? range("bgHeight", "띠 높이 (px)", 60, 1400, 10) : "") +
         select("bgFit", "채우기", [
           ["cover", "칸을 꽉 채우기 (넘치는 부분 잘림)"],
           ["contain", "사진 전체 보이기"],
@@ -4270,6 +4344,31 @@ function checkOverflow() {
     over = !!pageHeight() && w && w.offsetHeight > p.clientHeight - s.top - s.bottom + 1;
   note.hidden = !over;
 }
+/* 삽화 칸 자동 크기: 지금 글 높이(또는 페이지 폭)에 맞춰 사진을 원래 비율대로 붙이고 그만큼 캔버스를 넓힌다 (문서에 붙은 뒤 호출) */
+function fitIllustration(root) {
+  const s = state.style,
+    area = root.dataset.art;
+  if (!area) return;
+  let im = root.querySelector(".page-bg img"),
+    aspect = s.bgAspect || (im?.naturalWidth ? im.naturalWidth / im.naturalHeight : 0.75),
+    side = area === "left" || area === "right",
+    cap = area[0].toUpperCase() + area.slice(1),
+    fixed = pageHeight();
+  if (side) {
+    // 칸 폭 = 글 높이 × 사진 비율. 너무 넓어지면 상한에서 멈추고, 사진은 자르지 않고 원래 비율로 칸 가운데에 세운다
+    let h = root.offsetHeight,
+      cap = fixed ? s.width * 0.6 : s.width,
+      w = Math.round(Math.min(h * aspect, cap)),
+      ih = Math.min(h, Math.round(w / aspect));
+    if (!fixed) root.style.width = s.width + w + "px";
+    root.style["padding" + (area === "left" ? "Left" : "Right")] = w + s.padding + "px";
+    Object.assign(im.style, { width: w + "px", height: ih + "px", top: Math.round((h - ih) / 2) + "px" });
+  } else {
+    let h = Math.round(Math.min(s.width / aspect, s.width * 1.5));
+    root.style["padding" + cap] = h + s[area] + "px";
+    im.style.height = h + "px";
+  }
+}
 /* 축소한 HTML 블록은 transform이 높이를 줄이지 않으므로, 실제 높이에 맞춰 바깥 높이를 정한다 (문서에 붙은 뒤 호출) */
 function fitHtmlBlocks(root) {
   for (let o of root.querySelectorAll(".html-block[data-scale]")) {
@@ -4385,6 +4484,7 @@ function render() {
   p.classList.toggle("framed", !s.border);
   fitHtmlBlocks(p);
   fitVertical(p);
+  fitIllustration(p);
   previewSize = "";
   layoutPreview();
   updatePages();
@@ -4936,7 +5036,9 @@ $("controls").addEventListener("change", async (e) => {
     if (!el.files[0]) return;
     try {
       if (!state.style.bgImage && (state.style.bgArea || "full") === "full") state.style.bgArea = "left";
-      state.style.bgImage = (await readPhoto(el.files[0], 1600)).src;
+      let ph = await readPhoto(el.files[0], 1600);
+      state.style.bgImage = ph.src;
+      state.style.bgAspect = ph.aspect;
     } catch (err) {
       notice("사진을 읽지 못했어요.");
       return;
@@ -5128,18 +5230,13 @@ $("controls").addEventListener("click", (e) => {
     // 사진을 페이지 한쪽을 꽉 채우는 삽화 칸으로 바꾼다 (글은 반대쪽에)
     let x = photoList().find((x) => x.id === selectedPhoto);
     if (!x) return;
-    Object.assign(state.style, { bgImage: x.src, bgArea: btn.dataset.photoArt, bgFit: "cover", bgPos: "center" });
-    state.style.bgSize ??= 45;
-    if (!pageHeight()) {
-      state.style.ratio = "16:9";
-      state.style.valign = "center";
-    }
+    Object.assign(state.style, { bgImage: x.src, bgArea: btn.dataset.photoArt, bgFit: "cover", bgPos: "center", bgSizeMode: "auto", bgAspect: x.crop || x.aspect || 0 });
     state.photos = photoList().filter((p) => p.id !== x.id);
     selectedPhoto = null;
     choose("art");
     render();
     commit();
-    notice("사진을 " + (btn.dataset.photoArt === "left" ? "왼쪽" : "오른쪽") + " 삽화 칸으로 옮겼어요. 칸 너비와 캔버스 비율은 여기서 조절해요.");
+    notice("사진을 " + (btn.dataset.photoArt === "left" ? "왼쪽" : "오른쪽") + " 삽화로 옮겼어요. 글은 그대로 두고 사진 비율대로 옆에 붙였어요.");
     return;
   }
   if (btn?.dataset.photoMove) {
@@ -5635,7 +5732,7 @@ const resetGroups = {
   "type:color": ["color", "background", "quoteColor", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
   dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
-  "insert:art": ["bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos"],
+  "insert:art": ["bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
   "design:decor": ["pageLabel", "pageAlign", "border", "radius", "watermark", "markPos"],
@@ -6038,6 +6135,7 @@ async function makePageImage(page, scale, format) {
     await Promise.all([...root.querySelectorAll("img")].map((im) => im.decode?.().catch(() => {})));
     fitHtmlBlocks(root);
     fitVertical(root);
+    fitIllustration(root);
     let rect = root.getBoundingClientRect(),
       w = Math.ceil(rect.width),
       h = Math.ceil(rect.height);
@@ -6261,7 +6359,7 @@ $("startupNotice").hidden = true;
   let note = document.createElement("span");
   note.id = "overflowNote";
   note.hidden = true;
-  note.innerHTML = '글이 넘쳐요 <button type="button" id="overflowSplit">넘친 부분 다음 장으로</button>';
+  note.innerHTML = '<span class="ov-label"><i aria-hidden="true">!</i>글이 넘쳐요</span><button type="button" id="overflowSplit">다음 장으로 나누기</button>';
   document.querySelector(".page-nav").append(note);
   $("overflowSplit").onclick = runAutoSplit;
   let t = document.createElement("button");
