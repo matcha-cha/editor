@@ -12,7 +12,7 @@ async def main():
         await pg.wait_for_timeout(600)
         check("first run shows help", await pg.evaluate("() => !!document.querySelector('#helpDialog[open]')"))
         await pg.screenshot(path="out/guide_help.png")
-        await pg.click("#helpClose")
+        await pg.click("#helpClose"); await pg.wait_for_timeout(200)
         check("help closes + remembered", await pg.evaluate("() => !document.querySelector('#helpDialog[open]') && localStorage.getItem('excerpt-guide-v1')==='seen'"))
         check("empty state visible", await pg.is_visible("#emptyState"))
         await pg.screenshot(path="out/guide_empty.png")

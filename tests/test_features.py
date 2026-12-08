@@ -103,6 +103,7 @@ async def desktop_tests(p):
 
     # ── 마우스로 문단 끌어 옮기기 (grip) ──
     await setup(pg)
+    await pg.mouse.move(2, 2)  # 앞 단계의 마우스 위치 때문에 다른 문단 막대가 떠 있지 않게
     await pg.hover("#paper p[data-para-index='0']")
     grip = await pg.locator("#paper p[data-para-index='0'] .grip").bounding_box()
     dst = await pg.locator("#paper p[data-para-index='2']").bounding_box()
