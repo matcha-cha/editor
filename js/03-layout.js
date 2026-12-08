@@ -723,12 +723,22 @@ function addParaTools(para, idx) {
     tools.append(x);
   };
   let broken = (state.pageBreaks || []).includes(idx);
-  // [화자] | [↑][↓][⠿] | [새 장][×] — 짧은 표시는 툴바, 긴 이름(data-long)은 모바일 막대와 설명에 쓴다
+  // [⠿](막대 왼쪽 바깥 별도 칸) [화자] | [↑][↓] | [새 장][×] — 긴 이름(data-long)은 모바일 막대와 설명에 쓴다
+  let grip = document.createElement("button");
+  grip.type = "button";
+  grip.textContent = "⠿";
+  grip.title = "끌어서 문단 이동";
+  grip.setAttribute("aria-label", "끌어서 문단 이동");
+  grip.className = "grip grip-out";
+  grip.onpointerdown = (e) => {
+    e.stopPropagation();
+    armDrag(e, { kind: "para", from: idx, el: para });
+  };
+  tools.prepend(grip);
   sep();
   for (let item of [
     ["↑", "위로", () => movePara(idx, idx - 1)],
     ["↓", "아래로", () => movePara(idx, idx + 1)],
-    ["⠿", "끌어서 이동", null, "grip"],
     null,
     [broken ? "장 합치기" : "새 장", broken ? "장 합치기" : "여기서 새 장", () => toggleBreak(idx), "text-btn"],
     ["×", "문단 삭제", () => deletePara(idx), "danger"],
