@@ -1738,6 +1738,126 @@ select option {
   opacity: 0.8;
   line-height: 1.5;
 }
+/* 도움말 ! 아이콘: 마우스를 올리거나 누르면 설명 */
+.help {
+  display: inline-grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  margin-left: 5px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font: 700 10px/1 system-ui, sans-serif;
+  vertical-align: 1px;
+  cursor: help;
+  position: relative;
+  opacity: 0.75;
+}
+.help:hover,
+.help:focus-visible {
+  opacity: 1;
+}
+.help:hover::after,
+.help:focus-visible::after {
+  content: attr(data-help);
+  position: absolute;
+  left: -4px;
+  top: calc(100% + 6px);
+  z-index: 30;
+  width: max-content;
+  max-width: 210px;
+  padding: 7px 9px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 400 12px/1.45 system-ui, sans-serif;
+  letter-spacing: 0;
+  white-space: normal;
+  text-align: left;
+  box-shadow: 2px 3px 0 #0002;
+}
+.inactive .field {
+  opacity: 0.5;
+}
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.color-row button {
+  font-size: 11px;
+  min-height: 26px;
+  padding: 2px 7px;
+}
+.color-row .mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+}
+.swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 6px 0 2px;
+}
+.swatch {
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #fff6;
+}
+.settings h4.sub {
+  font-size: 12px;
+  margin: 14px 0 4px;
+}
+.mark-opacity {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 12px;
+}
+.mark-opacity {
+  white-space: nowrap;
+}
+.mark-opacity input {
+  flex: 1;
+  min-width: 0;
+}
+#controls [data-mark="highlight"] {
+  margin-bottom: 18px;
+}
+.photo-size input[type="range"] {
+  flex: 1;
+  margin: 0 8px;
+}
+.photo-size input[type="number"] {
+  width: 64px;
+}
+#paper .photo-handle.corner {
+  left: auto;
+  top: auto;
+  right: 0;
+  bottom: 0;
+  width: 14px;
+  height: 14px;
+  transform: none;
+  cursor: nwse-resize;
+}
+@media (max-width: 760px) {
+  .swatch {
+    width: 26px;
+    height: 26px;
+  }
+  #paper .photo-handle.corner {
+    width: 20px;
+    height: 20px;
+  }
+}
 /* 숫자 조절: 슬라이더 + −/+ (길게 누르면 연속) */
 .range {
   grid-template-columns: minmax(0, 1fr) auto;
@@ -2094,6 +2214,9 @@ const defaults = {
   speakerMode: "inline",
   ratio: "auto",
   valign: "center",
+  quoteColor: "",
+  parenColor: "",
+  parenSize: 100,
   tcy: false,
   creditBook: "",
   creditAuthor: "",
@@ -2230,7 +2353,7 @@ function oldSegments() {
   matches().forEach((m, i) => {
     if (m.index > pos) out.push({ text: state.text.slice(pos, m.index), color: state.style.color });
     let c = state.style.characters.find((c) => c.id === state.assign[i]);
-    out.push({ text: m[0], color: c?.color || state.style.color });
+    out.push({ text: m[0], color: c?.color || state.style.quoteColor || state.style.color });
     pos = m.index + m[0].length;
   });
   if (pos < state.text.length) out.push({ text: state.text.slice(pos), color: state.style.color });
@@ -2401,7 +2524,8 @@ document.addEventListener("click", (e) => {
     syncMobilePara();
   }
 });
-let markColor = "#f2d76b",
+let textMarkColor = "#b4442f",
+  markColor = "#f2d76b",
   markOpacity = 0.65,
   markMode = "full";
 let customFonts = [],
@@ -2569,7 +2693,8 @@ function segments(interactive = true) {
   let paras = state.text.split(/(\n\n+)/);
   let old = oldSegments(),
     colors = [],
-    quoteRanges = matches().map((m) => [m.index, m.index + m[0].length]);
+    quoteRanges = matches().map((m) => [m.index, m.index + m[0].length]),
+    parenRanges = [...state.text.matchAll(/\([^()\n]*\)|（[^（）\n]*）/g)].map((m) => [m.index, m.index + m[0].length]);
   for (let seg of old) for (let i = 0; i < seg.text.length; i++) colors.push(seg.color);
   for (let part of paras) {
     if (/^\n\n+$/.test(part)) {
@@ -2610,7 +2735,9 @@ function segments(interactive = true) {
       let t = String.fromCodePoint(part.codePointAt(i)),
         at = offset + i,
         mask = (state.masks || []).find((m) => m.start <= at && m.end > at)?.kind || "",
-        color = id === "narration" ? state.style.color : c?.color || colors[at] || state.style.color;
+        color = id === "narration" ? state.style.color : c?.color || colors[at] || state.style.color,
+        paren = parenRanges.some(([a, b]) => at >= a && at < b);
+      if (paren && state.style.parenColor) color = state.style.parenColor;
       if (visible && !visible.has(i)) {
         i += t.length;
         continue;
@@ -2626,7 +2753,7 @@ function segments(interactive = true) {
       let marks = (state.marks || []).filter((m) => m.start <= at && m.end > at),
         picked = interactive && !!selection && at >= selection.start && at < selection.end,
         dialogue = id !== "narration" && (!!c || !!d || quoteRanges.some(([a, b]) => at >= a && at < b)),
-        markKey = JSON.stringify(marks) + picked + dialogue;
+        markKey = JSON.stringify(marks) + picked + dialogue + paren;
       let prev = out[out.length - 1];
       if (
         prev &&
@@ -2637,7 +2764,7 @@ function segments(interactive = true) {
         !/\n\n/.test(prev.text)
       )
         prev.text += t;
-      else out.push({ text: t, color, mask, start: at, marks, markKey, picked, dialogue });
+      else out.push({ text: t, color, mask, start: at, marks, markKey, picked, dialogue, paren });
       i += t.length;
     }
     offset += part.length;
@@ -2661,7 +2788,7 @@ function applyPartialFont(v) {
   panel();
   commit();
 }
-function markSelection(kind) {
+function markSelection(kind, keep = false) {
   captureSelection();
   if (!selection) {
     notice("미리보기에서 글자를 먼저 선택하세요");
@@ -2675,11 +2802,12 @@ function markSelection(kind) {
       ? [m]
       : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
   );
-  if (key) state.marks.push({ start, end, kind: key, color: markColor, opacity: markOpacity, mode: markMode });
-  selection = null;
+  if (key) state.marks.push({ start, end, kind: key, color: key === "color" ? textMarkColor : markColor, opacity: markOpacity, mode: markMode });
+  // keep: 색·모양을 계속 바꿔 보는 중이면 선택을 유지해 바로바로 다시 적용되게 한다
+  if (!keep) selection = null;
   window.getSelection()?.removeAllRanges();
   render();
-  commit();
+  if (!keep) commit();
 }
 function captureSelection() {
   let sel = window.getSelection();
@@ -2867,7 +2995,7 @@ function photoNode(x, interactive) {
   box.dataset.photoId = x.id;
   box.classList.add("is-movable");
   if (selectedPhoto === x.id) box.classList.add("photo-selected");
-  for (let edge of ["left", "right", "top", "bottom"]) {
+  for (let edge of ["left", "right", "top", "bottom", "corner"]) {
     let h = document.createElement("span");
     h.className = "photo-handle " + edge;
     h.onpointerdown = (e) => {
@@ -2882,6 +3010,17 @@ function photoNode(x, interactive) {
       h.onpointermove = (ev) => {
         let w = rect.width,
           ht = rect.height;
+        if (edge === "corner") {
+          // 모서리: 비율은 그대로 두고 크기만 바꾼다
+          let ar = rect.width / rect.height,
+            dx = ev.clientX - startX,
+            dy = (ev.clientY - startY) * ar,
+            d = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+          w = Math.max(parentWidth * 0.1, Math.min(parentWidth, rect.width + d));
+          x.width = Math.max(10, Math.min(100, (oldWidth * w) / rect.width));
+          box.style.width = x.width + "%";
+          return;
+        }
         if (edge === "left" || edge === "right") {
           w = Math.max(parentWidth * 0.1, Math.min(parentWidth, rect.width + (ev.clientX - startX) * (edge === "left" ? -1 : 1)));
           x.width = Math.max(10, Math.min(100, (oldWidth * w) / rect.width));
@@ -3265,7 +3404,9 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       {
         let span = document.createElement("span");
         span.style.color = seg.color;
-        if (seg.dialogue) span.style.fontSize = (textPt("dialoguePt") * 4) / 3 + "px";
+        let px = seg.dialogue ? (textPt("dialoguePt") * 4) / 3 : s.size;
+        if (seg.paren && (s.parenSize ?? 100) !== 100) px = (px * s.parenSize) / 100;
+        if (seg.dialogue || px !== s.size) span.style.fontSize = px + "px";
         span.textContent = part;
         span.dataset.offset = offset;
         if (tcy) span.classList.add("tcy");
@@ -3351,6 +3492,31 @@ function creditText() {
     return [author, b + (pub ? "(" + pub + ")" : ""), page ? page.replace(/^p\.?\s*/i, "") + "쪽" : ""].filter(Boolean).join(", ");
   if (s.creditFormat === "short") return "— " + [author, b].filter(Boolean).join(", ");
   return [b, author, pub, page ? "p." + page.replace(/^p\.?\s*/i, "") : ""].filter(Boolean).join(", ");
+}
+function colorsPanel() {
+  const s = state.style;
+  detectSpeakers();
+  return (
+    '<p class="hint">이 문서에서 쓰는 색을 한곳에 모았어요. 다른 탭의 색 칸과 같은 설정이라, 어디서 바꾸든 함께 바뀌어요.</p>' +
+    '<div class="group"><h3>글</h3>' +
+    color("color", "본문(지문)") +
+    color("background", "배경") +
+    color("quoteColor", "대사 기본" + help("인물을 지정하지 않은 따옴표 대사의 색이에요."), s.color, true) +
+    color("parenColor", "괄호 안" + help("괄호 ( ) 안 글자의 색이에요."), s.color, true) +
+    "</div>" +
+    '<div class="group"><h3>인물</h3>' +
+    s.characters
+      .map(
+        (c) =>
+          `<div class="field"><label>${esc(c.name)}</label><div class="color-row"><label class="mini">이름 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label class="mini">대사 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div></div>`,
+      )
+      .join("") +
+    "</div>" +
+    '<div class="group"><h3>부분 서식 기본색</h3>' +
+    field("부분 글자색", '<input type="color" id="textMarkColor" aria-label="부분 글자색">' + swatches("textMarkColor")) +
+    field("형광펜", '<input type="color" id="markColor" aria-label="형광펜 색">' + swatches("markColor")) +
+    '<p class="hint">글자를 선택한 상태라면 여기서 바꿔도 바로 적용돼요.</p></div>'
+  );
 }
 function backgroundPanel() {
   const s = state.style;
@@ -3550,27 +3716,57 @@ function render() {
 function field(label, html) {
   return `<div class="field"><label>${label}</label><div>${html}</div></div>`;
 }
+// 이름에 도움말 아이콘(HTML)이 섞여 있어도 속성에는 글자만 들어가게
+function plain(label) {
+  return esc(String(label).replace(/<[^>]*>/g, "").trim());
+}
 function range(k, label, min, max, step) {
   let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePt" || k === "speakerPt" ? Math.round(textPt(k) * 2) / 2 : 0);
   return field(
     label,
-    `<div class="range"><input aria-label="${label}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><div class="stepper"><button type="button" data-step="${k}" data-dir="-1" aria-label="${label} 줄이기">−</button><input aria-label="${label} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><button type="button" data-step="${k}" data-dir="1" aria-label="${label} 늘리기">+</button></div></div>`,
+    `<div class="range"><input aria-label="${plain(label)}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><div class="stepper"><button type="button" data-step="${k}" data-dir="-1" aria-label="${plain(label)} 줄이기">−</button><input aria-label="${plain(label)} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><button type="button" data-step="${k}" data-dir="1" aria-label="${plain(label)} 늘리기">+</button></div></div>`,
   );
 }
 function select(k, label, opts) {
   return field(
     label,
-    `<select aria-label="${label}" data-key="${k}">${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(state.style[k]) === String(v) ? "selected" : ""}>${n}</option>`).join("")}</select>`,
+    `<select aria-label="${plain(label)}" data-key="${k}">${opts.map(([v, n]) => `<option value="${esc(v)}" ${String(state.style[k]) === String(v) ? "selected" : ""}>${n}</option>`).join("")}</select>`,
   );
 }
-function color(k, label) {
+function color(k, label, fallback, resettable) {
+  let v = state.style[k] || fallback || "#000000",
+    own = !!state.style[k];
   return field(
     label,
-    `<div style="display:flex;align-items:center;gap:8px"><input aria-label="${label}" type="color" data-key="${k}" value="${state.style[k]}"><span class="mono" data-color-label="${k}">${state.style[k]}</span></div>`,
+    `<div class="color-row"><input aria-label="${plain(label)}" type="color" data-key="${k}" value="${v}"><span class="mono" data-color-label="${k}">${resettable && !own ? "본문과 같게" : v}</span>${resettable && own ? `<button type="button" data-color-reset="${k}">기본으로</button>` : ""}</div>` +
+      swatches(k),
   );
 }
+/* 이 문서에서 쓰는 색 견본: 어느 색 칸에서든 눌러서 같은 색을 고를 수 있게 */
+function docColors() {
+  const s = state.style;
+  let list = [s.color, s.background, s.quoteColor, s.parenColor, textMarkColor, markColor];
+  for (let c of s.characters) list.push(c.color, c.nameColor);
+  for (let m of state.marks || []) if (m.color) list.push(m.color);
+  return [...new Set(list.filter((c) => /^#[0-9a-f]{6}$/i.test(c || "")).map((c) => c.toLowerCase()))].slice(0, 14);
+}
+function swatches(target) {
+  return (
+    `<div class="swatches" role="group" aria-label="문서 색 견본">` +
+    docColors()
+      .map((c) => `<button type="button" class="swatch" data-swatch="${c}" data-for="${target}" style="background:${c}" aria-label="${c}"></button>`)
+      .join("") +
+    "</div>"
+  );
+}
+function help(text) {
+  return `<span class="help" tabindex="0" role="button" aria-label="도움말: ${esc(text)}" data-help="${esc(text)}">!</span>`;
+}
+function inactive(off, html) {
+  return off ? `<div class="inactive">${html}</div>` : html;
+}
 function textfield(k, label) {
-  return field(label, `<input style="width:100%" aria-label="${label}" data-key="${k}" type="text" value="${esc(state.style[k])}">`);
+  return field(label, `<input style="width:100%" aria-label="${plain(label)}" data-key="${k}" type="text" value="${esc(state.style[k])}">`);
 }
 function toggle(k, label) {
   return `<label style="display:inline-flex;align-items:center;gap:5px;margin-right:15px"><input type="checkbox" data-key="${k}" ${state.style[k] ? "checked" : ""}>${label}</label>`;
@@ -3676,11 +3872,17 @@ function sectionHTML(t) {
       range("size", "크기", 10, 64, 1) +
       range("spacing", "자간", -5, 10, 0.1) +
       range("line", "행간", 1, 3, 0.05) +
-      range("widthScale", "장평", 70, 130, 1) +
+      range("widthScale", "장평" + help("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게."), 70, 130, 1) +
       color("color", "글자색") +
       toggle("bold", "굵게") +
       toggle("italic", "기울임") +
-      `<details class="group" ${advancedOpen ? "open" : ""}><summary>고급 설정</summary>${range("word", "어간", -5, 20, 0.5)}</details>`;
+      '<div class="group"><h3>괄호 ( ) 안 글자' +
+      help("번역 병기나 속마음처럼 괄호로 묶인 부분만 색과 크기를 따로 정해요.") +
+      "</h3>" +
+      color("parenColor", "글자색", s.color, true) +
+      range("parenSize", "크기 (%)", 50, 150, 1) +
+      "</div>" +
+      `<details class="group" ${advancedOpen ? "open" : ""}><summary>고급 설정</summary>${range("word", "어간" + help("단어와 단어 사이 간격이에요."), -5, 20, 0.5)}</details>`;
   }
   if (t === "images") {
     let x = photoList().find((x) => x.id === selectedPhoto);
@@ -3725,7 +3927,8 @@ function sectionHTML(t) {
           ["wrap-left", "왼쪽 · 글 감싸기"],
           ["wrap-right", "오른쪽 · 글 감싸기"],
         ]) +
-        num("width", "너비 (%)", 10, 100) +
+        `<label class="photo-field photo-size">크기 (%)<input type="range" data-photo-key="width" min="10" max="100" step="1" value="${Math.round(x.width)}" aria-label="사진 크기"><input type="number" data-photo-key="width" min="10" max="100" value="${Math.round(x.width)}" aria-label="사진 크기 수치"></label>` +
+        '<p class="hint">크기는 사진 비율을 그대로 둔 채 바뀌어요. 미리보기에서 사진 오른쪽 아래 모서리를 끌어도 돼요. 위·아래·좌·우 핸들은 보이는 영역(비율)을 잘라요.</p>' +
         '<button id="photoResetCrop">원본 비율 복원</button>' +
         opt("line", "테두리", [
           ["none", "없음"],
@@ -3746,7 +3949,13 @@ function sectionHTML(t) {
   }
   if (t === "marks") {
     html =
-      '<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="color">글자색</button><button data-mark="clear">서식 해제</button></div><div class="mark-controls"><input type="color" id="markColor" aria-label="강조 색상"><select id="markMode" aria-label="형광펜 스타일"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div><label>투명도 <input id="markOpacity" type="range" min="0.1" max="1" step="0.05"></label><button data-mark="highlight">형광펜 적용</button><h3>선택 글자 가리기</h3><p>미리보기에서 글자를 선택한 후 적용하세요.</p><div class="mask-tools"><button data-mask="blur">블러</button><button data-mask="cover">불투명 가림</button><button data-mask="">가림 해제</button></div></div>';
+      '<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 선택한 채로 색·모양·투명도를 바꾸면 바로 적용돼요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="clear">서식 해제</button></div>' +
+      '<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>' +
+      swatches("textMarkColor") +
+      '<h4 class="sub">형광펜</h4><div class="mark-controls"><input type="color" id="markColor" aria-label="형광펜 색"><select id="markMode" aria-label="형광펜 모양"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div>' +
+      swatches("markColor") +
+      '<label class="mark-opacity">투명도 <input id="markOpacity" type="range" min="0.1" max="1" step="0.05"></label><button data-mark="highlight">형광펜 적용</button>' +
+      '<h3>선택 글자 가리기</h3><p class="hint">미리보기에서 글자를 선택한 후 적용하세요.</p><div class="mask-tools"><button data-mask="blur">블러</button><button data-mask="cover">불투명 가림</button><button data-mask="">가림 해제</button></div></div>';
   }
   if (t === "paragraph") {
     html =
@@ -3757,7 +3966,7 @@ function sectionHTML(t) {
         ["justify", "양쪽"],
       ]) +
       range("paragraph", "문단 간격", 0, 80, 1) +
-      range("indent", "들여쓰기", 0, 64, 1) +
+      range("indent", "들여쓰기" + help("문단 첫 줄만 안쪽으로 들여 써요. 말풍선 대사에는 적용되지 않아요."), 0, 64, 1) +
       select("bodyMode", "첫 문단", [
         ["normal", "기본"],
         ["dropcap", "드롭캡"],
@@ -3769,12 +3978,12 @@ function sectionHTML(t) {
         [1, "1단"],
         [2, "2단"],
       ]) +
-      range("columnGap", "단 사이 여백", 0, 120, 1) +
+      inactive(+s.columns !== 2, range("columnGap", "단 사이 여백" + help("2단에서만 적용돼요."), 0, 120, 1)) +
       select("writing", "쓰기 방향", [
         ["horizontal", "가로쓰기"],
         ["vertical", "세로쓰기"],
       ]) +
-      range("verticalHeight", "세로쓰기 높이", 240, 1400, 10) +
+      inactive(s.writing !== "vertical", range("verticalHeight", "세로쓰기 높이" + help("세로쓰기에서만 적용돼요. 한 줄의 길이(세로 높이)예요."), 240, 1400, 10)) +
       (s.writing === "vertical" ? toggle("tcy", "숫자 두세 자리 가로로 묶기") : "");
   }
   if (t === "layout") {
@@ -3792,7 +4001,7 @@ function sectionHTML(t) {
         ["16:9", "16:9 가로"],
       ]) +
       (s.ratio && s.ratio !== "auto"
-        ? select("valign", "글 세로 위치", [
+        ? select("valign", "글 세로 위치" + help("캔버스가 글보다 클 때 글을 위·가운데·아래 중 어디에 둘지 정해요."), [
             ["top", "위"],
             ["center", "가운데"],
             ["bottom", "아래"],
@@ -3851,6 +4060,7 @@ function sectionHTML(t) {
       '<div class="design-tabs">' +
       [
         ["themes", "테마"],
+        ["colors", "색상"],
         ["layout", "배치"],
         ["title", "제목"],
         ["credit", "출처"],
@@ -3864,7 +4074,9 @@ function sectionHTML(t) {
       menu +
       (designTab === "themes"
         ? themes
-        : designTab === "layout"
+        : designTab === "colors"
+          ? colorsPanel()
+          : designTab === "layout"
           ? sectionHTML("layout")
           : designTab === "back"
             ? backgroundPanel()
@@ -3971,11 +4183,10 @@ function panel() {
   else html = sectionHTML(t);
   $("controls").innerHTML = html;
   syncRangeTracks();
-  if ($("markColor")) {
-    $("markColor").value = markColor;
-    $("markMode").value = markMode;
-    $("markOpacity").value = markOpacity;
-  }
+  if ($("markColor")) $("markColor").value = markColor;
+  if ($("textMarkColor")) $("textMarkColor").value = textMarkColor;
+  if ($("markMode")) $("markMode").value = markMode;
+  if ($("markOpacity")) $("markOpacity").value = markOpacity;
   document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 }
 async function readPhoto(file, maxSide = 1000) {
@@ -4105,7 +4316,30 @@ $("controls").addEventListener("change", async (e) => {
   }
 });
 $("controls").addEventListener("click", (e) => {
+  let helpEl = e.target.closest(".help");
+  if (helpEl) {
+    e.preventDefault();
+    notice(helpEl.dataset.help);
+    return;
+  }
   let btn = e.target.closest("button");
+  if (btn?.dataset.swatch) {
+    let f = btn.dataset.for,
+      input = $("controls").querySelector(`input[type=color][data-key="${f}"]`) || $(f);
+    if (input) {
+      input.value = btn.dataset.swatch;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.dispatchEvent(new Event("change", { bubbles: true }));
+    }
+    return;
+  }
+  if (btn?.dataset.colorReset) {
+    state.style[btn.dataset.colorReset] = "";
+    render();
+    panel();
+    commit();
+    return;
+  }
   if (btn?.id === "runSplit") {
     let v = $("splitValue");
     if (v) {
@@ -4209,6 +4443,10 @@ $("controls").addEventListener("input", (e) => {
   if (el.id === "markColor") markColor = el.value;
   if (el.id === "markMode") markMode = el.value;
   if (el.id === "markOpacity") markOpacity = Number(el.value);
+  if (el.id === "textMarkColor") textMarkColor = el.value;
+  // 글자를 선택해 둔 상태면 형광펜·글자색을 바꾸는 즉시 적용 (선택은 유지)
+  if (selection && ["markColor", "markMode", "markOpacity"].includes(el.id)) markSelection("highlight", true);
+  if (selection && el.id === "textMarkColor") markSelection("color", true);
   if (k) {
     let v = el.type === "checkbox" ? el.checked : el.type === "number" || el.type === "range" ? Number(el.value) : el.value;
     if (el.type === "number" && (el.value === "" || v < Number(el.min) || v > Number(el.max))) return;
@@ -4218,6 +4456,15 @@ $("controls").addEventListener("input", (e) => {
     });
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
+  }
+  if (el.dataset.photoKey === "width" && el.type === "range") {
+    let x = photoList().find((x) => x.id === selectedPhoto);
+    if (x) {
+      x.width = +el.value;
+      $("controls").querySelector('input[type=number][data-photo-key="width"]').value = el.value;
+      render();
+    }
+    return;
   }
   if (el.dataset.charColor) {
     let c = state.style.characters.find((c) => c.id === el.dataset.charColor);
@@ -4257,6 +4504,7 @@ $("controls").addEventListener("change", async (e) => {
     render();
   }
   if (e.target.type === "number") panel();
+  if (["markColor", "markMode", "markOpacity", "textMarkColor"].includes(e.target.id)) commit();
 });
 $("controls").addEventListener("mousedown", (e) => {
   if (e.target.closest("[data-mask],[data-mark]")) e.preventDefault();
