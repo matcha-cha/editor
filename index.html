@@ -4401,27 +4401,34 @@ async function makePageImage(page, scale, format) {
     let doc = document.createElement("div");
     doc.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
     doc.setAttribute("lang", "ko");
-    doc.style.cssText = `width:${w}px;height:${h}px;margin:0;padding:0`;
+    // 해상도 배율은 SVG viewBox가 아니라 CSS transform으로 적용한다.
+    // (Safari는 foreignObject 안의 HTML에 viewBox 확대를 적용하지 않아 1배 크기로 왼쪽 위에만 그려짐)
+    let W = Math.round(w * scale),
+      H = Math.round(h * scale);
+    doc.style.cssText = `width:${w}px;height:${h}px;margin:0;padding:0;transform:scale(${scale});transform-origin:0 0`;
     let style = document.createElement("style");
     style.textContent = css + "\n" + $("paper-css").textContent;
     doc.append(style, copy);
     let svg =
-      `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">` +
-      `<foreignObject x="0" y="0" width="${w}" height="${h}">${new XMLSerializer().serializeToString(doc)}</foreignObject></svg>`;
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">` +
+      `<foreignObject x="0" y="0" width="${W}" height="${H}">${new XMLSerializer().serializeToString(doc)}</foreignObject></svg>`;
     let im = await loadImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg));
     let canvas = document.createElement("canvas");
-    canvas.width = Math.round(w * scale);
-    canvas.height = Math.round(h * scale);
+    canvas.width = W;
+    canvas.height = H;
     let ctx = canvas.getContext("2d");
-    // Safari는 SVG 안의 글꼴·사진을 첫 번째 그리기에서 빠뜨리는 경우가 있어 여러 번 그린다
-    for (let i = 0; i < 3; i++) {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // Safari(아이폰의 모든 브라우저 포함)는 SVG 안의 글꼴·사진을 첫 그리기에서 빠뜨리는 경우가 있어
+    // 시간을 두고 여러 번 다시 그린다.
+    let webkit = /AppleWebKit/.test(navigator.userAgent) && !/Chrome\/|Chromium|Android/.test(navigator.userAgent),
+      rounds = webkit ? 5 : 2;
+    for (let i = 0; i < rounds; i++) {
+      if (i) await sleep(webkit ? 250 : 50);
+      ctx.clearRect(0, 0, W, H);
       if (format === "jpeg") {
         ctx.fillStyle = s.background;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillRect(0, 0, W, H);
       }
-      ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
-      if (i < 2) await sleep(60);
+      ctx.drawImage(im, 0, 0, W, H);
     }
     return { canvas, failed };
   } finally {
