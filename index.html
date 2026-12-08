@@ -2327,6 +2327,194 @@ body.dark .page-nav #overflowNote button {
   color: #1c231d;
 }
 
+/* 모바일 문단 막대: PC 도구막대와 같은 어두운 한 줄 */
+@media (max-width: 760px) {
+  #mobileParaBar:not([hidden]) {
+    display: block;
+    padding: 0;
+    margin: 0 0 8px;
+    border: 0;
+  }
+  #mobileParaBar .mobile-para-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 2px;
+    padding: 4px;
+    overflow-x: auto;
+    background: #222a22;
+    color: #eef3e8;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px #0002;
+    scrollbar-width: none;
+  }
+  #mobileParaBar .mobile-para-label {
+    flex: none;
+    padding: 0 6px 0 4px;
+    font: 600 12px/1 system-ui, sans-serif;
+    opacity: 0.8;
+  }
+  #mobileParaBar button {
+    flex: none;
+    min-height: 34px;
+    min-width: 34px;
+    padding: 0 9px;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: inherit;
+    font: 14px/1 system-ui, sans-serif;
+  }
+  #mobileParaBar button:active {
+    background: #ffffff26;
+  }
+  #mobileParaBar button.danger {
+    color: #ff9c86;
+  }
+  #mobileParaBar button.close-btn {
+    margin-left: auto;
+    background: #ffffff1a;
+  }
+  #mobileParaBar select {
+    flex: none;
+    min-height: 34px;
+    max-width: 104px;
+    padding: 0 26px 0 10px !important;
+    border: 0;
+    border-radius: 7px;
+    background-color: #ffffff17;
+    color: inherit;
+    font-size: 16px;
+    background-position: right 8px center;
+  }
+  #mobileParaBar .tool-sep {
+    flex: none;
+    width: 1px;
+    height: 18px;
+    margin: 0 3px;
+    background: #ffffff2e;
+  }
+  body.dark #mobileParaBar .mobile-para-actions {
+    background: #eef3e8;
+    color: #17201a;
+  }
+  body.dark #mobileParaBar .tool-sep {
+    background: #0003;
+  }
+  body.dark #mobileParaBar select,
+  body.dark #mobileParaBar button.close-btn {
+    background-color: #0000001a;
+  }
+  body.dark #mobileParaBar button.danger {
+    color: #b9432a;
+  }
+}
+
+/* 사진·HTML·구분선 도구막대: 대상 안쪽 오른쪽 위 (사진·HTML은 잘림 방지), 구분선은 위로 */
+#paper .obj-tools {
+  display: flex;
+  top: 6px;
+  right: 6px;
+  bottom: auto;
+  z-index: 6;
+  transform-origin: right top;
+}
+#paper .ornament-node {
+  position: relative;
+}
+#paper .ornament-node > .obj-tools {
+  top: auto;
+  right: 0;
+  bottom: calc(100% + 4px);
+  transform-origin: right bottom;
+}
+#paper .ornament-dragging .obj-tools {
+  display: none;
+}
+@media (max-width: 760px) {
+  #paper .obj-tools {
+    display: none !important;
+  }
+}
+
+/* 사진·글 경계선 손잡이 (미리보기 전용) */
+#paper .art-handle {
+  position: absolute;
+  z-index: 7;
+  touch-action: none;
+}
+#paper .art-handle.vertical {
+  top: 0;
+  bottom: 0;
+  width: calc(14px * var(--inv, 1));
+  margin-left: calc(-7px * var(--inv, 1));
+  margin-right: calc(-7px * var(--inv, 1));
+  cursor: col-resize;
+}
+#paper .art-handle.horizontal {
+  left: 0;
+  right: 0;
+  height: calc(14px * var(--inv, 1));
+  margin-top: calc(-7px * var(--inv, 1));
+  margin-bottom: calc(-7px * var(--inv, 1));
+  cursor: row-resize;
+}
+#paper .art-handle::after {
+  content: "";
+  position: absolute;
+  background: #82947566;
+  transition: background 0.15s;
+}
+#paper .art-handle.vertical::after {
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: calc(2px * var(--inv, 1));
+  transform: translateX(-50%);
+}
+#paper .art-handle.horizontal::after {
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(2px * var(--inv, 1));
+  transform: translateY(-50%);
+}
+#paper .art-handle:hover::after,
+#paper .art-handle:active::after {
+  background: #829475;
+}
+#paper .art-handle::before {
+  content: "⋮";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(var(--inv, 1));
+  padding: 6px 2px;
+  border-radius: 4px;
+  background: #829475;
+  color: #fff;
+  font: 700 14px/1 system-ui, sans-serif;
+}
+#paper .art-handle.horizontal::before {
+  content: "⋯";
+  padding: 2px 6px;
+}
+body.art-resizing,
+body.art-resizing * {
+  cursor: col-resize !important;
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+.art-mode {
+  font-size: 13px;
+  margin-right: 8px;
+}
+.mini-btn {
+  font-size: 12px;
+  min-height: 28px;
+  padding: 3px 8px;
+}
+
 /* ───────── 문단 도구막대 (미리보기에서 문단에 마우스를 올리거나 선택했을 때) ───────── */
 #paper .para-tools {
   bottom: calc(100% + 6px);
@@ -2716,6 +2904,7 @@ const defaults = {
   bgArea: "full",
   bgSizeMode: "auto",
   bgAspect: 0,
+  bgAutoWidth: 0,
   bgSize: 45,
   bgHeight: 320,
   bgFit: "cover",
@@ -2983,7 +3172,8 @@ function movePara(from, to) {
   state.pageBreaks = br;
   $("text").value = next;
   selection = null;
-  activePara = -1;
+  // 옮긴 문단은 계속 선택된 채로 (모바일에서 여러 번 이어서 옮길 수 있게), 삭제면 선택 해제
+  activePara = to >= 0 ? to : -1;
   render();
   panel();
   commit();
@@ -3466,11 +3656,15 @@ function dividerNode(d, interactive) {
     o.dataset.dividerId = d.id;
     o.title = "끌어서 이동 · 누르면 설정";
     o.classList.add("is-movable");
-    if (selectedDivider === d.id) o.classList.add("divider-selected");
+    if (selectedDivider === d.id) {
+      o.classList.add("divider-selected");
+      o.append(objectTools("divider", d.id));
+    }
     o.onpointerdown = (e) => armDrag(e, { kind: "divider", id: d.id, el: o, longPress: true });
     o.onclick = (e) => {
       e.stopPropagation();
       selectedDivider = d.id;
+      activePara = -1;
       choose("divider");
       render();
     };
@@ -3490,7 +3684,7 @@ function photoAt(i) {
 document.addEventListener(
   "pointerdown",
   (e) => {
-    if (e.target.closest("#controls")) return;
+    if (e.target.closest("#controls,#mobileParaBar")) return;
     if (!e.target.closest(".photo-node")) {
       selectedPhoto = null;
       document.querySelectorAll(".photo-selected").forEach((n) => n.classList.remove("photo-selected"));
@@ -3502,6 +3696,11 @@ document.addEventListener(
       document.querySelectorAll("#paper .divider-selected").forEach((n) => n.classList.remove("divider-selected"));
       document.querySelectorAll(".divider-row.active,.html-row.active").forEach((n) => n.classList.remove("active"));
     }
+    // 선택이 풀린 대상의 도구막대도 지운다
+    document.querySelectorAll("#paper .obj-tools").forEach((t) => {
+      let k = t.dataset.kind;
+      if ((k === "photo" && !selectedPhoto) || (k === "html" && !selectedHtml) || (k === "divider" && !selectedDivider)) t.remove();
+    });
   },
   true,
 );
@@ -3601,47 +3800,139 @@ function photoNode(x, interactive) {
   box.onclick = (e) => {
     e.stopPropagation();
     selectedPhoto = x.id;
-    document.querySelectorAll(".photo-node").forEach((n) => n.classList.toggle("photo-selected", n === box));
+    activePara = -1;
     choose("images");
+    render();
   };
+  if (selectedPhoto === x.id) box.append(objectTools("photo", x.id));
   return box;
+}
+
+/* ───────── 사진·HTML·구분선 도구막대 (누르면 대상 위에, 모바일은 아래 막대에) ───────── */
+function objList(kind) {
+  return kind === "photo" ? photoList() : kind === "html" ? htmlList() : dividerList();
+}
+function moveObject(kind, id, dir) {
+  let x = objList(kind).find((o) => o.id === id),
+    n = paraTotal();
+  if (!x) return;
+  let pos = x.at < 0 || x.at >= n ? n : x.at;
+  pos = Math.max(0, Math.min(n, pos + dir));
+  x.at = pos >= n ? -1 : pos;
+  render();
+  panel();
+  commit();
+}
+function resizeObject(kind, id, d) {
+  let x = objList(kind).find((o) => o.id === id);
+  if (!x) return;
+  x.width = Math.max(10, Math.min(100, Math.round((x.width ?? 100) + d)));
+  render();
+  panel();
+  commit();
+}
+function deleteObject(kind, id) {
+  if (kind === "photo") {
+    state.photos = photoList().filter((o) => o.id !== id);
+    selectedPhoto = null;
+  } else if (kind === "html") {
+    state.htmlBlocks = htmlList().filter((o) => o.id !== id);
+    selectedHtml = null;
+  } else {
+    state.dividers = dividerList().filter((o) => o.id !== id);
+    selectedDivider = null;
+  }
+  render();
+  panel();
+  commit();
+  notice({ photo: "사진", html: "HTML 블록", divider: "구분선" }[kind] + "을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+}
+function objectTools(kind, id) {
+  let tools = document.createElement("span"),
+    sep = () => tools.append(Object.assign(document.createElement("i"), { className: "tool-sep" })),
+    act = (label, long, fn, cls) => {
+      let b = document.createElement("button");
+      b.type = "button";
+      b.textContent = label;
+      b.title = long;
+      b.setAttribute("aria-label", long);
+      b.dataset.long = long;
+      if (cls) b.className = cls;
+      b.onpointerdown = (e) => e.stopPropagation();
+      b.onclick = (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        fn();
+      };
+      tools.append(b);
+    };
+  tools.className = "para-tools obj-tools";
+  tools.dataset.kind = kind;
+  act("↑", "한 문단 위로", () => moveObject(kind, id, -1));
+  act("↓", "한 문단 아래로", () => moveObject(kind, id, 1));
+  if (kind !== "divider") {
+    sep();
+    act("−", "작게", () => resizeObject(kind, id, -10));
+    act("+", "크게", () => resizeObject(kind, id, 10));
+  }
+  sep();
+  act("설정", "설정 열기", () => choose(kind === "photo" ? "images" : kind), "text-btn");
+  act("×", "삭제", () => deleteObject(kind, id), "danger");
+  return tools;
 }
 
 /* ───────── 모바일 문단 도구 막대 ───────── */
 function syncMobilePara() {
+  // 모바일 문단 막대: PC 도구막대와 같은 어두운 한 줄 막대 — [n번] [화자] | [↑][↓] | [새 장][삭제] | [닫기]
   let bar = $("mobileParaBar");
   bar.replaceChildren();
   bar.hidden = true;
-  if (!matchMedia("(max-width:760px)").matches || activePara < 0) return;
-  let p = $("paper").querySelector('p[data-para-index="' + activePara + '"]'),
-    tools = p?.querySelector(".para-tools");
+  if (!matchMedia("(max-width:760px)").matches) return;
+  let tools, labelText;
+  if (activePara >= 0) {
+    tools = $("paper").querySelector('p[data-para-index="' + activePara + '"]')?.querySelector(".para-tools");
+    labelText = activePara + 1 + "번";
+  } else {
+    tools = $("paper").querySelector(".obj-tools");
+    labelText = { photo: "사진", html: "HTML", divider: "구분선" }[tools?.dataset.kind];
+  }
   if (!tools) return;
-  let label = document.createElement("span");
-  label.textContent = activePara + 1 + "번 문단";
-  label.className = "mobile-para-label";
-  bar.append(label);
-  let row = document.createElement("div");
+  let row = document.createElement("div"),
+    sep = () => row.append(Object.assign(document.createElement("i"), { className: "tool-sep" }));
   row.className = "mobile-para-actions";
+  let label = document.createElement("span");
+  label.textContent = labelText;
+  label.className = "mobile-para-label";
+  row.append(label);
   for (let el of tools.children) {
-    if (el.classList.contains("grip") || el.classList.contains("tool-sep")) continue;
+    if (el.classList.contains("grip")) continue;
+    if (el.classList.contains("tool-sep")) {
+      sep();
+      continue;
+    }
     let copy = el.cloneNode(true);
-    if (el.dataset.long && el.textContent.length <= 2 && el.textContent !== "↑" && el.textContent !== "↓") copy.textContent = el.dataset.long;
     if (el.tagName === "SELECT") {
       copy.value = el.value;
       copy.onchange = () => {
         el.value = copy.value;
         el.onchange();
       };
-    } else copy.onclick = (e) => el.onclick(e);
+    } else {
+      if (el.classList.contains("danger")) copy.textContent = "삭제";
+      copy.onclick = (e) => el.onclick(e);
+    }
     row.append(copy);
   }
+  sep();
   let close = document.createElement("button");
-  close.textContent = "×";
+  close.type = "button";
+  close.textContent = "닫기";
+  close.className = "close-btn";
   close.setAttribute("aria-label", "문단 선택 해제");
   close.onclick = () => {
     activePara = -1;
-    document.querySelectorAll(".selected-para").forEach((n) => n.classList.remove("selected-para"));
-    syncMobilePara();
+    selectedPhoto = selectedHtml = selectedDivider = null;
+    render();
   };
   row.append(close);
   bar.append(row);
@@ -3893,6 +4184,13 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       }
     }
     root.append(bg);
+    if (interactive && area !== "full") {
+      let h = document.createElement("div");
+      h.className = "art-handle " + (area === "left" || area === "right" ? "vertical" : "horizontal");
+      h.title = "끌어서 사진·글 비율 바꾸기";
+      h.onpointerdown = (e) => startArtResize(e, root, area);
+      root.append(h);
+    }
   }
   let wrapper = document.createElement("div");
   wrapper.className = "typeset-wrapper";
@@ -4124,13 +4422,14 @@ function backgroundPanel() {
         ]) +
 
         (area !== "full"
-          ? select("bgSizeMode", "칸 크기" + help("자동: 글 영역은 그대로 두고 사진을 원래 비율대로 붙여 캔버스를 넓혀요. 직접: 칸 크기를 정하고 사진은 칸에 맞춰 잘려요."), [
-              ["auto", "자동 (사진 원래 비율, 글은 그대로)"],
-              ["manual", "직접 조절"],
-            ])
+          ? field(
+              "칸 크기",
+              (s.bgSizeMode || "auto") === "auto"
+                ? '<span class="art-mode">자동 · 사진 원래 비율</span>'
+                : `<span class="art-mode">직접 · ${area === "left" || area === "right" ? "사진 " + Math.round(s.bgSize ?? 45) + "%" : "띠 " + Math.round(s.bgHeight) + "px"}</span><button type="button" id="artAuto" class="mini-btn">자동으로 되돌리기</button>`,
+            ) +
+            `<p class="hint">미리보기에서 사진과 글 사이 <b>경계선을 ${area === "left" || area === "right" ? "좌우로" : "위아래로"} 끌면</b> 비율을 바꿀 수 있어요. 끌면 캔버스 폭은 그대로 두고 사진·글 칸 비율만 바뀌어요.</p>`
           : "") +
-        ((s.bgSizeMode || "auto") === "manual" && (area === "left" || area === "right") ? range("bgSize", "칸 너비 (%)", 15, 75, 1) : "") +
-        ((s.bgSizeMode || "auto") === "manual" && (area === "top" || area === "bottom") ? range("bgHeight", "띠 높이 (px)", 60, 1400, 10) : "") +
         select("bgFit", "채우기", [
           ["cover", "칸을 꽉 채우기 (넘치는 부분 잘림)"],
           ["contain", "사진 전체 보이기"],
@@ -4229,13 +4528,17 @@ function htmlNode(b, interactive) {
   if (interactive) {
     o.dataset.htmlId = b.id;
     o.classList.add("is-movable");
-    if (selectedHtml === b.id) o.classList.add("divider-selected");
+    if (selectedHtml === b.id) {
+      o.classList.add("divider-selected");
+      o.append(objectTools("html", b.id));
+    }
     o.title = "끌어서 이동 · 누르면 편집";
     o.onpointerdown = (e) => armDrag(e, { kind: "html", id: b.id, el: o, longPress: true });
     o.onclick = (e) => {
       e.preventDefault();
       e.stopPropagation();
       selectedHtml = b.id;
+      activePara = -1;
       choose("html");
       render();
       setTimeout(() => document.querySelector(`[data-html-id="${b.id}"] textarea`)?.focus({ preventScroll: true }), 30);
@@ -4367,7 +4670,7 @@ function runAutoSplit() {
     if (over.length)
       notice(
         over.map((i) => i + 1).join(", ") +
-          "쪽은 여전히 넘쳐요. 한 장보다 긴 문단이나 큰 사진·HTML 블록이 있어서예요. 크기를 줄이거나 문단 도구의 '새 장'으로 직접 나눠 주세요.",
+          "쪽은 여전히 넘쳐요. 한 장보다 긴 문단이나 큰 사진·HTML 블록이 있어서예요. 크기를 줄이거나, 미리보기에서 새 장을 시작할 문단을 누른 뒤 나타나는 막대의 '새 장'을 눌러 직접 나눠 주세요.",
       );
     else if (JSON.stringify(state.pageBreaks) === before) notice("이미 알맞게 나뉘어 있어요.");
     else notice("총 " + pageRanges().length + "페이지로 나눴어요. 마음에 안 들면 실행 취소(↶)로 되돌릴 수 있어요.");
@@ -4408,6 +4711,61 @@ function fitIllustration(root) {
     root.style["padding" + cap] = h + s[area] + "px";
     im.style.height = h + "px";
   }
+}
+/* 사진·글 경계선: 위치 맞추기와 끌어서 비율 바꾸기 */
+function placeArtHandle(root) {
+  let h = root.querySelector(".art-handle"),
+    s = state.style;
+  if (!h) return;
+  let area = s.bgArea,
+    cap = area[0].toUpperCase() + area.slice(1),
+    pad = parseFloat(root.style["padding" + cap]) || 0,
+    size = pad - (area === "left" || area === "right" ? s.padding : s[area]);
+  h.style.cssText = area === "left" ? `left:${size}px` : area === "right" ? `right:${size}px` : area === "top" ? `top:${size}px` : `bottom:${size}px`;
+}
+function startArtResize(e, root, area) {
+  if (e.button !== 0) return;
+  e.preventDefault();
+  e.stopPropagation();
+  let s = state.style,
+    h = e.currentTarget,
+    side = area === "left" || area === "right",
+    k = root.getBoundingClientRect().width / root.offsetWidth,
+    cap = area[0].toUpperCase() + area.slice(1),
+    start = side ? e.clientX : e.clientY,
+    size0 = (parseFloat(root.style["padding" + cap]) || 0) - (side ? s.padding : s[area]),
+    total = root.offsetWidth;
+  // 자동 → 직접: 지금 캔버스 폭을 그대로 고정하고 사진 칸 비율만 바꾼다
+  if (side) {
+    if ((s.bgSizeMode || "auto") === "auto") s.bgAutoWidth = s.width; // 자동으로 되돌릴 때 쓸 원래 글 칸 폭
+    s.width = total;
+    s.bgSize = Math.round((size0 / total) * 1000) / 10;
+  } else s.bgHeight = Math.round(size0);
+  s.bgSizeMode = "manual";
+  // 끄는 동안 미리보기를 다시 그리면 손잡이가 새로 만들어지므로, 움직임은 창 전체에서 받는다
+  let move = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      ev.preventDefault();
+      let d = ((side ? ev.clientX : ev.clientY) - start) / k,
+        dir = area === "left" || area === "top" ? 1 : -1;
+      if (side) s.bgSize = Math.max(15, Math.min(80, Math.round(((size0 + d * dir) / total) * 1000) / 10));
+      else s.bgHeight = Math.max(60, Math.min(1400, Math.round(size0 + d * dir)));
+      render();
+    },
+    up = (ev) => {
+      if (ev.pointerId !== e.pointerId) return;
+      window.removeEventListener("pointermove", move);
+      window.removeEventListener("pointerup", up);
+      window.removeEventListener("pointercancel", up);
+      document.body.classList.remove("art-resizing");
+      render();
+      panel();
+      commit();
+    };
+  document.body.classList.add("art-resizing");
+  window.addEventListener("pointermove", move, { passive: false });
+  window.addEventListener("pointerup", up);
+  window.addEventListener("pointercancel", up);
 }
 /* 축소한 HTML 블록은 transform이 높이를 줄이지 않으므로, 실제 높이에 맞춰 바깥 높이를 정한다 (문서에 붙은 뒤 호출) */
 function fitHtmlBlocks(root) {
@@ -4525,6 +4883,7 @@ function render() {
   fitHtmlBlocks(p);
   fitVertical(p);
   fitIllustration(p);
+  placeArtHandle(p);
   previewSize = "";
   layoutPreview();
   updatePages();
@@ -4795,7 +5154,7 @@ function sectionHTML(t) {
         [1, "1단"],
         [2, "2단"],
       ]) +
-      inactive(+s.columns !== 2, range("columnGap", "단 사이 여백" + help("2단에서만 적용돼요."), 0, 120, 1)) +
+      inactive(+s.columns !== 2 || s.writing === "vertical", range("columnGap", "단 사이 여백" + help("가로쓰기 2단에서만 적용돼요."), 0, 120, 1)) +
       select("writing", "쓰기 방향", [
         ["horizontal", "가로쓰기"],
         ["vertical", "세로쓰기"],
@@ -5242,6 +5601,16 @@ $("controls").addEventListener("click", (e) => {
     runAutoSplit();
     return;
   }
+  if (btn?.id === "artAuto") {
+    let st = state.style;
+    if ((st.bgArea === "left" || st.bgArea === "right") && st.bgSizeMode === "manual")
+      st.width = st.bgAutoWidth || Math.round(st.width * (1 - (st.bgSize ?? 45) / 100));
+    st.bgSizeMode = "auto";
+    render();
+    panel();
+    commit();
+    return;
+  }
   if (btn?.id === "bgRemove") {
     state.style.bgImage = "";
     render();
@@ -5363,6 +5732,8 @@ $("controls").addEventListener("input", (e) => {
     document.querySelectorAll(`[data-key="${k}"]`).forEach((a) => {
       if (a !== el) a.value = v;
     });
+    // 다른 칸의 활성/표시 여부를 바꾸는 설정은 패널을 바로 다시 그린다 (흐림 표시가 남지 않게)
+    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign"].includes(k)) panel();
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
   }
