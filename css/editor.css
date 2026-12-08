@@ -2887,3 +2887,21 @@ body.dark .help:focus-visible::after {
     flex: 1;
   }
 }
+@media (max-width: 760px) {
+  .previewarea.is-empty {
+    display: block;
+    min-height: 0;
+    padding: 10px 0;
+  }
+  .previewarea.is-empty #paperFrame {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .empty-state {
+    position: static;
+    transform: none;
+    margin: 0 auto;
+    padding: 14px;
+  }
+}
