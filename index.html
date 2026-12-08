@@ -2221,6 +2221,56 @@ h1.logo {
   }
 }
 
+.divider-row {
+  grid-template-columns: 16px minmax(0, 1fr) auto 30px;
+}
+.divider-where {
+  font-size: 11px;
+  opacity: 0.75;
+  white-space: nowrap;
+}
+.divider-gap {
+  grid-column: 2 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 40px;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+}
+.divider-gap output {
+  font: 11px ui-monospace, monospace;
+  text-align: right;
+}
+.photo-move [data-photo-art] {
+  font-size: 12px;
+}
+
+/* 세로쓰기: 끌기 안내선은 문단(세로 줄) 오른쪽/왼쪽에 세로로 */
+#paper.vmode p.drop-before:before,
+#paper.vmode p.drop-after:after {
+  top: 0;
+  bottom: 0;
+  left: auto;
+  right: auto;
+  width: 4px;
+  height: auto;
+}
+#paper.vmode p.drop-before:before {
+  right: -6px;
+}
+#paper.vmode p.drop-after:after {
+  left: -6px;
+}
+
+/* 세로쓰기: 문단 도구막대는 세로 줄 왼쪽 옆에 (위로 띄우면 페이지 밖으로 나감) */
+#paper.vmode .para-tools {
+  top: 0;
+  bottom: auto;
+  right: 100%;
+  transform-origin: right top;
+  writing-mode: horizontal-tb;
+}
+
 /* ───────── 문단 도구막대 (미리보기에서 문단에 마우스를 올리거나 선택했을 때) ───────── */
 #paper .para-tools {
   bottom: calc(100% + 6px);
@@ -2646,22 +2696,23 @@ const tabs = [
   ["theme", "테마", "◐"],
   ["type", "글자", "Aa"],
   ["paragraph", "문단", "≡"],
-  ["dialogue", "대사·인물", "“”"],
+  ["dialogue", "대사", "“”"],
+  ["people", "인물", "♙"],
   ["insert", "삽입", "▧"],
   ["design", "디자인", "◇"],
 ];
 /* 내용이 많은 탭은 위에 세부 탭을 두어 한 번에 한 묶음만 보여준다 (세로 스크롤을 짧게) */
 const subTabs = {
   type: [["font", "글꼴·크기"], ["color", "색"], ["marks", "부분 서식"]],
-  dialogue: [["lines", "대사"], ["people", "인물"]],
-  insert: [["photo", "사진"], ["divider", "구분선"], ["html", "HTML"]],
+  insert: [["photo", "사진"], ["art", "삽화·배경"], ["divider", "구분선"], ["html", "HTML"]],
 };
-let subTab = { type: "font", dialogue: "lines", insert: "photo" };
+let subTab = { type: "font", insert: "photo" };
 // 다른 곳에서 부르는 이름 → [탭, 세부 탭]
 const tabRoute = {
   marks: ["type", "marks"],
   colors: ["type", "color"],
-  characters: ["dialogue", "people"],
+  characters: ["people"],
+  art: ["insert", "art"],
   images: ["insert", "photo"],
   divider: ["insert", "divider"],
   html: ["insert", "html"],
@@ -3293,6 +3344,7 @@ function clearOrnamentGuide() {
 function photoDropTarget(x, y) {
   let t = dropTarget(x, y);
   if (!t) return null;
+  if (state.style.writing === "vertical") return { ...t, side: "center", key: "b" + t.index };
   let body = $("paper").querySelector(".typeset-body").getBoundingClientRect(),
     f = (x - body.left) / body.width;
   for (let row of $("paper").querySelectorAll("p[data-para-index]")) {
@@ -3347,7 +3399,7 @@ function dividerNode(d, interactive) {
     kind = DIVIDER_SHAPES[d.kind] ? d.kind : "solid";
   o.className = "ornament-node";
   o.style.cssText =
-    "margin:12px auto;width:" + (kind === "short" ? 18 : 40) + "%;height:18px;text-align:center;color:" + state.style.color;
+    `margin:${d.gap ?? 12}px auto;width:${kind === "short" ? 18 : 40}%;height:18px;text-align:center;color:${state.style.color}`;
   o.innerHTML =
     '<svg width="100%" height="100%" viewBox="0 0 200 18"><g stroke="currentColor" stroke-width="1.4" fill="none">' +
     DIVIDER_SHAPES[kind] +
@@ -3380,18 +3432,31 @@ function photoAt(i) {
 document.addEventListener(
   "pointerdown",
   (e) => {
-    if (e.target.closest(".photo-node,#controls")) return;
-    selectedPhoto = null;
-    document.querySelectorAll(".photo-selected").forEach((n) => n.classList.remove("photo-selected"));
+    if (e.target.closest("#controls")) return;
+    if (!e.target.closest(".photo-node")) {
+      selectedPhoto = null;
+      document.querySelectorAll(".photo-selected").forEach((n) => n.classList.remove("photo-selected"));
+    }
+    // 구분선·HTML 블록 선택도 다른 곳을 누르면 풀린다
+    if ((selectedDivider && !e.target.closest(".ornament-node")) || (selectedHtml && !e.target.closest(".html-block"))) {
+      if (!e.target.closest(".ornament-node")) selectedDivider = null;
+      if (!e.target.closest(".html-block")) selectedHtml = null;
+      document.querySelectorAll("#paper .divider-selected").forEach((n) => n.classList.remove("divider-selected"));
+      document.querySelectorAll(".divider-row.active,.html-row.active").forEach((n) => n.classList.remove("active"));
+    }
   },
   true,
 );
 function photoNode(x, interactive) {
-  let box = document.createElement("figure"),
-    wrap = x.align === "wrap-left" || x.align === "wrap-right";
+  let vertical = state.style.writing === "vertical",
+    box = document.createElement("figure"),
+    wrap = !vertical && (x.align === "wrap-left" || x.align === "wrap-right");
   box.className = "photo-node" + (wrap ? " " + x.align : "");
   box.style.width = x.width + "%";
-  if (wrap) {
+  if (vertical) {
+    // 세로쓰기: 크기(%)는 세로 줄 길이 기준, 사진 앞뒤 여백은 좌우로
+    Object.assign(box.style, { width: "auto", height: x.width + "%", display: "block", margin: `auto ${x.gap}px` });
+  } else if (wrap) {
     let side = x.align === "wrap-left" ? "Right" : "Left";
     box.style.cssFloat = x.align === "wrap-left" ? "left" : "right";
     box.style.margin = "4px 0 " + x.gap + "px 0";
@@ -3416,6 +3481,7 @@ function photoNode(x, interactive) {
     x.radius +
     "px";
   im.style.aspectRatio = String(x.crop || x.aspect);
+  if (vertical) Object.assign(im.style, { width: "auto", height: "100%" });
   box.append(im);
   if (!interactive) return box;
   box.dataset.photoId = x.id;
@@ -3563,11 +3629,13 @@ function dropTarget(clientX, clientY) {
   if (!rows.length) return null;
   let best = null,
     dist = Infinity;
+  let vertical = state.style.writing === "vertical";
   for (let row of rows) {
     let rect = row.getBoundingClientRect();
     for (let after of [false, true]) {
-      let y = after ? rect.bottom : rect.top;
-      let d = Math.abs(clientY - y) + Math.max(0, rect.left - clientX, clientX - rect.right);
+      let d = vertical
+        ? Math.abs(clientX - (after ? rect.left : rect.right)) + Math.max(0, rect.top - clientY, clientY - rect.bottom)
+        : Math.abs(clientY - (after ? rect.bottom : rect.top)) + Math.max(0, rect.left - clientX, clientX - rect.right);
       if (d < dist) {
         dist = d;
         best = { row, after };
@@ -3698,6 +3766,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     bounds = pageRanges()[page] || [0, total],
     isLastPage = bounds[1] >= total,
     fixedH = natural ? 0 : pageHeight();
+  if (natural) root.dataset.natural = "1";
   root.className = "paper";
   root.setAttribute("lang", "ko");
   root.style.cssText = "";
@@ -3780,7 +3849,9 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
   let body = document.createElement("div");
   body.className = "typeset-body";
   if (s.writing === "vertical") {
-    body.style.cssText = "writing-mode:vertical-rl;text-orientation:mixed;height:" + s.verticalHeight + "px;width:100%;overflow:hidden";
+    // overflow는 보이게 둔다: 잘라내면 문단 도구막대·사진이 잘린다. 넘치는 폭은 fitVertical이 페이지를 넓혀 해결
+    body.style.cssText = "writing-mode:vertical-rl;text-orientation:mixed;height:" + s.verticalHeight + "px;width:100%";
+    root.classList.add("vmode");
   } else if (+s.columns === 2) {
     body.style.columnCount = "2";
     body.style.columnGap = (Math.min(s.columnGap ?? 32, Math.max(0, (s.width - 2 * s.padding) / 2)) * 100) / s.widthScale + "px";
@@ -3968,17 +4039,22 @@ function backgroundPanel() {
   const s = state.style,
     area = s.bgArea || "full";
   return (
-    '<div class="group"><h3>배경 사진</h3>' +
+    '<div class="group"><h3>삽화 칸 · 배경 사진' +
+    help("소설 삽화처럼 페이지 한쪽을 사진으로 꽉 채우고 글을 반대쪽에 두거나, 페이지 전체 배경으로 깔아요.") +
+    "</h3>" +
     (s.bgImage ? `<div class="bg-thumb"><img src="${esc(mediaSrc(s.bgImage))}" alt=""></div>` : '<p class="hint">사진을 페이지 전체에 깔거나, 한쪽 칸에 두고 글을 옆에 놓을 수 있어요.</p>') +
-    '<label>배경 사진 고르기 <input id="bgUpload" type="file" accept="image/*"></label>' +
+    '<label>사진 고르기 <input id="bgUpload" type="file" accept="image/*"></label>' +
     (s.bgImage
       ? select("bgArea", "놓는 곳", [
-          ["full", "페이지 전체 (글 아래)"],
-          ["left", "왼쪽 칸 · 글은 오른쪽"],
-          ["right", "오른쪽 칸 · 글은 왼쪽"],
+          ["left", "왼쪽 삽화 칸 · 글은 오른쪽"],
+          ["right", "오른쪽 삽화 칸 · 글은 왼쪽"],
           ["top", "위쪽 띠 · 글은 아래"],
           ["bottom", "아래쪽 띠 · 글은 위"],
+          ["full", "페이지 전체 배경 (글 아래)"],
         ]) +
+        (!pageHeight() && (area === "left" || area === "right")
+          ? '<button type="button" data-canvas="1200x675" class="divider-add">가로형 캔버스(16:9)로 맞추기</button>'
+          : "") +
         (area === "left" || area === "right" ? range("bgSize", "칸 너비 (%)", 15, 75, 1) : "") +
         (area === "top" || area === "bottom" ? range("bgHeight", "띠 높이 (px)", 60, 1400, 10) : "") +
         select("bgFit", "채우기", [
@@ -3995,7 +4071,7 @@ function backgroundPanel() {
         (area === "full"
           ? range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) + '<p class="hint">덮는 색은 글자 → 색의 배경색이에요. 진할수록 글이 잘 보여요.</p>'
           : '<p class="hint">글 칸의 배경은 글자 → 색의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
-        '<button id="bgRemove" class="divider-add">배경 사진 지우기</button>'
+        '<button id="bgRemove" class="divider-add">사진 지우기</button>'
       : "") +
     "</div>"
   );
@@ -4005,13 +4081,12 @@ const COLOR_THEMES = [
   { name: "Paper", bg: "#f7f4ec", text: "#34312b", quote: "#7a4b2a", paren: "#8b8579", chars: ["#2f5d7c", "#9a4f5c", "#5d7a3e", "#7b5ea7"], mark: "#f2d76b" },
   { name: "Matcha", bg: "#e7eddf", text: "#2f3a2c", quote: "#4d6b33", paren: "#7d8a73", chars: ["#3d6e5a", "#8a5a3c", "#5b6aa0", "#a0527a"], mark: "#cfe39a" },
   { name: "Mist", bg: "#e6edf3", text: "#2d3a48", quote: "#2f6a96", paren: "#7a8896", chars: ["#2f6a96", "#8a4f7d", "#3f7f6a", "#a3642f"], mark: "#bfe0f5" },
-  { name: "Mauve", bg: "#eee7ef", text: "#433849", quote: "#7d4f8f", paren: "#948a98", chars: ["#7d4f8f", "#3f6f8f", "#a0525c", "#5f7a45"], mark: "#f0c6dc" },
   // 에덴(#1CBC9C)·로나(#BDB1CB) 상징색 테마: 상징색은 형광펜에 그대로, 글자용 색은 같은 색조로 진하게(가독성)
-  { name: "Wind", bg: "#eaf6f2", text: "#1b3a33", quote: "#0d7864", paren: "#6e9189", chars: ["#0d7864", "#7a6895", "#2f6f9a", "#a0603a"], mark: "#1cbc9c" },
-  { name: "Lavender", bg: "#f2eff6", text: "#3b3346", quote: "#6f5c8a", paren: "#8a7f98", chars: ["#6f5c8a", "#0d7864", "#a3566e", "#4f6f99"], mark: "#bdb1cb" },
+  // Wind = Ocean + 에덴(#1CBC9C), Lavender = Mauve + 로나(#BDB1CB): 메인 색(형광펜)은 상징색 그대로
+  { name: "Wind", bg: "#e9f5f3", text: "#1d3a3c", quote: "#077b72", paren: "#6f9090", chars: ["#077b72", "#b25c3c", "#3b64a1", "#7a6895"], mark: "#1cbc9c" },
+  { name: "Lavender", bg: "#f0ebf3", text: "#3f3548", quote: "#76568c", paren: "#8d8297", chars: ["#76568c", "#3f6f8f", "#a6525f", "#5f7a45"], mark: "#bdb1cb" },
   { name: "Sepia", bg: "#f3e9d8", text: "#4a3727", quote: "#8a4b22", paren: "#9a8670", chars: ["#8a4b22", "#3f5f6e", "#7a3e48", "#5c6b3a"], mark: "#f0cf8a" },
   { name: "Rose", bg: "#fbeff0", text: "#4a2f35", quote: "#c0506a", paren: "#a08a8e", chars: ["#c0506a", "#4f6fa8", "#b07a2f", "#5e8a6a"], mark: "#ffc2cf" },
-  { name: "Ocean", bg: "#e8f3f4", text: "#1f3b46", quote: "#00788a", paren: "#6f8f96", chars: ["#00788a", "#c2573a", "#4a5fa8", "#7a6a2a"], mark: "#9fe0e6" },
   { name: "Kraft", bg: "#d9c4a3", text: "#3a2c1e", quote: "#7a2f1e", paren: "#6f5c45", chars: ["#7a2f1e", "#2f4a5a", "#5a3a6a", "#3f5a2a"], mark: "#f5e2a8" },
   { name: "Mono", bg: "#ffffff", text: "#111111", quote: "#111111", paren: "#777777", chars: ["#111111", "#555555", "#333333", "#888888"], mark: "#dddddd" },
   { name: "Midnight", bg: "#202b3b", text: "#e3e8ef", quote: "#9cc3ef", paren: "#8b97a8", chars: ["#9cc3ef", "#e6a6c3", "#a8d8a0", "#f0c987"], mark: "#5b6f9a" },
@@ -4060,12 +4135,23 @@ function sanitizeHTML(src) {
   return root.innerHTML;
 }
 function htmlNode(b, interactive) {
-  let o = document.createElement("div");
+  // 크기(%)는 폭만 줄이는 게 아니라 블록 전체를 같은 비율로 축소한다 (안쪽은 본문 폭으로 조판한 뒤 scale)
+  let o = document.createElement("div"),
+    inner = document.createElement("div"),
+    k = (b.width ?? 100) / 100;
   o.className = "html-block";
-  o.innerHTML = sanitizeHTML(b.html);
-  o.style.width = (b.width ?? 100) + "%";
+  inner.className = "html-inner";
+  inner.innerHTML = sanitizeHTML(b.html);
+  o.append(inner);
+  o.style.width = k * 100 + "%";
   o.style.marginLeft = b.align === "left" ? "0" : "auto";
   o.style.marginRight = b.align === "right" ? "0" : "auto";
+  if (k !== 1) {
+    o.dataset.scale = k;
+    inner.style.width = 100 / k + "%";
+    inner.style.transform = `scale(${k})`;
+    inner.style.transformOrigin = "0 0";
+  }
   if (interactive) {
     o.dataset.htmlId = b.id;
     o.classList.add("is-movable");
@@ -4110,6 +4196,7 @@ function splitByHeight(pageH) {
     root = document.createElement("article");
   buildPage(root, { page: 0, natural: true });
   host.replaceChildren(root);
+  fitHtmlBlocks(root);
   try {
     let body = root.querySelector(".typeset-body"),
       cols = +s.columns === 2 && s.writing !== "vertical" ? 2 : 1;
@@ -4183,12 +4270,26 @@ function checkOverflow() {
     over = !!pageHeight() && w && w.offsetHeight > p.clientHeight - s.top - s.bottom + 1;
   note.hidden = !over;
 }
+/* 축소한 HTML 블록은 transform이 높이를 줄이지 않으므로, 실제 높이에 맞춰 바깥 높이를 정한다 (문서에 붙은 뒤 호출) */
+function fitHtmlBlocks(root) {
+  for (let o of root.querySelectorAll(".html-block[data-scale]")) {
+    let inner = o.firstElementChild;
+    o.style.height = Math.ceil(inner.offsetHeight * +o.dataset.scale) + "px";
+  }
+}
 /* 세로쓰기는 글이 길어지면 왼쪽으로 늘어나므로 페이지 폭을 내용에 맞춰 넓힌다 (문서에 붙은 뒤 호출) */
 function fitVertical(root) {
   const s = state.style;
   if (s.writing !== "vertical") return;
   let body = root.querySelector(".typeset-body"),
-    extra = body.scrollWidth - body.clientWidth;
+    wrapper = root.querySelector(".typeset-wrapper");
+  // 캔버스 높이가 고정이면 세로쓰기 줄 길이를 남은 높이에 맞춘다 (넘쳐서 글자가 잘리지 않게)
+  if (pageHeight() && !root.dataset.natural) {
+    let cs = getComputedStyle(root),
+      avail = root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (wrapper.offsetHeight - body.offsetHeight);
+    body.style.height = Math.max(120, Math.floor(avail)) + "px";
+  }
+  let extra = body.scrollWidth - body.clientWidth;
   if (extra > 0) root.style.width = s.width + Math.ceil((extra * s.widthScale) / 100) + 1 + "px";
 }
 function addParaTools(para, idx) {
@@ -4282,6 +4383,7 @@ function render() {
   ensureFontLink(s.font);
   buildPage(p, { page: currentPage, interactive: true });
   p.classList.toggle("framed", !s.border);
+  fitHtmlBlocks(p);
   fitVertical(p);
   previewSize = "";
   layoutPreview();
@@ -4411,12 +4513,12 @@ function dividerPanel() {
     dividerList()
       .map(
         (d, i) =>
-          `<div class="divider-row${selectedDivider === d.id ? " active" : ""}"><span class="mono">${i + 1}</span><select data-divider-kind="${esc(d.id)}" aria-label="구분선 ${i + 1} 모양">${opts(dividerKinds, DIVIDER_SHAPES[d.kind] ? d.kind : "solid")}</select><select data-divider-at="${esc(d.id)}" aria-label="구분선 ${i + 1} 위치">${opts(positions, d.at >= n ? -1 : d.at)}</select><button data-divider-remove="${esc(d.id)}" aria-label="구분선 ${i + 1} 삭제">×</button></div>`,
+          `<div class="divider-row${selectedDivider === d.id ? " active" : ""}"><span class="mono">${i + 1}</span><select data-divider-kind="${esc(d.id)}" aria-label="구분선 ${i + 1} 모양">${opts(dividerKinds, DIVIDER_SHAPES[d.kind] ? d.kind : "solid")}</select><span class="divider-where">${d.at < 0 || d.at >= n ? "맨 아래" : d.at + 1 + "번째 문단 앞"}</span><button data-divider-remove="${esc(d.id)}" aria-label="구분선 ${i + 1} 삭제">×</button><label class="divider-gap">위아래 여백<input type="range" min="0" max="80" step="1" value="${d.gap ?? 12}" data-divider-gap="${esc(d.id)}" aria-label="구분선 ${i + 1} 위아래 여백"><output>${d.gap ?? 12}px</output></label></div>`,
       )
       .join("") +
     '<button id="addDivider" class="divider-add">＋ 구분선 추가</button>' +
     field("새 구분선", `<select aria-label="새 구분선 기본 모양" data-key="ornament">${opts(dividerKinds, defaultDividerKind())}</select>`) +
-    '<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 사진·구분선·HTML 블록은 미리보기에서 끌어서 옮길 수 있고, 휴대폰에서는 길게 누른 뒤 움직이면 돼요.</p></div>'
+    '<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 위치는 미리보기에서 구분선을 끌어서 옮겨요(휴대폰은 길게 누른 뒤 움직이기).</p></div>'
   );
 }
 function sectionHTML(t) {
@@ -4502,6 +4604,7 @@ function sectionHTML(t) {
         '</span><button data-photo-move="-1" aria-label="사진을 한 문단 위로">▲ 위로</button><button data-photo-move="1" aria-label="사진을 한 문단 아래로">▼ 아래로</button></div>' +
         `<p class="hint">정렬: <b>${{ left: "왼쪽", center: "가운데", right: "오른쪽", "wrap-left": "왼쪽 · 글 감싸기", "wrap-right": "오른쪽 · 글 감싸기" }[x.align] || "가운데"}</b><br>미리보기에서 사진을 끌어 <b>문단 사이</b>에 놓으면 놓은 가로 위치(왼쪽·가운데·오른쪽)로, <b>문단 한가운데</b>에 놓으면 그 문단을 감싸요(굵은 세로 막대로 표시). 휴대폰은 길게 누른 뒤 움직여요.</p>` +
         `<label class="photo-field photo-size">크기 (%)<input type="range" data-photo-key="width" min="10" max="100" step="1" value="${Math.round(x.width)}" aria-label="사진 크기"><input type="number" data-photo-key="width" min="10" max="100" value="${Math.round(x.width)}" aria-label="사진 크기 수치"></label>` +
+        '<div class="photo-move"><span>삽화 칸으로</span><button data-photo-art="left">◧ 왼쪽 채우기</button><button data-photo-art="right">오른쪽 채우기 ◨</button></div>' +
         '<p class="hint">크기는 사진 비율을 그대로 둔 채 바뀌어요. 미리보기에서 사진 오른쪽 아래 모서리를 끌어도 돼요. 위·아래·좌·우 핸들은 보이는 영역(비율)을 잘라요.</p>' +
         '<button id="photoResetCrop">원본 비율 복원</button>' +
         opt("line", "테두리", [
@@ -4606,14 +4709,13 @@ function sectionHTML(t) {
       '<button id="runSplit" class="divider-add">자동으로 나누기</button></div>';
   }
   if (t === "design") {
-    if (!["layout", "text", "decor", "back"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "layout";
+    if (!["layout", "text", "decor"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "layout";
     let menu =
       '<div class="design-tabs">' +
       [
         ["layout", "배치"],
         ["text", "제목·출처"],
         ["decor", "장식"],
-        ["back", "배경"],
       ]
         .map(([k, n]) => '<button data-design-tab="' + k + '" class="' + (designTab === k ? "active" : "") + '">' + n + "</button>")
         .join("") +
@@ -4624,9 +4726,7 @@ function sectionHTML(t) {
         ? ""
         : designTab === "layout"
           ? sectionHTML("layout")
-          : designTab === "back"
-            ? backgroundPanel()
-            : designTab === "text"
+          : designTab === "text"
               ? '<div class="group"><h3>제목</h3>' +
                 textfield("title", "제목") +
                 textfield("subtitle", "부제목") +
@@ -4712,7 +4812,7 @@ function sectionHTML(t) {
         ["box", "테두리 박스"],
         ["bubble", "메신저 말풍선"],
       ]) +
-      (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 아래 인물 카드에서 정해요.</p>' : "");
+      (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>' : "");
   }
   if (t === "characters") {
     detectSpeakers();
@@ -4752,13 +4852,12 @@ function panel() {
         "type:font": () => sectionHTML("type"),
         "type:color": () => colorsPanel(),
         "type:marks": () => sectionHTML("marks"),
-        "dialogue:lines": () => sectionHTML("dialogue"),
-        "dialogue:people": () => sectionHTML("characters"),
         "insert:photo": () => sectionHTML("images"),
+        "insert:art": () => backgroundPanel(),
         "insert:divider": () => dividerPanel(),
         "insert:html": () => htmlPanel(),
       })[t + ":" + k]();
-  } else html = sectionHTML(t);
+  } else html = sectionHTML(t === "people" ? "characters" : t);
   $("controls").innerHTML = html;
   syncRangeTracks();
   if ($("markColor")) $("markColor").value = markColor;
@@ -4792,7 +4891,7 @@ $("controls").addEventListener("change", async (e) => {
     commit();
     return;
   }
-  if (el.dataset.htmlWidth) {
+  if (el.dataset.htmlWidth || el.dataset.dividerGap) {
     commit();
     return;
   }
@@ -4836,6 +4935,7 @@ $("controls").addEventListener("change", async (e) => {
   if (el.id === "bgUpload") {
     if (!el.files[0]) return;
     try {
+      if (!state.style.bgImage && (state.style.bgArea || "full") === "full") state.style.bgArea = "left";
       state.style.bgImage = (await readPhoto(el.files[0], 1600)).src;
     } catch (err) {
       notice("사진을 읽지 못했어요.");
@@ -5005,7 +5105,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice("배경 사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice("삽화·배경 사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
     return;
   }
   if (btn?.id === "addDivider") {
@@ -5022,6 +5122,24 @@ $("controls").addEventListener("click", (e) => {
     panel();
     commit();
     notice("구분선을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    return;
+  }
+  if (btn?.dataset.photoArt) {
+    // 사진을 페이지 한쪽을 꽉 채우는 삽화 칸으로 바꾼다 (글은 반대쪽에)
+    let x = photoList().find((x) => x.id === selectedPhoto);
+    if (!x) return;
+    Object.assign(state.style, { bgImage: x.src, bgArea: btn.dataset.photoArt, bgFit: "cover", bgPos: "center" });
+    state.style.bgSize ??= 45;
+    if (!pageHeight()) {
+      state.style.ratio = "16:9";
+      state.style.valign = "center";
+    }
+    state.photos = photoList().filter((p) => p.id !== x.id);
+    selectedPhoto = null;
+    choose("art");
+    render();
+    commit();
+    notice("사진을 " + (btn.dataset.photoArt === "left" ? "왼쪽" : "오른쪽") + " 삽화 칸으로 옮겼어요. 칸 너비와 캔버스 비율은 여기서 조절해요.");
     return;
   }
   if (btn?.dataset.photoMove) {
@@ -5070,7 +5188,7 @@ function choose(t) {
   if (route) {
     t = route[0];
     if (t === "design") designTab = route[1];
-    else subTab[t] = route[1];
+    else if (route[1]) subTab[t] = route[1];
   }
   tab = t;
   $("source").classList.toggle("mobile-open", t === "source");
@@ -5110,6 +5228,15 @@ $("controls").addEventListener("input", (e) => {
     });
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
+  }
+  if (el.dataset.dividerGap) {
+    let d = dividerList().find((d) => d.id === el.dataset.dividerGap);
+    if (d) {
+      d.gap = +el.value;
+      el.nextElementSibling.textContent = el.value + "px";
+      render();
+    }
+    return;
   }
   if (el.dataset.htmlWidth) {
     let b = htmlList().find((b) => b.id === el.dataset.htmlWidth);
@@ -5382,7 +5509,7 @@ $("spell").onclick = () => setSpell(!$("text").spellcheck);
 try {
   if (localStorage.getItem("excerpt-spell") === "1") setSpell(true, true);
 } catch (e) {}
-// 외부 검사기: 사용자가 확인한 경우에만 원문(또는 선택한 부분)을 복사하고 네이버 맞춤법 검사기를 연다
+// 외부 검사기: 사용자가 확인한 경우에만 원문(또는 선택한 부분)을 복사하고 나라 맞춤법 검사기를 연다
 $("speller").onclick = async () => {
   let t = $("text"),
     picked = t.selectionEnd > t.selectionStart ? t.value.slice(t.selectionStart, t.selectionEnd) : t.value;
@@ -5390,8 +5517,8 @@ $("speller").onclick = async () => {
     notice("검사할 원문이 없어요.");
     return;
   }
-  if (!confirm("원문" + (picked.length < t.value.length ? "에서 선택한 부분" : "") + "을 복사하고 네이버 맞춤법 검사기를 새 창으로 열까요?\n붙여넣은 글은 네이버로 전송돼요. (한 번에 약 300자씩 검사돼요)")) return;
-  let w = window.open("https://search.naver.com/search.naver?query=" + encodeURIComponent("맞춤법 검사기"), "_blank", "noopener");
+  if (!confirm("원문" + (picked.length < t.value.length ? "에서 선택한 부분" : "") + "을 복사하고 나라 맞춤법 검사기를 새 창으로 열까요?\n붙여넣은 글은 그 사이트로 전송돼요.")) return;
+  let w = window.open("https://nara-speller.co.kr/speller/", "_blank", "noopener");
   try {
     await navigator.clipboard.writeText(picked);
     notice("원문을 복사했어요. 열린 검사기 입력칸에 붙여넣으세요. 고친 글은 다시 이 원문 칸에 붙여넣으면 서식이 최대한 유지돼요.");
@@ -5507,11 +5634,11 @@ const resetGroups = {
   "type:font": [...groups.type.filter((k) => k !== "color"), "parenSize"],
   "type:color": ["color", "background", "quoteColor", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
-  "dialogue:lines": ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
+  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
+  "insert:art": ["bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
   "design:decor": ["pageLabel", "pageAlign", "border", "radius", "watermark", "markPos"],
-  "design:back": ["bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos"],
 };
 $("reset").onclick = () => {
   let where = tab === "design" ? "design:" + designTab : subTabs[tab] ? tab + ":" + subTab[tab] : tab;
@@ -5904,10 +6031,12 @@ async function makePageImage(page, scale, format) {
   buildPage(root, { page, interactive: false });
   host.replaceChildren(root);
   try {
+    fitHtmlBlocks(root);
     fitVertical(root);
     root.getBoundingClientRect();
     await document.fonts?.ready;
     await Promise.all([...root.querySelectorAll("img")].map((im) => im.decode?.().catch(() => {})));
+    fitHtmlBlocks(root);
     fitVertical(root);
     let rect = root.getBoundingClientRect(),
       w = Math.ceil(rect.width),
