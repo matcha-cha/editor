@@ -1,0 +1,8 @@
+{
+  "name": "excerpt-editor-tests",
+  "private": true,
+  "description": "테스트에서 Pretendard 글꼴을 네트워크 없이 쓰기 위한 의존성",
+  "devDependencies": {
+    "pretendard": "1.3.9"
+  }
+}
