@@ -1,0 +1,771 @@
+/* cha EXCERPT EDITOR — 상태·저장·서식·글꼴·사진 저장소
+   (일반 스크립트로 순서대로 불러옴: 앞 파일의 함수·변수를 뒤 파일에서 그대로 씀) */
+const $ = (id) => document.getElementById(id),
+  clone = (x) => JSON.parse(JSON.stringify(x));
+const defaults = {
+  titleMode: "basic",
+  titleSize: 32,
+  titleAlign: "left",
+  subtitle: "",
+  creditMode: "basic",
+  creditSize: 14,
+  ornament: "none",
+  ornamentAt: -1,
+  pageAlign: "center",
+  pageLabel: "",
+  bilingualMode: "both",
+  hideQuotes: false,
+  hideParens: false,
+  bodyMode: "normal",
+  columns: 1,
+  columnGap: 32,
+  writing: "horizontal",
+  verticalHeight: 640,
+  font: "serif",
+  baseFont: "serif",
+  size: 22,
+  spacing: 0,
+  line: 1.8,
+  widthScale: 100,
+  word: 0,
+  paragraph: 16,
+  indent: 0,
+  align: "left",
+  color: "#252a23",
+  background: "#f8f8f1",
+  width: 720,
+  padding: 56,
+  top: 56,
+  bottom: 56,
+  border: 0,
+  radius: 0,
+  bold: false,
+  italic: false,
+  title: "",
+  credit: "",
+  dialogueSize: 100,
+  speakerSize: 100,
+  speakerMode: "inline",
+  ratio: "auto",
+  valign: "center",
+  quoteColor: "",
+  parenColor: "",
+  parenSize: 100,
+  tcy: false,
+  creditBook: "",
+  creditAuthor: "",
+  creditPublisher: "",
+  creditPage: "",
+  creditFormat: "book",
+  bgImage: "",
+  bgDim: 45,
+  canvasHeight: 1350,
+  bgArea: "full",
+  bgSizeMode: "auto",
+  bgAspect: 0,
+  bgAutoWidth: 0,
+  bgSize: 45,
+  bgHeight: 320,
+  bgFit: "cover",
+  bgPos: "center",
+  watermark: "",
+  markPos: "right",
+  characters: [
+    { id: "a", name: "인물 1", color: "#527b9e" },
+    { id: "b", name: "인물 2", color: "#8b659c" },
+  ],
+};
+const sample =
+  "“……왜, 갑자기 그런 말을 해?”\n\n그는 느릿하게 눈을 깜빡였다.\n\n“그냥.”\n\n짧은 대답이었다. 하지만 이상하게도, 그 한마디가 오래도록 가슴에 남았다.";
+let state = { text: "", style: clone(defaults), assign: {}, dark: false },
+  presets = [],
+  tab = "type",
+  zoom = 1,
+  history = [],
+  future = [],
+  lastSnapshot = "",
+  saveTimer;
+try {
+  let saved = JSON.parse(localStorage.getItem("excerpt-workspace-v1"));
+  if (saved) state = { ...state, ...saved, style: { ...defaults, ...saved.style } };
+  if (state.text === sample) state.text = "";
+  presets = JSON.parse(localStorage.getItem("excerpt-presets-v1")) || [];
+} catch (e) {}
+// 예전 버전의 '구분선 1개' 설정을 여러 구분선 목록으로 옮긴다 (한 번만)
+if (!Array.isArray(state.dividers)) {
+  state.dividers = [];
+  if (state.style.ornament && state.style.ornament !== "none")
+    state.dividers.push({ id: "d" + Date.now().toString(36), at: +state.style.ornamentAt >= 0 ? +state.style.ornamentAt : -1, kind: state.style.ornament });
+}
+const tabs = [
+  ["source", "원문", "▤"],
+  ["theme", "테마", "◐"],
+  ["type", "글자", "Aa"],
+  ["paragraph", "문단", "≡"],
+  ["dialogue", "대사", "“”"],
+  ["people", "인물", "♙"],
+  ["insert", "삽입", "▧"],
+  ["design", "디자인", "◇"],
+];
+/* 내용이 많은 탭은 위에 세부 탭을 두어 한 번에 한 묶음만 보여준다 (세로 스크롤을 짧게) */
+const subTabs = {
+  type: [["font", "글꼴·크기"], ["color", "색"], ["marks", "부분 서식"]],
+  insert: [["photo", "사진"], ["art", "삽화·배경"], ["divider", "구분선"], ["html", "HTML"]],
+};
+let subTab = { type: "font", insert: "photo" };
+// 다른 곳에서 부르는 이름 → [탭, 세부 탭]
+const tabRoute = {
+  marks: ["type", "marks"],
+  colors: ["type", "color"],
+  characters: ["people"],
+  art: ["insert", "art"],
+  images: ["insert", "photo"],
+  divider: ["insert", "divider"],
+  html: ["insert", "html"],
+  layout: ["design", "layout"],
+};
+function subMenu(t) {
+  return (
+    '<div class="design-tabs sub-tabs">' +
+    subTabs[t].map(([k, n]) => `<button type="button" data-sub-tab="${t}:${k}" class="${subTab[t] === k ? "active" : ""}">${n}</button>`).join("") +
+    "</div>"
+  );
+}
+function notice(t) {
+  let msg = $("catMessage"),
+    station = msg.parentElement;
+  msg.textContent = t;
+  msg.hidden = false;
+  station.classList.add("speaking");
+  let dialog = document.querySelector("dialog[open]");
+  document.querySelectorAll(".cat-dialog-notice").forEach((x) => x.remove());
+  if (dialog) {
+    let n = document.createElement("div");
+    n.className = "cat-dialog-notice";
+    n.setAttribute("role", "status");
+    n.append(station.querySelector("svg").cloneNode(true), document.createTextNode(t));
+    dialog.append(n);
+  }
+  clearTimeout(notice.timer);
+  notice.timer = setTimeout(() => {
+    msg.hidden = true;
+    station.classList.remove("speaking");
+    document.querySelectorAll(".cat-dialog-notice").forEach((x) => x.remove());
+  }, 4200);
+}
+function persist() {
+  try {
+    localStorage.setItem("excerpt-workspace-v1", JSON.stringify(state));
+    localStorage.setItem("excerpt-presets-v1", JSON.stringify(presets));
+    $("status").textContent = "브라우저에 자동 저장됨";
+    persist.warned = false;
+  } catch (e) {
+    $("status").textContent = "저장 공간 부족 · 자동 저장 안 됨";
+    if (!persist.warned) notice("브라우저 저장 공간이 부족해 자동 저장이 멈췄어요. 사진 수를 줄이거나 지금 이미지를 저장해 두세요.");
+    persist.warned = true;
+  }
+}
+function commit() {
+  let s = JSON.stringify(state);
+  if (s !== lastSnapshot) {
+    if (lastSnapshot) history.push(lastSnapshot);
+    if (history.length > 80) history.shift();
+    lastSnapshot = s;
+    future = [];
+  }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 250);
+  $("undo").disabled = !history.length;
+  $("redo").disabled = !future.length;
+}
+function restore(s) {
+  state = JSON.parse(s);
+  lastSnapshot = s;
+  $("text").value = state.text;
+  document.body.classList.toggle("dark", state.dark);
+  render();
+  panel();
+  persist();
+  $("undo").disabled = !history.length;
+  $("redo").disabled = !future.length;
+}
+function change(k, v) {
+  if (k === "font") {
+    captureSelection();
+    if (selection) {
+      applyPartialFont(v);
+      return;
+    }
+    if (fontTab === "ko" || fontTab === "local") state.style.baseFont = v;
+    else ensureFontLink(v);
+  }
+  state.style[k] = v;
+  render();
+  commit();
+  if (k === "font")
+    document.fonts
+      ?.load(`${state.style.size}px ${v}`)
+      .then(render)
+      .catch(() => {});
+}
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+function matches() {
+  return [...state.text.matchAll(/“[^”]*”|「[^」]*」|『[^』]*』|"[^"\n]*"/g)];
+}
+function oldSegments() {
+  let out = [],
+    pos = 0;
+  matches().forEach((m, i) => {
+    if (m.index > pos) out.push({ text: state.text.slice(pos, m.index), color: state.style.color });
+    let c = state.style.characters.find((c) => c.id === state.assign[i]);
+    out.push({ text: m[0], color: c?.color || state.style.quoteColor || state.style.color });
+    pos = m.index + m[0].length;
+  });
+  if (pos < state.text.length) out.push({ text: state.text.slice(pos), color: state.style.color });
+  return out;
+}
+const fontOptions = [
+  ['"KoPubWorld Batang", serif', "KoPubWorld 바탕"],
+  ['"KoPubWorld Dotum", sans-serif', "KoPubWorld 돋움"],
+  ["Presentation, sans-serif", "프리젠테이션"],
+  ["Pretendard, sans-serif", "Pretendard"],
+  ["serif", "기기 기본 명조"],
+  ["sans-serif", "기기 기본 고딕"],
+  ["monospace", "고정폭"],
+  ["Georgia, serif", "Georgia"],
+  ["Arial, sans-serif", "Arial"],
+  ['"Noto Serif KR", serif', "Noto Serif KR"],
+  ['"Noto Sans KR", sans-serif', "Noto Sans KR"],
+  ['"Nanum Myeongjo", serif', "나눔명조"],
+  ['"Nanum Gothic", sans-serif', "나눔고딕"],
+  ['"Gowun Batang", serif', "고운바탕"],
+  ['"Gowun Dodum", sans-serif', "고운돋움"],
+];
+let currentPage = 0,
+  dragPara = -1,
+  dragOrnament = false;
+function pageRanges() {
+  let count = state.text.split(/\n\n+/).length;
+  let breaks = [0, ...(state.pageBreaks || []).filter((x) => x > 0 && x < count).sort((a, b) => a - b), count];
+  return breaks.slice(0, -1).map((a, i) => [a, breaks[i + 1]]);
+}
+function pageBounds() {
+  let ranges = pageRanges();
+  currentPage = Math.max(0, Math.min(currentPage, ranges.length - 1));
+  return ranges[currentPage];
+}
+function updatePages() {
+  let n = pageRanges().length;
+  $("undoBreak").disabled = n < 2;
+  $("pageStatus").textContent = currentPage + 1 + " / " + n;
+  $("prevPage").disabled = currentPage === 0;
+  $("nextPage").disabled = currentPage >= n - 1;
+}
+function toggleBreak(i) {
+  if (i === 0) return;
+  let b = state.pageBreaks || [];
+  state.pageBreaks = b.includes(i) ? b.filter((x) => x !== i) : [...b, i];
+  render();
+  commit();
+  notice((b.includes(i) ? "페이지를 합쳤어요." : "새 페이지를 나눴어요.") + " 총 " + pageRanges().length + "페이지");
+}
+function deletePara(i) {
+  movePara(i, -1);
+  notice("문단을 삭제했어요. 실행 취소로 복구할 수 있어요.");
+}
+function movePara(from, to) {
+  let parts = state.text.split(/(\n\n+)/),
+    rows = [],
+    offset = 0;
+  for (let i = 0; i < parts.length; i += 2) {
+    rows.push({ text: parts[i], start: offset, sep: parts[i + 1] || "", idx: i / 2 });
+    offset += parts[i].length + (parts[i + 1] || "").length;
+  }
+  if (from === to || to < -1 || to >= rows.length) return;
+  let oldMatches = matches(),
+    oldAssign = state.assign || {},
+    oldPara = state.paraAssign || {},
+    oldMarks = state.marks || [],
+    oldMasks = state.masks || [],
+    oldBreaks = state.pageBreaks || [];
+  let [row] = rows.splice(from, 1);
+  if (to >= 0) rows.splice(to, 0, row);
+  else {
+    for (let x of [...(state.photos || []), ...dividerList(), ...htmlList()]) if (x.at > from) x.at--;
+  }
+  let next = "",
+    pa = {},
+    ma = [],
+    ms = [],
+    br = [],
+    qa = {},
+    q = 0;
+  rows.forEach((r, i) => {
+    let at = next.length;
+    next += r.text + (i < rows.length - 1 ? "\n\n" : "");
+    if (oldPara[r.idx]) pa[i] = oldPara[r.idx];
+    if (oldBreaks.includes(r.idx) && i > 0) br.push(i);
+    for (let [src, dst] of [
+      [oldMarks, ma],
+      [oldMasks, ms],
+    ])
+      for (let m of src) {
+        let a = Math.max(m.start, r.start),
+          b = Math.min(m.end, r.start + r.text.length);
+        if (b > a) dst.push({ ...m, start: at + a - r.start, end: at + b - r.start });
+      }
+    oldMatches.forEach((m, j) => {
+      if (m.index >= r.start && m.index < r.start + r.text.length) {
+        if (oldAssign[j]) qa[q] = oldAssign[j];
+        q++;
+      }
+    });
+  });
+  state.text = next;
+  state.paraAssign = pa;
+  state.assign = qa;
+  state.marks = ma;
+  state.masks = ms;
+  state.pageBreaks = br;
+  $("text").value = next;
+  selection = null;
+  // 옮긴 문단은 계속 선택된 채로 (모바일에서 여러 번 이어서 옮길 수 있게), 삭제면 선택 해제
+  activePara = to >= 0 ? to : -1;
+  render();
+  panel();
+  commit();
+}
+$("prevPage").onclick = () => {
+  currentPage--;
+  render();
+};
+$("nextPage").onclick = () => {
+  currentPage++;
+  render();
+};
+$("autoPages").onclick = () => {
+  if (pageHeight()) return runAutoSplit();
+  choose("layout");
+  setTimeout(() => $("splitGroup")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+  notice("나누는 기준을 고른 뒤 '자동으로 나누기'를 눌러 주세요.");
+};
+$("undoBreak").onclick = () => {
+  let ranges = pageRanges();
+  if (ranges.length < 2) return;
+  let i = currentPage > 0 ? currentPage : 1;
+  let boundary = ranges[i][0];
+  state.pageBreaks = (state.pageBreaks || []).filter((x) => x !== boundary);
+  currentPage = Math.max(0, i - 1);
+  render();
+  commit();
+  notice("페이지 구분을 취소했어요.");
+};
+$("clearPages").onclick = () => {
+  state.pageBreaks = [];
+  currentPage = 0;
+  render();
+  commit();
+  notice("모든 페이지를 합쳤어요.");
+};
+let designTab = "layout";
+let fontTab = "ko",
+  advancedOpen = false;
+const foreignFonts = {
+  en: ["Cormorant Garamond", "Playfair Display", "Libre Baskerville", "EB Garamond", "DM Sans", "Space Mono", "Caveat", "Cinzel"],
+  jp: [
+    "Noto Serif JP",
+    "Noto Sans JP",
+    "Shippori Mincho",
+    "Zen Old Mincho",
+    "Zen Kaku Gothic New",
+    "Klee One",
+    "Yomogi",
+    "M PLUS Rounded 1c",
+  ],
+};
+document.addEventListener("click", (e) => {
+  if (activePara !== -1 && !e.target.closest("#paper p") && !e.target.closest("#selectionPopup,#mobileParaBar")) {
+    activePara = -1;
+    document.querySelectorAll("#paper .selected-para").forEach((p) => p.classList.remove("selected-para"));
+    syncMobilePara();
+  }
+});
+// 방금 칠했거나 미리보기에서 누른 형광펜: 선택이 없어도 모양·색·투명도를 바꾸면 이 형광펜에 바로 반영
+let activeHighlight = null;
+function highlightsIn(r) {
+  return (state.marks || []).filter((m) => m.kind === "highlight" && m.start < r.end && m.end > r.start);
+}
+let textMarkColor = "#b4442f",
+  markColor = "#f2d76b",
+  markOpacity = 0.65,
+  markMode = "full";
+let customFonts = [],
+  selection = null,
+  activePara = -1;
+const fontDB = new Promise((resolve) => {
+  try {
+    let r = indexedDB.open("excerpt-fonts", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("fonts", { keyPath: "id" });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => resolve(null);
+  } catch (e) {
+    resolve(null);
+  }
+});
+const customFontData = new Map();
+async function loadCustom(f) {
+  let face = new FontFace(f.id, f.data);
+  await face.load();
+  document.fonts.add(face);
+  customFonts.push([f.id, f.name]);
+  customFontData.set(f.id, { data: f.data });
+}
+
+/* ───────── 사진 저장소 (IndexedDB) ─────────
+   사진·인물 아이콘은 용량이 커서 localStorage 대신 IndexedDB에 보관하고,
+   작업 상태에는 'idb:아이디' 형태의 참조만 남긴다. IndexedDB를 쓸 수 없는 환경에서는 예전처럼 data URL로 보관. */
+const mediaURLs = new Map(),
+  mediaBlobs = new Map();
+const mediaDB = new Promise((resolve) => {
+  try {
+    let r = indexedDB.open("excerpt-media", 1);
+    r.onupgradeneeded = () => r.result.createObjectStore("media", { keyPath: "id" });
+    r.onsuccess = () => resolve(r.result);
+    r.onerror = () => resolve(null);
+  } catch (e) {
+    resolve(null);
+  }
+});
+function idbReq(req) {
+  return new Promise((resolve, reject) => {
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+function mediaSrc(ref) {
+  if (!ref) return "";
+  ref = String(ref);
+  return ref.startsWith("idb:") ? mediaURLs.get(ref.slice(4)) || "" : ref;
+}
+async function storeMedia(blob) {
+  let db = await mediaDB;
+  if (db) {
+    let id = "m" + newId();
+    try {
+      await idbReq(db.transaction("media", "readwrite").objectStore("media").put({ id, blob }));
+      mediaBlobs.set(id, blob);
+      mediaURLs.set(id, URL.createObjectURL(blob));
+      return "idb:" + id;
+    } catch (e) {}
+  }
+  return blobToDataURL(blob);
+}
+function mediaRefs() {
+  let refs = new Set(),
+    addStyle = (st) => {
+      (st?.characters || []).forEach((c) => c.avatar && refs.add(c.avatar));
+      if (st?.bgImage) refs.add(st.bgImage);
+    };
+  photoList().forEach((x) => refs.add(x.src));
+  addStyle(state.style);
+  presets.forEach((p) => addStyle(p.style));
+  return refs;
+}
+async function initMedia() {
+  let db = await mediaDB;
+  if (!db) return;
+  try {
+    for (let m of await idbReq(db.transaction("media").objectStore("media").getAll())) {
+      mediaBlobs.set(m.id, m.blob);
+      mediaURLs.set(m.id, URL.createObjectURL(m.blob));
+    }
+    // 예전 버전에서 localStorage에 넣어 둔 사진(data URL)을 IndexedDB로 옮긴다
+    let moved = new Map(),
+      changed = false;
+    async function migrate(obj, key) {
+      let v = obj?.[key];
+      if (typeof v !== "string" || !v.startsWith("data:")) return;
+      if (!moved.has(v)) moved.set(v, await storeMedia(await (await fetch(v)).blob()));
+      obj[key] = moved.get(v);
+      changed = true;
+    }
+    for (let x of photoList()) await migrate(x, "src");
+    for (let c of state.style.characters) await migrate(c, "avatar");
+    await migrate(state.style, "bgImage");
+    for (let p of presets) for (let c of p.style?.characters || []) await migrate(c, "avatar");
+    // 어디에서도 쓰지 않는 사진은 정리
+    let refs = mediaRefs();
+    for (let id of [...mediaBlobs.keys()])
+      if (!refs.has("idb:" + id)) {
+        db.transaction("media", "readwrite").objectStore("media").delete(id);
+        URL.revokeObjectURL(mediaURLs.get(id));
+        mediaURLs.delete(id);
+        mediaBlobs.delete(id);
+      }
+    if (changed) {
+      history = [];
+      lastSnapshot = JSON.stringify(state);
+      persist();
+    }
+  } catch (e) {}
+  render();
+  panel();
+}
+async function initFonts() {
+  let db = await fontDB;
+  if (!db) return;
+  let r = db.transaction("fonts").objectStore("fonts").getAll();
+  r.onsuccess = async () => {
+    for (let f of r.result) {
+      try {
+        await loadCustom(f);
+      } catch (e) {}
+    }
+    panel();
+    render();
+  };
+}
+function textPt(k) {
+  let s = state.style;
+  return s[k] ?? (s.size * 0.75 * (k === "dialoguePt" ? (s.dialogueSize ?? 100) : (s.speakerSize ?? 100))) / 100;
+}
+function avatarRadius(c) {
+  return c.avatarShape === "square" ? "0" : c.avatarShape === "rounded" ? "22%" : "50%";
+}
+function namedDialogue(p) {
+  let m = p.match(
+    /^\s*(?:\*\*)?(?:([^|\n]{1,50}?)\s*\|\s*)?(?:"([^"\n]*)"|“([^”\n]*)”|「([^」\n]*)」|『([^』\n]*)』)(?:\*\*)?(?:[ \t]*\n?[ \t]*(?:\*\*)?\(([\s\S]*?)\)(?:\*\*)?)?\s*$/,
+  );
+  if (!m) return null;
+  return { name: m[1]?.trim() || "", original: m[2] ?? m[3] ?? m[4] ?? m[5], translation: m[6] };
+}
+function autoSpeaker(i) {
+  let p = state.text.split(/\n\n+/)[i] || "",
+    d = namedDialogue(p);
+  return d?.name ? state.style.characters.find((c) => c.name === d.name) : null;
+}
+function detectSpeakers() {
+  for (let p of state.text.split(/\n\n+/)) {
+    let d = namedDialogue(p);
+    if (d?.name && !state.style.characters.some((c) => c.name === d.name)) {
+      state.style.characters.push({ id: "auto-" + encodeURIComponent(d.name), name: d.name, color: state.style.color });
+    }
+  }
+}
+function speakerAt(i) {
+  let id = (state.paraAssign || {})[i];
+  return id ? state.style.characters.find((c) => c.id === id) : autoSpeaker(i);
+}
+function segments(interactive = true) {
+  detectSpeakers();
+  let out = [],
+    offset = 0,
+    pi = 0;
+  let paras = state.text.split(/(\n\n+)/);
+  let old = oldSegments(),
+    colors = [],
+    quoteRanges = matches().map((m) => [m.index, m.index + m[0].length]),
+    parenRanges = [...state.text.matchAll(/\([^()\n]*\)|（[^（）\n]*）/g)].map((m) => [m.index, m.index + m[0].length]);
+  for (let seg of old) for (let i = 0; i < seg.text.length; i++) colors.push(seg.color);
+  for (let part of paras) {
+    if (/^\n\n+$/.test(part)) {
+      out.push({ text: part, color: state.style.color, start: offset });
+      offset += part.length;
+      pi++;
+      continue;
+    }
+    let id = (state.paraAssign || {})[pi],
+      c = speakerAt(pi),
+      d = namedDialogue(part);
+    let visible = null;
+    if (d) {
+      let mode = d.translation === undefined ? "both" : state.style.bilingualMode || "both",
+        a = part.indexOf(d.original, part.indexOf("|") + 1),
+        b = d.translation === undefined ? -1 : part.lastIndexOf(d.translation);
+      visible = new Set();
+      let add = (start, end) => {
+        for (let j = start; j < end; j++) visible.add(j);
+      };
+      if (mode !== "ko" || b < 0)
+        add(
+          a - (mode === "both" && !state.style.hideQuotes ? 1 : 0),
+          a + d.original.length + (mode === "both" && !state.style.hideQuotes ? 1 : 0),
+        );
+      if (b >= 0 && mode !== "original") {
+        if (mode === "both") {
+          let n = part.lastIndexOf("\n", b);
+          if (n >= 0) visible.add(n);
+        }
+        add(
+          b - (mode === "both" && !state.style.hideParens ? 1 : 0),
+          b + d.translation.length + (mode === "both" && !state.style.hideParens ? 1 : 0),
+        );
+      }
+    }
+    for (let i = 0; i < part.length;) {
+      let t = String.fromCodePoint(part.codePointAt(i)),
+        at = offset + i,
+        mask = (state.masks || []).find((m) => m.start <= at && m.end > at)?.kind || "",
+        color = id === "narration" ? state.style.color : c?.color || colors[at] || state.style.color,
+        paren = parenRanges.some(([a, b]) => at >= a && at < b);
+      if (paren && state.style.parenColor) color = state.style.parenColor;
+      if (visible && !visible.has(i)) {
+        i += t.length;
+        continue;
+      }
+      if (!visible && state.style.hideQuotes && /["“”「」『』]/.test(t)) {
+        i += t.length;
+        continue;
+      }
+      if (!visible && state.style.hideParens && /[()]/.test(t)) {
+        i += t.length;
+        continue;
+      }
+      let marks = (state.marks || []).filter((m) => m.start <= at && m.end > at),
+        picked = interactive && !!selection && at >= selection.start && at < selection.end,
+        dialogue = id !== "narration" && (!!c || !!d || quoteRanges.some(([a, b]) => at >= a && at < b)),
+        markKey = JSON.stringify(marks) + picked + dialogue + paren;
+      let prev = out[out.length - 1];
+      if (
+        prev &&
+        prev.markKey === markKey &&
+        prev.color === color &&
+        prev.mask === mask &&
+        prev.start + prev.text.length === at &&
+        !/\n\n/.test(prev.text)
+      )
+        prev.text += t;
+      else out.push({ text: t, color, mask, start: at, marks, markKey, picked, dialogue, paren });
+      i += t.length;
+    }
+    offset += part.length;
+  }
+  return out;
+}
+function applyPartialFont(v) {
+  if (!selection) return;
+  let { start, end } = selection;
+  state.marks = (state.marks || []).flatMap((m) =>
+    m.kind !== "font" || m.end <= start || m.start >= end
+      ? [m]
+      : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
+  );
+  if (v) {
+    state.marks.push({ start, end, kind: "font", font: v });
+    ensureFontLink(v);
+  }
+  window.getSelection()?.removeAllRanges();
+  render();
+  panel();
+  commit();
+}
+function markSelection(kind, keep = false) {
+  captureSelection();
+  if (!selection) {
+    notice("미리보기에서 글자를 먼저 선택하세요");
+    return;
+  }
+  let { start, end } = selection;
+  let marks = state.marks || [];
+  let key = kind === "clear" ? null : kind;
+  state.marks = marks.flatMap((m) =>
+    (key && m.kind !== key) || m.end <= start || m.start >= end
+      ? [m]
+      : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
+  );
+  if (key) state.marks.push({ start, end, kind: key, color: key === "color" ? textMarkColor : markColor, opacity: markOpacity, mode: markMode });
+  if (key === "highlight") activeHighlight = { start, end };
+  // keep: 색·모양을 계속 바꿔 보는 중이면 선택을 유지해 바로바로 다시 적용되게 한다
+  if (!keep) selection = null;
+  window.getSelection()?.removeAllRanges();
+  render();
+  if (!keep) commit();
+}
+function captureSelection() {
+  let sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount) return;
+  let r = sel.getRangeAt(0);
+  function point(n, o) {
+    let el = n.nodeType === 3 ? n.parentElement : n;
+    if (!el?.matches("[data-offset]")) return null;
+    return Number(el.dataset.offset) + o;
+  }
+  let a = point(r.startContainer, r.startOffset),
+    b = point(r.endContainer, r.endOffset);
+  if (a !== null && b !== null && b > a && $("paper").contains(r.startContainer) && $("paper").contains(r.endContainer))
+    selection = { start: a, end: b };
+}
+document.addEventListener("selectionchange", () => {
+  captureSelection();
+  let hint = document.getElementById("fontScope"),
+    reset = document.getElementById("resetPartialFont");
+  if (hint) hint.textContent = selection ? "선택한 글자만 변경" : "본문 전체 글꼴";
+  if (reset) reset.hidden = !selection;
+  let pop = $("selectionPopup"),
+    sel = window.getSelection();
+  if (!sel || sel.isCollapsed || !sel.rangeCount || !$("paper").contains(sel.anchorNode) || !$("paper").contains(sel.focusNode)) {
+    pop.classList.add("hidden");
+    return;
+  }
+  let rect = sel.getRangeAt(0).getBoundingClientRect();
+  if (!rect.width) return;
+  pop.classList.remove("hidden");
+  pop.style.left = Math.max(4, Math.min(rect.left, innerWidth - pop.offsetWidth - 4)) + "px";
+  pop.style.top = Math.max(4, rect.top - pop.offsetHeight - 8) + "px";
+});
+$("selectionPopup").addEventListener("mousedown", (e) => e.preventDefault());
+$("selectionPopup").onclick = (e) => {
+  let k = e.target.closest("button")?.dataset.quick;
+  if (!k) return;
+  if (k === "more") {
+    choose("marks");
+    $("selectionPopup").classList.add("hidden");
+    return;
+  }
+  if (k === "blur") maskSelection(k);
+  else markSelection(k);
+  if (k === "dot") notice("방점은 다시 선택해 '서식 해제'로 지울 수 있어요.");
+  $("selectionPopup").classList.add("hidden");
+};
+function maskSelection(kind) {
+  captureSelection();
+  if (!selection) {
+    notice("미리보기에서 가릴 글자를 먼저 선택하세요");
+    return;
+  }
+  let { start, end } = selection;
+  state.masks = (state.masks || []).flatMap((m) =>
+    m.end <= start || m.start >= end
+      ? [m]
+      : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
+  );
+  if (kind) state.masks.push({ start, end, kind });
+  selection = null;
+  window.getSelection()?.removeAllRanges();
+  render();
+  commit();
+}
+
+const GUIDE_CLASSES = ["drop-before", "drop-after", "guide-left", "guide-center", "guide-right", "drop-wrap-left", "drop-wrap-right"];
+function clearOrnamentGuide() {
+  document.querySelectorAll("." + GUIDE_CLASSES.join(",.")).forEach((x) => x.classList.remove(...GUIDE_CLASSES));
+}
+/* 사진을 끌 때: 문단 사이에 놓으면 일반 배치(가로 위치로 왼쪽·가운데·오른쪽),
+   문단 한가운데에 놓으면 글 감싸기(그 문단의 왼쪽/오른쪽에 굵은 세로 막대로 표시) */
+function photoDropTarget(x, y) {
+  let t = dropTarget(x, y);
+  if (!t) return null;
+  if (state.style.writing === "vertical") return { ...t, side: "center", key: "b" + t.index };
+  let body = $("paper").querySelector(".typeset-body").getBoundingClientRect(),
+    f = (x - body.left) / body.width;
+  for (let row of $("paper").querySelectorAll("p[data-para-index]")) {
+    let r = row.getBoundingClientRect(),
+      inner = Math.min(r.height * 0.3, 18);
+    if (y > r.top + inner && y < r.bottom - inner && x >= r.left - 20 && x <= r.right + 20)
+      return { row, index: +row.dataset.paraIndex, wrap: f < 0.5 ? "left" : "right", key: "w" + row.dataset.paraIndex + (f < 0.5 ? "l" : "r") };
+  }
+  let side = f < 0.34 ? "left" : f > 0.66 ? "right" : "center";
+  return { ...t, side, key: "b" + t.index + side };
+}
