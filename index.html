@@ -2092,6 +2092,126 @@ h1.logo {
   }
 }
 
+.sub-tabs {
+  margin-bottom: 12px;
+}
+.html-size {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 42px 84px;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+.html-size output {
+  font: 11px ui-monospace, monospace;
+  text-align: right;
+}
+.html-size select {
+  min-width: 0;
+  font-size: 12px;
+  padding: 4px 22px 4px 6px !important;
+}
+
+/* 사진 끌기 안내: 문단 사이 = 가로 1/3 위치의 짧은 선, 문단 한가운데 = 굵은 세로 막대(글 감싸기) */
+#paper p.guide-left:before,
+#paper p.guide-left:after {
+  right: 66%;
+}
+#paper p.guide-center:before,
+#paper p.guide-center:after {
+  left: 33%;
+  right: 33%;
+}
+#paper p.guide-right:before,
+#paper p.guide-right:after {
+  left: 66%;
+}
+#paper p.drop-wrap-left,
+#paper p.drop-wrap-right {
+  outline: 1px dashed #82947599;
+  outline-offset: 2px;
+}
+#paper p.drop-wrap-left:before,
+#paper p.drop-wrap-right:before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 6px;
+  border-radius: 3px;
+  background: #829475;
+  pointer-events: none;
+  z-index: 3;
+}
+#paper p.drop-wrap-left:before {
+  left: -10px;
+}
+#paper p.drop-wrap-right:before {
+  right: -10px;
+}
+
+/* ───────── 문단 도구막대 (미리보기에서 문단에 마우스를 올리거나 선택했을 때) ───────── */
+#paper .para-tools {
+  bottom: calc(100% + 6px);
+  right: 0;
+  align-items: center;
+  gap: 1px;
+  padding: 3px;
+  background: #222a22;
+  color: #eef3e8;
+  border-radius: 9px;
+  box-shadow: 0 6px 16px #0003, 0 1px 2px #0004;
+  font: 12px/1 system-ui, sans-serif;
+}
+#paper .para-tools button {
+  min-height: 26px;
+  min-width: 26px;
+  padding: 0 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: 13px/1 system-ui, sans-serif;
+}
+#paper .para-tools button:hover {
+  background: #ffffff1f;
+}
+#paper .para-tools button.text-btn {
+  font-size: 12px;
+}
+#paper .para-tools button.danger:hover {
+  background: #c2573a;
+}
+#paper .para-tools select {
+  min-height: 26px;
+  max-width: 96px;
+  padding: 0 22px 0 8px !important;
+  border: 0;
+  border-radius: 6px;
+  background-color: #ffffff17;
+  color: inherit;
+  font-size: 12px;
+  background-position: right 7px center;
+}
+#paper .para-tools .tool-sep {
+  width: 1px;
+  height: 16px;
+  margin: 0 3px;
+  background: #ffffff2e;
+}
+body.dark #paper .para-tools {
+  background: #eef3e8;
+  color: #17201a;
+}
+body.dark #paper .para-tools button:hover,
+body.dark #paper .para-tools select {
+  background-color: #0000001a;
+}
+body.dark #paper .para-tools .tool-sep {
+  background: #0003;
+}
+
 /* ───────── 다크 모드 색 보정 (초록 계열 유지, 대비 강화) ───────── */
 body.dark {
   --bg: #1c231d;
@@ -2453,15 +2573,37 @@ if (!Array.isArray(state.dividers)) {
 }
 const tabs = [
   ["source", "원문", "▤"],
+  ["theme", "테마", "◐"],
   ["type", "글자", "Aa"],
   ["paragraph", "문단", "≡"],
   ["dialogue", "대사·인물", "“”"],
-  ["colors", "색상", "◐"],
   ["insert", "삽입", "▧"],
   ["design", "디자인", "◇"],
 ];
-// 예전 탭 이름 → 합쳐진 탭 (서식은 글자에, 인물은 대사에, 배치는 디자인 안에, 이미지는 삽입에)
-const tabAlias = { marks: "type", characters: "dialogue", layout: "design", images: "insert" };
+/* 내용이 많은 탭은 위에 세부 탭을 두어 한 번에 한 묶음만 보여준다 (세로 스크롤을 짧게) */
+const subTabs = {
+  type: [["font", "글꼴·크기"], ["color", "색"], ["marks", "부분 서식"]],
+  dialogue: [["lines", "대사"], ["people", "인물"]],
+  insert: [["photo", "사진"], ["divider", "구분선"], ["html", "HTML"]],
+};
+let subTab = { type: "font", dialogue: "lines", insert: "photo" };
+// 다른 곳에서 부르는 이름 → [탭, 세부 탭]
+const tabRoute = {
+  marks: ["type", "marks"],
+  colors: ["type", "color"],
+  characters: ["dialogue", "people"],
+  images: ["insert", "photo"],
+  divider: ["insert", "divider"],
+  html: ["insert", "html"],
+  layout: ["design", "layout"],
+};
+function subMenu(t) {
+  return (
+    '<div class="design-tabs sub-tabs">' +
+    subTabs[t].map(([k, n]) => `<button type="button" data-sub-tab="${t}:${k}" class="${subTab[t] === k ? "active" : ""}">${n}</button>`).join("") +
+    "</div>"
+  );
+}
 function notice(t) {
   let msg = $("catMessage"),
     station = msg.parentElement;
@@ -2699,7 +2841,7 @@ $("clearPages").onclick = () => {
   commit();
   notice("모든 페이지를 합쳤어요.");
 };
-let designTab = "themes";
+let designTab = "layout";
 let fontTab = "ko",
   advancedOpen = false;
 const foreignFonts = {
@@ -3072,8 +3214,25 @@ function maskSelection(kind) {
   commit();
 }
 
+const GUIDE_CLASSES = ["drop-before", "drop-after", "guide-left", "guide-center", "guide-right", "drop-wrap-left", "drop-wrap-right"];
 function clearOrnamentGuide() {
-  document.querySelectorAll(".drop-before,.drop-after").forEach((x) => x.classList.remove("drop-before", "drop-after"));
+  document.querySelectorAll("." + GUIDE_CLASSES.join(",.")).forEach((x) => x.classList.remove(...GUIDE_CLASSES));
+}
+/* 사진을 끌 때: 문단 사이에 놓으면 일반 배치(가로 위치로 왼쪽·가운데·오른쪽),
+   문단 한가운데에 놓으면 글 감싸기(그 문단의 왼쪽/오른쪽에 굵은 세로 막대로 표시) */
+function photoDropTarget(x, y) {
+  let t = dropTarget(x, y);
+  if (!t) return null;
+  let body = $("paper").querySelector(".typeset-body").getBoundingClientRect(),
+    f = (x - body.left) / body.width;
+  for (let row of $("paper").querySelectorAll("p[data-para-index]")) {
+    let r = row.getBoundingClientRect(),
+      inner = Math.min(r.height * 0.3, 18);
+    if (y > r.top + inner && y < r.bottom - inner && x >= r.left - 20 && x <= r.right + 20)
+      return { row, index: +row.dataset.paraIndex, wrap: f < 0.5 ? "left" : "right", key: "w" + row.dataset.paraIndex + (f < 0.5 ? "l" : "r") };
+  }
+  let side = f < 0.34 ? "left" : f > 0.66 ? "right" : "center";
+  return { ...t, side, key: "b" + t.index + side };
 }
 
 /* ───────── 구분선 (여러 개) ───────── */
@@ -3132,7 +3291,7 @@ function dividerNode(d, interactive) {
     o.onclick = (e) => {
       e.stopPropagation();
       selectedDivider = d.id;
-      choose("insert");
+      choose("divider");
       render();
     };
   }
@@ -3270,8 +3429,9 @@ function syncMobilePara() {
   let row = document.createElement("div");
   row.className = "mobile-para-actions";
   for (let el of tools.children) {
-    if (el.classList.contains("grip")) continue;
+    if (el.classList.contains("grip") || el.classList.contains("tool-sep")) continue;
     let copy = el.cloneNode(true);
+    if (el.dataset.long && el.textContent.length <= 2 && el.textContent !== "↑" && el.textContent !== "↓") copy.textContent = el.dataset.long;
     if (el.tagName === "SELECT") {
       copy.value = el.value;
       copy.onchange = () => {
@@ -3360,11 +3520,21 @@ document.addEventListener(
       activateDrag();
     }
     e.preventDefault();
-    let t = dropTarget(e.clientX, e.clientY);
-    if (t && (!drag.drop || drag.drop.index !== t.index || drag.drop.row !== t.row)) {
-      clearOrnamentGuide();
-      t.row.classList.add(t.after ? "drop-after" : "drop-before");
-      drag.drop = t;
+    if (drag.kind === "photo") {
+      let t = photoDropTarget(e.clientX, e.clientY);
+      if (t && t.key !== drag.drop?.key) {
+        clearOrnamentGuide();
+        if (t.wrap) t.row.classList.add("drop-wrap-" + t.wrap);
+        else t.row.classList.add(t.after ? "drop-after" : "drop-before", "guide-" + t.side);
+        drag.drop = t;
+      }
+    } else {
+      let t = dropTarget(e.clientX, e.clientY);
+      if (t && (!drag.drop || drag.drop.index !== t.index || drag.drop.row !== t.row)) {
+        clearOrnamentGuide();
+        t.row.classList.add(t.after ? "drop-after" : "drop-before");
+        drag.drop = t;
+      }
     }
     let area = $("previewarea").getBoundingClientRect();
     if (e.clientY < area.top + 36) $("previewarea").scrollTop -= 12;
@@ -3397,15 +3567,16 @@ document.addEventListener("pointerup", (e) => {
   if (d.kind === "photo") {
     let x = photoList().find((x) => x.id === d.id);
     if (x) {
-      x.at = dest;
-      // 옆으로 충분히 끌었으면 놓은 가로 위치(왼쪽·가운데·오른쪽 1/3)로 정렬도 바꾼다
-      let body = $("paper").querySelector(".typeset-body")?.getBoundingClientRect();
-      if (body && Math.abs(e.clientX - d.x) > 40) {
-        let f = (e.clientX - body.left) / body.width,
-          side = f < 0.34 ? "left" : f > 0.66 ? "right" : "center",
-          wrap = String(x.align).startsWith("wrap");
-        x.align = side === "center" ? "center" : wrap ? "wrap-" + side : side;
-        notice("사진을 " + { left: "왼쪽", center: "가운데", right: "오른쪽" }[side] + "으로 옮겼어요.");
+      let side = { left: "왼쪽", center: "가운데", right: "오른쪽" };
+      if (d.drop.wrap) {
+        x.at = d.drop.index;
+        x.align = "wrap-" + d.drop.wrap;
+        if (x.width > 60) x.width = 40;
+        notice(`사진을 ${d.drop.index + 1}번째 문단 ${side[d.drop.wrap]}에 두고 글이 옆으로 흐르게 했어요.`);
+      } else {
+        x.at = dest;
+        x.align = d.drop.side;
+        notice("사진을 " + side[d.drop.side] + " 정렬로 옮겼어요.");
       }
     }
   } else if (d.kind === "divider") {
@@ -3719,14 +3890,7 @@ function colorsPanel() {
     color("quoteColor", "대사 기본" + help("인물을 지정하지 않은 따옴표 대사의 색이에요."), s.color, true) +
     color("parenColor", "괄호 안" + help("괄호 ( ) 안 글자의 색이에요."), s.color, true) +
     "</div>" +
-    '<div class="group"><h3>인물</h3>' +
-    s.characters
-      .map(
-        (c) =>
-          `<div class="field"><label>${esc(c.name)}</label><div class="color-row"><label class="mini">이름 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label class="mini">대사 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div></div>`,
-      )
-      .join("") +
-    "</div>" +
+    '<p class="hint">인물별 이름·대사 색은 대사·인물 → 인물에서 바꿔요.</p>' +
     '<p class="hint">형광펜·부분 글자색은 글자 탭의 부분 서식에 있어요. 거기서도 이 문서 색 견본을 쓸 수 있어요.</p>'
   );
 }
@@ -3759,8 +3923,8 @@ function backgroundPanel() {
           ["right", "오른쪽"],
         ]) +
         (area === "full"
-          ? range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) + '<p class="hint">덮는 색은 색상 탭의 배경색이에요. 진할수록 글이 잘 보여요.</p>'
-          : '<p class="hint">글 칸의 배경은 색상 탭의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
+          ? range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) + '<p class="hint">덮는 색은 글자 → 색의 배경색이에요. 진할수록 글이 잘 보여요.</p>'
+          : '<p class="hint">글 칸의 배경은 글자 → 색의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
         '<button id="bgRemove" class="divider-add">배경 사진 지우기</button>'
       : "") +
     "</div>"
@@ -3802,6 +3966,8 @@ function applyColorTheme(t) {
     delete c.nameColor;
   });
   markColor = t.mark;
+  // 이미 칠한 형광펜도 새 테마의 형광펜 색으로
+  for (let m of state.marks || []) if (m.kind === "highlight") m.color = t.mark;
 }
 /* ───────── HTML 블록: 직접 쓴 HTML을 본문 사이에 끼워 넣기 (스크립트·외부 연결은 제거) ───────── */
 let selectedHtml = null;
@@ -3824,6 +3990,9 @@ function htmlNode(b, interactive) {
   let o = document.createElement("div");
   o.className = "html-block";
   o.innerHTML = sanitizeHTML(b.html);
+  o.style.width = (b.width ?? 100) + "%";
+  o.style.marginLeft = b.align === "left" ? "0" : "auto";
+  o.style.marginRight = b.align === "right" ? "0" : "auto";
   if (interactive) {
     o.dataset.htmlId = b.id;
     o.classList.add("is-movable");
@@ -3834,7 +4003,7 @@ function htmlNode(b, interactive) {
       e.preventDefault();
       e.stopPropagation();
       selectedHtml = b.id;
-      choose("insert");
+      choose("html");
       render();
       setTimeout(() => document.querySelector(`[data-html-id="${b.id}"] textarea`)?.focus({ preventScroll: true }), 30);
     };
@@ -3852,7 +4021,7 @@ function htmlPanel() {
     htmlList()
       .map(
         (b, i) =>
-          `<div class="html-row${selectedHtml === b.id ? " active" : ""}" data-html-id="${esc(b.id)}"><div class="html-row-head"><span class="mono">${i + 1}</span><select data-html-at="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 위치">${opts(b.at >= n ? -1 : b.at)}</select><button type="button" data-html-remove="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 삭제">×</button></div><textarea data-html-edit="${esc(b.id)}" spellcheck="false" rows="4" aria-label="HTML 블록 ${i + 1} 내용">${esc(b.html)}</textarea></div>`,
+          `<div class="html-row${selectedHtml === b.id ? " active" : ""}" data-html-id="${esc(b.id)}"><div class="html-row-head"><span class="mono">${i + 1}</span><select data-html-at="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 위치">${opts(b.at >= n ? -1 : b.at)}</select><button type="button" data-html-remove="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 삭제">×</button></div><textarea data-html-edit="${esc(b.id)}" spellcheck="false" rows="4" aria-label="HTML 블록 ${i + 1} 내용">${esc(b.html)}</textarea><div class="html-size"><span>크기</span><input type="range" min="10" max="100" step="1" value="${b.width ?? 100}" data-html-width="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 크기"><output>${b.width ?? 100}%</output><select data-html-align="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 정렬">${[["center", "가운데"], ["left", "왼쪽"], ["right", "오른쪽"]].map(([v, n]) => `<option value="${v}" ${(b.align || "center") === v ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>`,
       )
       .join("") +
     '<button id="addHtml" class="divider-add">＋ HTML 블록 추가</button><p class="hint">예) &lt;div style="border:1px solid; padding:8px"&gt;메모&lt;/div&gt; · 다른 사이트의 그림 주소는 저장 이미지에 안 나올 수 있어요.</p></div>'
@@ -3964,29 +4133,46 @@ function addParaTools(para, idx) {
     commit();
   };
   tools.append(sel);
-  for (let [label, action] of [
-    ["↑", () => movePara(idx, idx - 1)],
-    ["↓", () => movePara(idx, idx + 1)],
-    ["삭제", () => deletePara(idx)],
-    [(state.pageBreaks || []).includes(idx) ? "장 합치기" : "장 나누기", () => toggleBreak(idx)],
+  let sep = () => {
+    let x = document.createElement("i");
+    x.className = "tool-sep";
+    tools.append(x);
+  };
+  let broken = (state.pageBreaks || []).includes(idx);
+  // [화자] | [↑][↓][⠿] | [새 장][×] — 짧은 표시는 툴바, 긴 이름(data-long)은 모바일 막대와 설명에 쓴다
+  sep();
+  for (let item of [
+    ["↑", "위로", () => movePara(idx, idx - 1)],
+    ["↓", "아래로", () => movePara(idx, idx + 1)],
+    ["⠿", "끌어서 이동", null, "grip"],
+    null,
+    [broken ? "장 합치기" : "새 장", broken ? "장 합치기" : "여기서 새 장", () => toggleBreak(idx), "text-btn"],
+    ["×", "문단 삭제", () => deletePara(idx), "danger"],
   ]) {
+    if (!item) {
+      sep();
+      continue;
+    }
+    let [label, long, action, cls] = item;
     let b = document.createElement("button");
+    b.type = "button";
     b.textContent = label;
-    b.onclick = (e) => {
-      e.stopPropagation();
-      action();
-    };
+    b.title = long;
+    b.setAttribute("aria-label", long);
+    b.dataset.long = long;
+    if (cls) b.className = cls;
+    if (action)
+      b.onclick = (e) => {
+        e.stopPropagation();
+        action();
+      };
+    else
+      b.onpointerdown = (e) => {
+        e.stopPropagation();
+        armDrag(e, { kind: "para", from: idx, el: para });
+      };
     tools.append(b);
   }
-  let grip = document.createElement("button");
-  grip.textContent = "⠿";
-  grip.title = "끌어서 문단 이동";
-  grip.className = "grip";
-  grip.onpointerdown = (e) => {
-    e.stopPropagation();
-    armDrag(e, { kind: "para", from: idx, el: para });
-  };
-  tools.append(grip);
   para.append(tools);
   para.onclick = (e) => {
     if (e.target.closest("select") || !window.getSelection()?.isCollapsed) return;
@@ -4199,11 +4385,10 @@ function sectionHTML(t) {
       help("번역 병기나 속마음처럼 괄호로 묶인 부분만 색과 크기를 따로 정해요.") +
       "</h3>" +
       range("parenSize", "크기 (%)", 50, 150, 1) +
-      '<p class="hint">글자색은 색상 탭에서 바꿔요.</p>' +
+      '<p class="hint">글자색은 위의 '색' 탭에서 바꿔요.</p>' +
       "</div>" +
       `<details class="group" ${advancedOpen ? "open" : ""}><summary>고급 설정</summary>${range("word", "어간" + help("단어와 단어 사이 간격이에요."), -5, 20, 0.5)}</details>`;
   }
-  if (t === "insert") html = '<div class="group"><h3>사진</h3>' + sectionHTML("images") + "</div>" + dividerPanel() + htmlPanel();
   if (t === "images") {
     let x = photoList().find((x) => x.id === selectedPhoto);
     html =
@@ -4242,13 +4427,7 @@ function sectionHTML(t) {
         '<div class="photo-move"><span>위치: ' +
         where +
         '</span><button data-photo-move="-1" aria-label="사진을 한 문단 위로">▲ 위로</button><button data-photo-move="1" aria-label="사진을 한 문단 아래로">▼ 아래로</button></div>' +
-        opt("align", "정렬", [
-          ["left", "왼쪽"],
-          ["center", "가운데"],
-          ["right", "오른쪽"],
-          ["wrap-left", "왼쪽 · 글 감싸기"],
-          ["wrap-right", "오른쪽 · 글 감싸기"],
-        ]) +
+        `<p class="hint">정렬: <b>${{ left: "왼쪽", center: "가운데", right: "오른쪽", "wrap-left": "왼쪽 · 글 감싸기", "wrap-right": "오른쪽 · 글 감싸기" }[x.align] || "가운데"}</b><br>미리보기에서 사진을 끌어 <b>문단 사이</b>에 놓으면 놓은 가로 위치(왼쪽·가운데·오른쪽)로, <b>문단 한가운데</b>에 놓으면 그 문단을 감싸요(굵은 세로 막대로 표시). 휴대폰은 길게 누른 뒤 움직여요.</p>` +
         `<label class="photo-field photo-size">크기 (%)<input type="range" data-photo-key="width" min="10" max="100" step="1" value="${Math.round(x.width)}" aria-label="사진 크기"><input type="number" data-photo-key="width" min="10" max="100" value="${Math.round(x.width)}" aria-label="사진 크기 수치"></label>` +
         '<p class="hint">크기는 사진 비율을 그대로 둔 채 바뀌어요. 미리보기에서 사진 오른쪽 아래 모서리를 끌어도 돼요. 위·아래·좌·우 핸들은 보이는 영역(비율)을 잘라요.</p>' +
         '<button id="photoResetCrop">원본 비율 복원</button>' +
@@ -4312,11 +4491,12 @@ function sectionHTML(t) {
     html =
       '<div class="size-presets">' +
       [
-        [1080, 1080, "인스타 1:1"],
-        [1080, 1350, "인스타 4:5"],
-        [1080, 1920, "스토리"],
-        [1200, 675, "X·블로그"],
-        [720, 0, "기본"],
+        [1080, 1080, "1:1"],
+        [1080, 1350, "4:5"],
+        [1080, 1440, "3:4"],
+        [1080, 1920, "9:16"],
+        [1200, 675, "16:9"],
+        [720, 0, "자동"],
       ]
         .map(([w, h, n]) => `<button type="button" data-canvas="${w}x${h}"><b>${n}</b><span>${h ? w + "×" + h : w + " · 자동 높이"}</span></button>`)
         .join("") +
@@ -4327,11 +4507,11 @@ function sectionHTML(t) {
       range("bottom", "하단 여백", 0, 150, 1) +
       select("ratio", "캔버스 비율", [
         ["auto", "자동 (글 길이에 맞춤)"],
-        ["1:1", "1:1 정사각형"],
-        ["4:5", "4:5 인스타 세로"],
-        ["3:4", "3:4 세로"],
-        ["9:16", "9:16 스토리"],
-        ["16:9", "16:9 가로"],
+        ["1:1", "1:1"],
+        ["4:5", "4:5"],
+        ["3:4", "3:4"],
+        ["9:16", "9:16"],
+        ["16:9", "16:9"],
         ["custom", "직접 입력 (세로 px)"],
       ]) +
       (s.ratio === "custom" ? range("canvasHeight", "캔버스 세로 (px)", 200, 4000, 10) : "") +
@@ -4353,11 +4533,10 @@ function sectionHTML(t) {
       '<button id="runSplit" class="divider-add">자동으로 나누기</button></div>';
   }
   if (t === "design") {
-    if (!["themes", "layout", "text", "decor", "back"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "themes";
+    if (!["layout", "text", "decor", "back"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "layout";
     let menu =
       '<div class="design-tabs">' +
       [
-        ["themes", "테마"],
         ["layout", "배치"],
         ["text", "제목·출처"],
         ["decor", "장식"],
@@ -4368,12 +4547,8 @@ function sectionHTML(t) {
       "</div>";
     html =
       menu +
-      (designTab === "themes"
-        ? '<p class="hint">글꼴·문단·제목 스타일·색까지 한 번에 바꾸는 완성형 조판이에요. 원문과 사진은 그대로 남아요.</p><div class="theme-grid">' +
-          ["Default", "Literary", "Editorial", "Archive", "Minimal", "Letter", "Japanese", "Midnight", "Dialogue"]
-            .map((n) => '<button data-full-theme="' + n + '">' + (n === "Default" ? "초기 설정 조판" : n) + "</button>")
-            .join("") +
-          "</div>"
+      (false
+        ? ""
         : designTab === "layout"
           ? sectionHTML("layout")
           : designTab === "back"
@@ -4435,7 +4610,16 @@ function sectionHTML(t) {
                 ]) +
                 '<p class="hint">SNS 아이디나 서명을 페이지 아래 구석에 작게 넣어요. 구분선은 삽입 탭으로 옮겼어요.</p></div>');
   }
-  if (t === "colors") html = colorThemesHTML() + colorsPanel();
+  if (t === "theme")
+    html =
+      colorThemesHTML() +
+      '<div class="group"><h3>완성형 조판' +
+      help("글꼴·문단·제목 스타일·색까지 한 번에 바꿔요. 원문과 사진은 그대로 남아요.") +
+      '</h3><div class="theme-grid">' +
+      ["Default", "Literary", "Editorial", "Archive", "Minimal", "Letter", "Japanese", "Midnight", "Dialogue"]
+        .map((n) => '<button data-full-theme="' + n + '">' + (n === "Default" ? "초기 설정 조판" : n) + "</button>")
+        .join("") +
+      "</div></div>";
   if (t === "dialogue") {
     html =
       range("dialoguePt", "대사 크기 (pt)", 6, 72, 0.5) +
@@ -4464,7 +4648,7 @@ function sectionHTML(t) {
       s.characters
         .map(
           (c) =>
-            `<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><span class="char-dot" style="background:${c.nameColor || c.color}"></span><span class="char-dot" style="background:${c.color}"></span><button type="button" class="link-btn" data-goto="colors">색 바꾸기 →</button></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
+            `<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
               ["circle", "원형"],
               ["square", "사각형"],
               ["rounded", "둥근 사각형"],
@@ -4487,9 +4671,21 @@ function panel() {
   let s = state.style;
   let html = "";
   $("panelTitle").textContent = "03 / " + tabs.find((x) => x[0] === t)[1];
-  if (t === "type") html = sectionHTML("type") + '<div id="marksSection">' + sectionHTML("marks") + "</div>";
-  else if (t === "dialogue") html = sectionHTML("dialogue") + '<div class="group"><h3>인물</h3>' + sectionHTML("characters") + "</div>";
-  else html = sectionHTML(t);
+  if (subTabs[t]) {
+    let k = subTab[t];
+    html =
+      subMenu(t) +
+      ({
+        "type:font": () => sectionHTML("type"),
+        "type:color": () => colorsPanel(),
+        "type:marks": () => sectionHTML("marks"),
+        "dialogue:lines": () => sectionHTML("dialogue"),
+        "dialogue:people": () => sectionHTML("characters"),
+        "insert:photo": () => sectionHTML("images"),
+        "insert:divider": () => dividerPanel(),
+        "insert:html": () => htmlPanel(),
+      })[t + ":" + k]();
+  } else html = sectionHTML(t);
   $("controls").innerHTML = html;
   syncRangeTracks();
   if ($("markColor")) $("markColor").value = markColor;
@@ -4519,6 +4715,17 @@ async function readPhoto(file, maxSide = 1000) {
 $("controls").addEventListener("change", async (e) => {
   let el = e.target;
   if (el.dataset.htmlEdit) {
+    render();
+    commit();
+    return;
+  }
+  if (el.dataset.htmlWidth) {
+    commit();
+    return;
+  }
+  if (el.dataset.htmlAlign) {
+    let b = htmlList().find((b) => b.id === el.dataset.htmlAlign);
+    if (b) b.align = el.value;
     render();
     commit();
     return;
@@ -4631,7 +4838,15 @@ $("controls").addEventListener("change", async (e) => {
     x[k] = ["at", "width", "border", "radius", "gap"].includes(k)
       ? Math.max(+el.min || -1, Math.min(+el.max || 100000, +el.value))
       : el.value;
-    if (k === "align" && el.value.startsWith("wrap") && x.width > 60) x.width = 40;
+    if (k === "align" && el.value.startsWith("wrap")) {
+      if (x.width > 60) x.width = 40;
+      // 글 감싸기는 사진 '뒤에 오는' 문단이 옆으로 흐르는 방식 → 맨 아래에 있으면 감쌀 글이 없으므로 마지막 문단 앞으로
+      let n = paraTotal();
+      if (x.at < 0 || x.at >= n) {
+        x.at = Math.max(0, n - 1);
+        notice("글 감싸기는 사진 뒤에 오는 문단이 옆으로 흘러요. 사진을 " + (x.at + 1) + "번째 문단 앞으로 옮겼어요. 위/아래 버튼이나 끌어서 위치를 바꿀 수 있어요.");
+      }
+    }
     render();
     panel();
     commit();
@@ -4778,8 +4993,12 @@ function choose(t) {
     asked = t,
     settingsTop = document.querySelector(".settings").getBoundingClientRect().top + y,
     previewH = document.querySelector(".preview").offsetHeight;
-  if (t === "layout") designTab = "layout";
-  t = tabAlias[t] || t;
+  let route = tabRoute[t];
+  if (route) {
+    t = route[0];
+    if (t === "design") designTab = route[1];
+    else subTab[t] = route[1];
+  }
   tab = t;
   $("source").classList.toggle("mobile-open", t === "source");
   panel();
@@ -4791,7 +5010,6 @@ function choose(t) {
     let target = Math.max(0, settingsTop - previewH);
     window.scrollTo(0, y > target ? target : y);
   }
-  if (asked === "marks") $("marksSection")?.scrollIntoView({ block: "nearest" });
 }
 $("nav").innerHTML =
   tabs.map(([k, n, i]) => `<button data-tab="${k}">${i} &nbsp;${n}</button>`).join("") +
@@ -4819,6 +5037,15 @@ $("controls").addEventListener("input", (e) => {
     });
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
+  }
+  if (el.dataset.htmlWidth) {
+    let b = htmlList().find((b) => b.id === el.dataset.htmlWidth);
+    if (b) {
+      b.width = +el.value;
+      el.nextElementSibling.textContent = el.value + "%";
+      render();
+    }
+    return;
   }
   if (el.dataset.htmlEdit) {
     let b = htmlList().find((b) => b.id === el.dataset.htmlEdit);
@@ -4942,6 +5169,12 @@ $("controls").addEventListener("click", (e) => {
     render();
     commit();
     notice("조판 테마를 적용했어요.");
+    return;
+  }
+  if (b.dataset.subTab) {
+    let [t, k] = b.dataset.subTab.split(":");
+    subTab[t] = k;
+    panel();
     return;
   }
   if (b.dataset.designTab) {
@@ -5154,17 +5387,26 @@ $("done").onclick = () => choose("type");
 /* 초기화: 지금 보고 있는 탭(디자인은 세부 탭)의 설정만 기본값으로. 원문·인물·사진은 건드리지 않는다 */
 const resetGroups = {
   source: groups.type.filter((k) => k !== "color"),
-  type: [...groups.type.filter((k) => k !== "color"), "parenSize"],
-  colors: ["color", "background", "quoteColor", "parenColor"],
+  "type:font": [...groups.type.filter((k) => k !== "color"), "parenSize"],
+  "type:color": ["color", "background", "quoteColor", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
-  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
+  "dialogue:lines": ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
   "design:decor": ["pageLabel", "pageAlign", "border", "radius", "watermark", "markPos"],
   "design:back": ["bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos"],
 };
 $("reset").onclick = () => {
-  let keys = resetGroups[tab === "design" ? "design:" + designTab : tab];
+  let where = tab === "design" ? "design:" + designTab : subTabs[tab] ? tab + ":" + subTab[tab] : tab;
+  if (where === "type:marks") {
+    state.marks = [];
+    state.masks = [];
+    render();
+    commit();
+    notice("부분 서식과 가림을 모두 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    return;
+  }
+  let keys = resetGroups[where];
   if (!keys) {
     notice("이 탭에는 초기화할 설정이 없어요.");
     return;
