@@ -3233,6 +3233,11 @@ document.addEventListener("click", (e) => {
     syncMobilePara();
   }
 });
+// 방금 칠했거나 미리보기에서 누른 형광펜: 선택이 없어도 모양·색·투명도를 바꾸면 이 형광펜에 바로 반영
+let activeHighlight = null;
+function highlightsIn(r) {
+  return (state.marks || []).filter((m) => m.kind === "highlight" && m.start < r.end && m.end > r.start);
+}
 let textMarkColor = "#b4442f",
   markColor = "#f2d76b",
   markOpacity = 0.65,
@@ -3512,6 +3517,7 @@ function markSelection(kind, keep = false) {
       : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
   );
   if (key) state.marks.push({ start, end, kind: key, color: key === "color" ? textMarkColor : markColor, opacity: markOpacity, mode: markMode });
+  if (key === "highlight") activeHighlight = { start, end };
   // keep: 색·모양을 계속 바꿔 보는 중이면 선택을 유지해 바로바로 다시 적용되게 한다
   if (!keep) selection = null;
   window.getSelection()?.removeAllRanges();
@@ -4847,6 +4853,21 @@ function addParaTools(para, idx) {
   para.append(tools);
   para.onclick = (e) => {
     if (e.target.closest("select") || !window.getSelection()?.isCollapsed) return;
+    let hs = e.target.closest('[class*="highlight-"][data-offset]');
+    if (hs) {
+      let at = +hs.dataset.offset,
+        m = (state.marks || []).find((m) => m.kind === "highlight" && m.start <= at && m.end > at);
+      if (m) {
+        activeHighlight = { start: m.start, end: m.end };
+        markColor = m.color;
+        markMode = m.mode;
+        markOpacity = m.opacity;
+        if ($("markColor")) $("markColor").value = markColor;
+        if ($("markMode")) $("markMode").value = markMode;
+        if ($("markOpacity")) $("markOpacity").value = markOpacity;
+        notice("이 형광펜을 골랐어요. 부분 서식에서 모양·색·투명도를 바꾸면 바로 바뀌어요.");
+      }
+    } else activeHighlight = null;
     activePara = idx;
     $("paper")
       .querySelectorAll("p")
@@ -5127,7 +5148,7 @@ function sectionHTML(t) {
   }
   if (t === "marks") {
     html =
-      '<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 선택한 채로 색·모양·투명도를 바꾸면 바로 적용돼요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="clear">서식 해제</button></div>' +
+      '<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 형광펜은 방금 칠했거나 미리보기에서 칠한 글자를 누르면, 모양·색·투명도를 바꾸는 즉시 바뀌어요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="clear">서식 해제</button></div>' +
       '<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>' +
       swatches("textMarkColor") +
       '<h4 class="sub">형광펜</h4><div class="mark-controls"><input type="color" id="markColor" aria-label="형광펜 색"><select id="markMode" aria-label="형광펜 모양"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div>' +
@@ -5725,7 +5746,15 @@ $("controls").addEventListener("input", (e) => {
   if (el.id === "markOpacity") markOpacity = Number(el.value);
   if (el.id === "textMarkColor") textMarkColor = el.value;
   // 글자를 선택해 둔 상태면 형광펜·글자색을 바꾸는 즉시 적용 (선택은 유지)
-  if (selection && ["markColor", "markMode", "markOpacity"].includes(el.id)) markSelection("highlight", true);
+  if (["markColor", "markMode", "markOpacity"].includes(el.id)) {
+    if (selection) markSelection("highlight", true);
+    else if (activeHighlight) {
+      let list = highlightsIn(activeHighlight);
+      if (!list.length) activeHighlight = null;
+      for (let m of list) Object.assign(m, { color: markColor, mode: markMode, opacity: markOpacity });
+      if (list.length) render();
+    }
+  }
   if (selection && el.id === "textMarkColor") markSelection("color", true);
   if (k) {
     let v = el.type === "checkbox" ? el.checked : el.type === "number" || el.type === "range" ? Number(el.value) : el.value;
@@ -6101,6 +6130,7 @@ $("text").oninput = () => {
   if (state.text !== $("text").value) {
     remapAfterEdit(state.text, $("text").value);
     selection = null;
+    activeHighlight = null;
     activePara = -1;
   }
   state.text = $("text").value;
