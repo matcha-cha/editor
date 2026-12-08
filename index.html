@@ -4302,6 +4302,19 @@ function splitByHeight(pageH) {
         start = blocks[i][0];
       }
     }
+    // '본문 맨 아래'의 사진·HTML 블록은 마지막 장에 붙으므로, 그 높이까지 들어가도록 마지막 장을 한 번 더 나눈다
+    let endBottom = maxBottom,
+      first = breaks.length ? breaks[breaks.length - 1] : 0;
+    if (endBottom - start > avail) {
+      let k = -1;
+      for (let i = first + 1; i < blocks.length; i++)
+        if (blocks[i] && endBottom - blocks[i][0] <= avail) {
+          k = i;
+          break;
+        }
+      if (k < 0 && blocks.length - 1 > first) k = blocks.length - 1;
+      if (k > first) breaks.push(k);
+    }
     return breaks;
   } catch (e) {
     state.pageBreaks = saved;
@@ -4322,15 +4335,42 @@ function splitByChars(n) {
   });
   return b;
 }
+/* 고정 캔버스에서 i쪽이 넘치는지 (화면 밖에서 조판해 확인) */
+function pageOverflows(i) {
+  let fixed = pageHeight();
+  if (!fixed) return false;
+  let host = exportHost(),
+    root = document.createElement("article");
+  buildPage(root, { page: i });
+  host.replaceChildren(root);
+  try {
+    fitHtmlBlocks(root);
+    let w = root.querySelector(".typeset-wrapper"),
+      cs = getComputedStyle(root);
+    return w.offsetHeight > root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + 1;
+  } finally {
+    root.remove();
+  }
+}
 function runAutoSplit() {
   try {
-    let fixed = pageHeight();
+    let fixed = pageHeight(),
+      before = JSON.stringify(state.pageBreaks || []);
     if (!fixed && splitMode === "chars") state.pageBreaks = splitByChars(Math.max(50, splitChars));
     else state.pageBreaks = splitByHeight(fixed || Math.max(200, splitHeight));
     currentPage = 0;
     render();
     commit();
-    notice("총 " + pageRanges().length + "페이지로 나눴어요. 마음에 안 들면 실행 취소(↶)로 되돌릴 수 있어요.");
+    let over = pageRanges()
+      .map((_, i) => i)
+      .filter(pageOverflows);
+    if (over.length)
+      notice(
+        over.map((i) => i + 1).join(", ") +
+          "쪽은 여전히 넘쳐요. 한 장보다 긴 문단이나 큰 사진·HTML 블록이 있어서예요. 크기를 줄이거나 문단 도구의 '새 장'으로 직접 나눠 주세요.",
+      );
+    else if (JSON.stringify(state.pageBreaks) === before) notice("이미 알맞게 나뉘어 있어요.");
+    else notice("총 " + pageRanges().length + "페이지로 나눴어요. 마음에 안 들면 실행 취소(↶)로 되돌릴 수 있어요.");
   } catch (e) {
     notice(e.message);
   }
