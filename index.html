@@ -1738,6 +1738,98 @@ select option {
   opacity: 0.8;
   line-height: 1.5;
 }
+/* 숫자 조절: 슬라이더 + −/+ (길게 누르면 연속) */
+.range {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.stepper {
+  display: flex;
+  align-items: stretch;
+}
+.stepper button {
+  min-height: 28px;
+  width: 28px;
+  padding: 0;
+  border-radius: 0;
+  font: 15px/1 ui-monospace, monospace;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.range .stepper input[type="number"] {
+  width: 58px;
+  border-left: 0;
+  border-right: 0;
+}
+.page-nav #overflowNote {
+  font-size: 11px;
+  color: #a2462f;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.page-nav #overflowNote[hidden] {
+  display: none;
+}
+.bg-thumb img {
+  display: block;
+  width: 100%;
+  max-height: 140px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  margin-bottom: 8px;
+}
+#previewToggle {
+  display: none;
+}
+@media (max-width: 760px) {
+  .stepper button {
+    min-height: 36px;
+    width: 36px;
+  }
+  /* 미리보기를 위에 고정해 설정을 바꾸면서 바로 볼 수 있게 (원문 편집 중에는 고정하지 않음) */
+  .shell {
+    overflow: visible;
+  }
+  .shell:not(.source-mode) .preview {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    background: var(--soft);
+    box-shadow: 0 6px 10px -8px #0005;
+    padding-top: 8px;
+    padding-bottom: 6px;
+    min-height: 0;
+  }
+  .shell:not(.source-mode) .preview .sectionhead {
+    margin-bottom: 6px;
+    padding-bottom: 6px;
+  }
+  .shell:not(.source-mode) .previewarea {
+    max-height: 34vh;
+    max-height: 34dvh;
+  }
+  .shell:not(.source-mode).preview-collapsed .previewarea {
+    max-height: 16vh;
+    max-height: 16dvh;
+  }
+  .shell:not(.source-mode) .previewfoot {
+    margin-top: 4px;
+  }
+  .shell:not(.source-mode) .previewfoot button {
+    min-height: 32px;
+    padding: 4px 10px;
+  }
+  #previewToggle {
+    display: inline-block;
+    font-size: 11px;
+    min-height: 30px;
+    padding: 3px 8px;
+  }
+  .mobiletabs button {
+    font-size: 12px;
+  }
+}
 @media (max-width: 760px) {
   /* 탭을 바꿔 설정 내용이 짧아져도 페이지가 줄어들며 화면이 위로 끌려가지 않도록 */
   .shell .settings {
@@ -1762,6 +1854,7 @@ select option {
   box-sizing: border-box;
 }
 .paper {
+  position: relative;
   margin: 0;
   overflow-wrap: anywhere;
   -webkit-text-size-adjust: 100%;
@@ -1881,12 +1974,78 @@ select option {
 .paper .photo-node img {
   display: block;
 }
+.paper .typeset-wrapper {
+  position: relative;
+  z-index: 1;
+}
+.paper .page-bg {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.paper .page-bg img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.paper .page-bg-dim {
+  position: absolute;
+  inset: 0;
+}
+.paper .page-mark {
+  position: absolute;
+  z-index: 1;
+  opacity: 0.7;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+.paper .mark-dot {
+  -webkit-text-emphasis: filled dot;
+  text-emphasis: filled dot;
+  -webkit-text-emphasis-position: over right;
+  text-emphasis-position: over right;
+}
+.paper .tcy {
+  -webkit-text-combine: horizontal;
+  text-combine-upright: all;
+}
+.paper p.dialogue-bubble {
+  text-indent: 0 !important;
+  display: flow-root;
+}
+.paper p.dialogue-bubble.side-right {
+  text-align: right;
+}
+.paper p.dialogue-bubble .speaker-label {
+  margin-bottom: 0.25em;
+}
+.paper p.dialogue-bubble .bubble {
+  display: inline-block;
+  max-width: 82%;
+  padding: 0.45em 0.85em;
+  border: 1px solid transparent;
+  border-radius: 1.1em;
+  text-align: left;
+}
+.paper p.dialogue-bubble.side-left .bubble {
+  border-top-left-radius: 0.3em;
+}
+.paper p.dialogue-bubble.side-right .bubble {
+  border-top-right-radius: 0.3em;
+}
 </style>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/font-kopubworld@1.0">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang&family=Gowun+Dodum&family=Nanum+Gothic&family=Nanum+Myeongjo&family=Noto+Sans+KR&family=Noto+Serif+KR&display=swap">
 </head>
-<body><header><h1>EXCERPT<span style="font-size:12px;letter-spacing:0;margin-left:8px">/ EDITOR</span></h1><span class="mono desktoponly" style="font-size:11px">TEXT IMAGE TOOL</span><div class="actions"><button id="undo" aria-label="실행 취소">↶</button><button id="redo" aria-label="다시 실행">↷</button><button id="presets">프리셋</button><button id="theme" aria-label="테마 변경">◐</button><button class="primary" id="export">저장 ↓</button></div></header><div id="startupNotice" role="status" style="margin:12px 14px;padding:12px;border:1px solid var(--line);border-radius:8px">편집기를 실행하려면 JavaScript가 필요합니다. 이 안내가 계속 보이면 파일 미리보기가 아닌 Safari에서 웹사이트 주소로 열어 주세요.</div><main class="shell"><nav id="nav"><button disabled data-tab="source">▤ 원문</button><button disabled data-tab="type">Aa 글자</button><button disabled data-tab="paragraph">≡ 문단</button><button disabled data-tab="characters">♙ 인물</button><button disabled data-tab="layout">□ 배치</button><button disabled data-tab="design">◇ 디자인</button></nav><section class="column source" id="source"><div class="sectionhead"><h2>01 / 원문 입력</h2><button id="clear">비우기</button></div><textarea id="text" aria-label="발췌 원문" spellcheck="false"></textarea><div class="bottom"><span id="count" class="mono"></span><button id="spell">맞춤법 OFF</button><button id="clean">공백 정리</button></div><button class="mobileonly" id="done">미리보기로 돌아가기</button></section><section class="column preview"><div class="sectionhead"><h2>02 / 미리보기</h2><span class="mono" id="dimensions"></span></div><div class="page-nav"><button id="prevPage">‹</button><span id="pageStatus">1 / 1</span><button id="nextPage">›</button><button id="autoPages">자동 나누기</button><button id="undoBreak">장 나누기 취소</button><button id="clearPages">전체 합치기</button></div><div id="mobileParaBar" hidden></div><div class="previewarea" id="previewarea"><div class="paper-frame" id="paperFrame"><article id="paper" class="paper"></article></div></div><div class="previewfoot"><button id="minus">−</button><button id="fit">맞춤</button><button id="plus">＋</button><span class="mono" id="zoomLabel">100%</span></div></section><section class="column settings"><div class="sectionhead"><h2 id="panelTitle">03 / 글자</h2><button id="reset">초기화</button></div><div id="controls"></div></section></main><div class="footer"><span class="mono">EXCERPT / 01 · LOCAL WORKSPACE</span><div class="cat-station"><svg class="pixel-cat" viewBox="0 0 80 110" aria-hidden="true"><defs><filter id="cat-recolor" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.16 0.16 0.16 0.51 0.51"/><feFuncG type="table" tableValues="0 0.18 0.18 0.18 0.58 0.58"/><feFuncB type="table" tableValues="0 0.15 0.15 0.15 0.46 0.46"/></feComponentTransfer></filter></defs><image class="cat-light" width="80" height="110" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABuCAYAAACwYZRwAAABtklEQVR4nO3dMUoDURRAUSNZi2IjLsBl2Fi7VRcgNqKb0T75xcAZkz/DPaUYCJfHf8xMQg4fP++/Nyee7p4Pp3+7ltnf3+2138DWFRAVEBUQHR4e788O6ZGvz+9/P7hnei9LNYGogKiAqIDouPQfRwe8HOZLF8bsmkBUQFRAVEC0eImMLF0ssy+M0S2zkdFttCYQFRAVEBUQ0RIZmX1hiNGyaQJRAVEBUQHR6ktki0ZXGKOF8frydvbaJhAVEBUQFRAtXiJr36aa/bbXaGGMNIGogKiAqICIHqyLmRaGaAJRAVEBUQFRAVEBUQFRAVEBUQFRAVEBUQFRAdFx9mcTs2sCUQFRAVEB0SY/nbX2Fx9FE4gKiAqICog2uUTWJldeTSAqICogKiAqICogKiAqICogGt4C2sszkUt8t6UJRAVEBUQFRLteImLpM5YmEBUQFRAVEPVM5MYeyjeBqICogKiAaPHhuZerk7U/xdUEogKiAqICol1fiVziY79NICogKiAqIKJDdqark74nslEFRAVEBUTTX4nM9FO4I00gKiAqICogogNafhFQXjuTJhAVEBUQFRD9Abt7YvJGiVI4AAAAAElFTkSuQmCC" style="image-rendering:pixelated;filter:url(#cat-recolor)"/><image class="cat-dark" width="80" height="110" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABuCAYAAACwYZRwAAABxElEQVR4nO3dIU5DQRRAUUq6FjQLQCNhI1gsAotlIyDRLADNZsDDiEnOp0ybe2RT0dy8/Jf/p013j8/3X2c/PNw97X6+9l9W/3zn//0Bjl0BUQFRAdHu4/P910V65PLi6s8v3Ct9lllNICogKiAqINrPvnF0gZeL+ezCWF0TiAqICogKiKaXyMjsYll9YYwemY2MHqM1gaiAqICogIiWyMjqC0OMlk0TiAqICogKiKbPRFZyiDOR0cK4ub799b4mEBUQFRAVEE3fiWz9mGr1x16jhTHSBKICogKiAiI6WBcrLQzRBKICogKiAqICogKiAqICogKiAqICogKiAqICov3qZxOrawJRAVEBUQHR5l/xPYStf/gomkBUQFRAVEB0lEtka3Ln1QSiAqICogKiAqICogKiAqICouEjoFM5EznEb1uaQFRAVEBUQHTSS0TMnrE0gaiAqICogKgzkTM7lG8CUQFRAVEB0fTF81TuTrb+FlcTiAqICogKiE76TuQQX/ttAlEBUQFRARFdZFe6O+l3IkeqgKiAqIBo+TuRlf4Kd6QJRAVEBUQFRLREXt9ept43+kfA2X8TXF0TiAqICogKiL4BNGxoLDUVstMAAAAASUVORK5CYII=" style="image-rendering:pixelated"/></svg><span id="catMessage" role="status" aria-live="polite" hidden></span><span id="status">브라우저에 자동 저장</span></div><button id="share">프리셋 공유 링크 ↗</button></div><div class="mobiletabs" id="mobiletabs"><button disabled data-tab="source"><span style="display:block;font-size:17px">▤</span>원문</button><button disabled data-tab="type"><span style="display:block;font-size:17px">Aa</span>글자</button><button disabled data-tab="paragraph"><span style="display:block;font-size:17px">≡</span>문단</button><button disabled data-tab="characters"><span style="display:block;font-size:17px">♙</span>인물</button><button disabled data-tab="layout"><span style="display:block;font-size:17px">□</span>배치</button><button disabled data-tab="design"><span style="display:block;font-size:17px">◇</span>디자인</button></div><dialog id="presetDialog"><h2>프리셋</h2><div id="presetList"></div><div class="modalrow"><input id="presetName" placeholder="프리셋 이름"><button id="savePreset">현재 설정 저장</button></div><div class="modalrow"><button id="sharePreset">현재 설정 공유</button><button id="closePreset">닫기</button></div></dialog><dialog id="exportDialog"><h2>이미지 내보내기</h2><div class="field"><label for="format">형식</label><select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></div><div class="field"><label for="resolution">해상도</label><select id="resolution"><option value="1">1배</option><option value="2" selected>2배</option><option value="3">3배</option></select></div><p id="exportInfo"></p><div class="modalrow"><button class="primary" id="download">이미지 생성 및 저장</button><button id="downloadAll">전체 페이지 저장</button><button id="copyImage">이미지 복사</button><button id="closeExport">닫기</button></div><div id="exportResult"></div></dialog><div id="selectionPopup" class="hidden"><button data-quick="bold"><b>B</b></button><button data-quick="italic"><i>I</i></button><button data-quick="highlight">형광펜</button><button data-quick="blur">블러</button><button data-quick="more">서식 설정</button></div><div id="toast" class="hidden" role="status"></div><script>
+<body><header><h1>EXCERPT<span style="font-size:12px;letter-spacing:0;margin-left:8px">/ EDITOR</span></h1><span class="mono desktoponly" style="font-size:11px">TEXT IMAGE TOOL</span><div class="actions"><button id="undo" aria-label="실행 취소">↶</button><button id="redo" aria-label="다시 실행">↷</button><button id="presets">프리셋</button><button id="theme" aria-label="테마 변경">◐</button><button class="primary" id="export">저장 ↓</button></div></header><div id="startupNotice" role="status" style="margin:12px 14px;padding:12px;border:1px solid var(--line);border-radius:8px">편집기를 실행하려면 JavaScript가 필요합니다. 이 안내가 계속 보이면 파일 미리보기가 아닌 Safari에서 웹사이트 주소로 열어 주세요.</div><main class="shell"><nav id="nav"><button disabled data-tab="source">▤ 원문</button><button disabled data-tab="type">Aa 글자</button><button disabled data-tab="paragraph">≡ 문단</button><button disabled data-tab="characters">♙ 인물</button><button disabled data-tab="layout">□ 배치</button><button disabled data-tab="design">◇ 디자인</button></nav><section class="column source" id="source"><div class="sectionhead"><h2>01 / 원문 입력</h2><button id="clear">비우기</button></div><textarea id="text" aria-label="발췌 원문" spellcheck="false"></textarea><div class="bottom"><span id="count" class="mono"></span><button id="spell">맞춤법 OFF</button><button id="clean">공백 정리</button></div><button class="mobileonly" id="done">미리보기로 돌아가기</button></section><section class="column preview"><div class="sectionhead"><h2>02 / 미리보기</h2><span class="mono" id="dimensions"></span></div><div class="page-nav"><button id="prevPage">‹</button><span id="pageStatus">1 / 1</span><button id="nextPage">›</button><button id="autoPages">자동 나누기</button><button id="undoBreak">장 나누기 취소</button><button id="clearPages">전체 합치기</button></div><div id="mobileParaBar" hidden></div><div class="previewarea" id="previewarea"><div class="paper-frame" id="paperFrame"><article id="paper" class="paper"></article></div></div><div class="previewfoot"><button id="minus">−</button><button id="fit">맞춤</button><button id="plus">＋</button><span class="mono" id="zoomLabel">100%</span></div></section><section class="column settings"><div class="sectionhead"><h2 id="panelTitle">03 / 글자</h2><button id="reset">초기화</button></div><div id="controls"></div></section></main><div class="footer"><span class="mono">EXCERPT / 01 · LOCAL WORKSPACE</span><div class="cat-station"><svg class="pixel-cat" viewBox="0 0 80 110" aria-hidden="true"><defs><filter id="cat-recolor" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.16 0.16 0.16 0.51 0.51"/><feFuncG type="table" tableValues="0 0.18 0.18 0.18 0.58 0.58"/><feFuncB type="table" tableValues="0 0.15 0.15 0.15 0.46 0.46"/></feComponentTransfer></filter></defs><image class="cat-light" width="80" height="110" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABuCAYAAACwYZRwAAABtklEQVR4nO3dMUoDURRAUSNZi2IjLsBl2Fi7VRcgNqKb0T75xcAZkz/DPaUYCJfHf8xMQg4fP++/Nyee7p4Pp3+7ltnf3+2138DWFRAVEBUQHR4e788O6ZGvz+9/P7hnei9LNYGogKiAqIDouPQfRwe8HOZLF8bsmkBUQFRAVEC0eImMLF0ssy+M0S2zkdFttCYQFRAVEBUQ0RIZmX1hiNGyaQJRAVEBUQHR6ktki0ZXGKOF8frydvbaJhAVEBUQFRAtXiJr36aa/bbXaGGMNIGogKiAqICIHqyLmRaGaAJRAVEBUQFRAVEBUQFRAVEBUQFRAVEBUQFRAdFx9mcTs2sCUQFRAVEB0SY/nbX2Fx9FE4gKiAqICog2uUTWJldeTSAqICogKiAqICogKiAqICogGt4C2sszkUt8t6UJRAVEBUQFRLteImLpM5YmEBUQFRAVEPVM5MYeyjeBqICogKiAaPHhuZerk7U/xdUEogKiAqICol1fiVziY79NICogKiAqIKJDdqark74nslEFRAVEBUTTX4nM9FO4I00gKiAqICogogNafhFQXjuTJhAVEBUQFRD9Abt7YvJGiVI4AAAAAElFTkSuQmCC" style="image-rendering:pixelated;filter:url(#cat-recolor)"/><image class="cat-dark" width="80" height="110" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFAAAABuCAYAAACwYZRwAAABxElEQVR4nO3dIU5DQRRAUUq6FjQLQCNhI1gsAotlIyDRLADNZsDDiEnOp0ybe2RT0dy8/Jf/p013j8/3X2c/PNw97X6+9l9W/3zn//0Bjl0BUQFRAdHu4/P910V65PLi6s8v3Ct9lllNICogKiAqINrPvnF0gZeL+ezCWF0TiAqICogKiKaXyMjsYll9YYwemY2MHqM1gaiAqICogIiWyMjqC0OMlk0TiAqICogKiKbPRFZyiDOR0cK4ub799b4mEBUQFRAVEE3fiWz9mGr1x16jhTHSBKICogKiAiI6WBcrLQzRBKICogKiAqICogKiAqICogKiAqICogKiAqICov3qZxOrawJRAVEBUQHR5l/xPYStf/gomkBUQFRAVEB0lEtka3Ln1QSiAqICogKiAqICogKiAqICouEjoFM5EznEb1uaQFRAVEBUQHTSS0TMnrE0gaiAqICogKgzkTM7lG8CUQFRAVEB0fTF81TuTrb+FlcTiAqICogKiE76TuQQX/ttAlEBUQFRARFdZFe6O+l3IkeqgKiAqIBo+TuRlf4Kd6QJRAVEBUQFRLREXt9ept43+kfA2X8TXF0TiAqICogKiL4BNGxoLDUVstMAAAAASUVORK5CYII=" style="image-rendering:pixelated"/></svg><span id="catMessage" role="status" aria-live="polite" hidden></span><span id="status">브라우저에 자동 저장</span></div><button id="share">프리셋 공유 링크 ↗</button></div><div class="mobiletabs" id="mobiletabs"><button disabled data-tab="source"><span style="display:block;font-size:17px">▤</span>원문</button><button disabled data-tab="type"><span style="display:block;font-size:17px">Aa</span>글자</button><button disabled data-tab="paragraph"><span style="display:block;font-size:17px">≡</span>문단</button><button disabled data-tab="characters"><span style="display:block;font-size:17px">♙</span>인물</button><button disabled data-tab="layout"><span style="display:block;font-size:17px">□</span>배치</button><button disabled data-tab="design"><span style="display:block;font-size:17px">◇</span>디자인</button></div><dialog id="presetDialog"><h2>프리셋</h2><div id="presetList"></div><div class="modalrow"><input id="presetName" placeholder="프리셋 이름"><button id="savePreset">현재 설정 저장</button></div><div class="modalrow"><button id="sharePreset">현재 설정 공유</button><button id="closePreset">닫기</button></div></dialog><dialog id="exportDialog"><h2>이미지 저장</h2><p class="hint" style="margin-top:-6px">형식·해상도를 바꾸면 다음에도 그대로 기억해요.</p><div class="field"><label for="format">형식</label><select id="format"><option value="png">PNG</option><option value="jpeg">JPG</option></select></div><div class="field"><label for="resolution">해상도</label><select id="resolution"><option value="1">1배</option><option value="2" selected>2배</option><option value="3">3배</option></select></div><p id="exportInfo"></p><div class="modalrow"><button class="primary" id="download">이 페이지 다시 저장</button><button id="downloadAll">전체 페이지 저장</button><button id="copyImage">이미지 복사</button><button id="closeExport">닫기</button></div><div id="exportResult"></div></dialog><div id="selectionPopup" class="hidden"><button data-quick="bold"><b>B</b></button><button data-quick="italic"><i>I</i></button><button data-quick="highlight">형광펜</button><button data-quick="dot">방점</button><button data-quick="blur">블러</button><button data-quick="more">서식 설정</button></div><div id="toast" class="hidden" role="status"></div><script>
 const $ = (id) => document.getElementById(id),
   clone = (x) => JSON.parse(JSON.stringify(x));
 const defaults = {
@@ -1933,6 +2092,18 @@ const defaults = {
   dialogueSize: 100,
   speakerSize: 100,
   speakerMode: "inline",
+  ratio: "auto",
+  valign: "center",
+  tcy: false,
+  creditBook: "",
+  creditAuthor: "",
+  creditPublisher: "",
+  creditPage: "",
+  creditFormat: "book",
+  bgImage: "",
+  bgDim: 45,
+  watermark: "",
+  markPos: "right",
   characters: [
     { id: "a", name: "인물 1", color: "#527b9e" },
     { id: "b", name: "인물 2", color: "#8b659c" },
@@ -1963,14 +2134,13 @@ if (!Array.isArray(state.dividers)) {
 const tabs = [
   ["source", "원문", "▤"],
   ["type", "글자", "Aa"],
-  ["marks", "서식", "B"],
   ["paragraph", "문단", "≡"],
-  ["dialogue", "대사", "“”"],
-  ["characters", "인물", "♙"],
-  ["layout", "배치", "□"],
+  ["dialogue", "대사·인물", "“”"],
   ["images", "이미지", "▧"],
   ["design", "디자인", "◇"],
 ];
+// 예전 탭 이름 → 합쳐진 탭 (서식은 글자에, 인물은 대사에, 배치는 디자인 안으로)
+const tabAlias = { marks: "type", characters: "dialogue", layout: "design" };
 function notice(t) {
   let msg = $("catMessage"),
     station = msg.parentElement;
@@ -2185,22 +2355,10 @@ $("nextPage").onclick = () => {
   render();
 };
 $("autoPages").onclick = () => {
-  let n = Number(prompt("페이지당 최대 글자 수 (문단 단위로 나눕니다)", "700"));
-  if (!Number.isFinite(n) || n < 50) return;
-  let b = [],
-    len = 0;
-  state.text.split(/\n\n+/).forEach((p, i) => {
-    if (i && len + p.length > n) {
-      b.push(i);
-      len = 0;
-    }
-    len += p.length + 2;
-  });
-  state.pageBreaks = b;
-  currentPage = 0;
-  render();
-  commit();
-  notice("총 " + pageRanges().length + "페이지로 나눴어요.");
+  if (pageHeight()) return runAutoSplit();
+  choose("layout");
+  setTimeout(() => $("splitGroup")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
+  notice("나누는 기준을 고른 뒤 '자동으로 나누기'를 눌러 주세요.");
 };
 $("undoBreak").onclick = () => {
   let ranges = pageRanges();
@@ -2309,7 +2467,10 @@ async function storeMedia(blob) {
 }
 function mediaRefs() {
   let refs = new Set(),
-    addStyle = (st) => (st?.characters || []).forEach((c) => c.avatar && refs.add(c.avatar));
+    addStyle = (st) => {
+      (st?.characters || []).forEach((c) => c.avatar && refs.add(c.avatar));
+      if (st?.bgImage) refs.add(st.bgImage);
+    };
   photoList().forEach((x) => refs.add(x.src));
   addStyle(state.style);
   presets.forEach((p) => addStyle(p.style));
@@ -2335,6 +2496,7 @@ async function initMedia() {
     }
     for (let x of photoList()) await migrate(x, "src");
     for (let c of state.style.characters) await migrate(c, "avatar");
+    await migrate(state.style, "bgImage");
     for (let p of presets) for (let c of p.style?.characters || []) await migrate(c, "avatar");
     // 어디에서도 쓰지 않는 사진은 정리
     let refs = mediaRefs();
@@ -2562,6 +2724,7 @@ $("selectionPopup").onclick = (e) => {
   }
   if (k === "blur") maskSelection(k);
   else markSelection(k);
+  if (k === "dot") notice("방점은 다시 선택해 '서식 해제'로 지울 수 있어요.");
   $("selectionPopup").classList.add("hidden");
 };
 function maskSelection(kind) {
@@ -2800,6 +2963,8 @@ function syncMobilePara() {
    터치는 길게 눌러야 시작해서 화면 스크롤과 충돌하지 않음. */
 let drag = null,
   suppressClickUntil = 0;
+// 새로 손가락·마우스를 누르면 새 동작이므로, 앞선 끌기 뒤의 클릭 무시는 풀어 준다
+document.addEventListener("pointerdown", () => (suppressClickUntil = 0), true);
 function armDrag(e, info) {
   if (e.button !== 0 || drag) return;
   drag = { ...info, x: e.clientX, y: e.clientY, active: false, touch: e.pointerType === "touch", pointerId: e.pointerId, drop: null };
@@ -2895,7 +3060,18 @@ document.addEventListener("pointerup", (e) => {
   let dest = b >= total ? -1 : b;
   if (d.kind === "photo") {
     let x = photoList().find((x) => x.id === d.id);
-    if (x) x.at = dest;
+    if (x) {
+      x.at = dest;
+      // 옆으로 충분히 끌었으면 놓은 가로 위치(왼쪽·가운데·오른쪽 1/3)로 정렬도 바꾼다
+      let body = $("paper").querySelector(".typeset-body")?.getBoundingClientRect();
+      if (body && Math.abs(e.clientX - d.x) > 40) {
+        let f = (e.clientX - body.left) / body.width,
+          side = f < 0.34 ? "left" : f > 0.66 ? "right" : "center",
+          wrap = String(x.align).startsWith("wrap");
+        x.align = side === "center" ? "center" : wrap ? "wrap-" + side : side;
+        notice("사진을 " + { left: "왼쪽", center: "가운데", right: "오른쪽" }[side] + "으로 옮겼어요.");
+      }
+    }
   } else if (d.kind === "divider") {
     let x = dividerList().find((x) => x.id === d.id);
     if (x) x.at = dest;
@@ -2936,11 +3112,12 @@ function ensureFontLink(v) {
   link.onload = () => document.fonts.ready.then(render);
   document.head.append(link);
 }
-function buildPage(root, { page = currentPage, interactive = false } = {}) {
+function buildPage(root, { page = currentPage, interactive = false, natural = false } = {}) {
   const s = state.style,
     total = paraTotal(),
     bounds = pageRanges()[page] || [0, total],
-    isLastPage = bounds[1] >= total;
+    isLastPage = bounds[1] >= total,
+    fixedH = natural ? 0 : pageHeight();
   root.className = "paper";
   root.setAttribute("lang", "ko");
   root.style.cssText = "";
@@ -2960,9 +3137,34 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
     fontStyle: s.italic ? "italic" : "normal",
     textAlign: s.align,
   });
+  if (fixedH) {
+    // SNS 비율 캔버스: 높이 고정, 글은 위/가운데/아래 정렬
+    Object.assign(root.style, {
+      height: fixedH + "px",
+      display: "flex",
+      flexDirection: "column",
+      justifyContent: { top: "flex-start", bottom: "flex-end" }[s.valign] || "center",
+      overflow: "hidden",
+    });
+  }
   root.replaceChildren();
+  let bgSrc = s.bgImage ? mediaSrc(s.bgImage) : "";
+  if (bgSrc) {
+    let bg = document.createElement("div"),
+      im = document.createElement("img"),
+      dim = document.createElement("div");
+    bg.className = "page-bg";
+    im.src = bgSrc;
+    im.alt = "";
+    dim.className = "page-bg-dim";
+    dim.style.background = s.background;
+    dim.style.opacity = (s.bgDim ?? 45) / 100;
+    bg.append(im, dim);
+    root.append(bg);
+  }
   let wrapper = document.createElement("div");
   wrapper.className = "typeset-wrapper";
+  if (fixedH) wrapper.style.flex = "none";
   wrapper.style.width = 10000 / s.widthScale + "%";
   wrapper.style.transform = `scaleX(${s.widthScale / 100})`;
   wrapper.style.transformOrigin = "left top";
@@ -3001,9 +3203,19 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
     }
     if (idx === bounds[0] && s.bodyMode !== "normal") para.classList.add(s.bodyMode);
     let speaker = speakerAt(idx);
+    if (speaker && s.speakerMode === "bubble") {
+      // 메신저 말풍선: 대사 글자를 말풍선 안으로 옮기고 인물별로 왼쪽/오른쪽에 붙인다
+      let bubble = document.createElement("span");
+      bubble.className = "bubble";
+      bubble.style.background = speaker.color + "1f";
+      bubble.style.borderColor = speaker.color + "66";
+      bubble.append(...para.childNodes);
+      para.append(bubble);
+      para.classList.add("dialogue-bubble", "side-" + (speaker.side === "right" ? "right" : "left"));
+    }
     if (speaker && s.speakerMode !== "color") {
       let label = document.createElement("span");
-      label.className = "speaker-label" + (["stack", "line", "box"].includes(s.speakerMode) ? " block" : "");
+      label.className = "speaker-label" + (["stack", "line", "box", "bubble"].includes(s.speakerMode) ? " block" : "");
       label.style.color = speaker.nameColor || speaker.color;
       label.style.fontSize = (textPt("speakerPt") * 4) / 3 + "px";
       if (speaker.avatar && !speaker.avatarHidden) {
@@ -3040,11 +3252,23 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
       if (/^\n\n+$/.test(part)) {
         addPara();
       } else if (part) {
+        // 세로쓰기 + '숫자 가로로 묶기'면 두세 자리 숫자를 따로 떼어 가로로 세운다
+        let pieces = s.writing === "vertical" && s.tcy ? part.split(/(\d+)/).filter(Boolean) : [part],
+          at = seg.start;
+        for (let piece of pieces) {
+          addSpan(piece, at, /^\d{2,3}$/.test(piece) && pieces.length > 0 && s.writing === "vertical" && s.tcy);
+          at += piece.length;
+        }
+      }
+    });
+    function addSpan(part, offset, tcy) {
+      {
         let span = document.createElement("span");
         span.style.color = seg.color;
         if (seg.dialogue) span.style.fontSize = (textPt("dialoguePt") * 4) / 3 + "px";
         span.textContent = part;
-        span.dataset.offset = seg.start;
+        span.dataset.offset = offset;
+        if (tcy) span.classList.add("tcy");
         if (seg.picked) span.classList.add("font-picked");
         if (seg.mask) span.classList.add(seg.mask === "blur" ? "masked" : "covered");
         for (let m of seg.marks || []) {
@@ -3056,6 +3280,7 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
           if (m.kind === "italic") span.style.fontStyle = "italic";
           if (m.kind === "underline") span.style.textDecoration = "underline";
           if (m.kind === "strike") span.style.textDecoration = "line-through";
+          if (m.kind === "dot") span.classList.add("mark-dot");
           if (m.kind === "color") span.style.color = m.color;
           if (m.kind === "highlight") {
             span.classList.add("highlight-" + m.mode);
@@ -3070,7 +3295,7 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
         }
         para.append(span);
       }
-    });
+    }
   });
   if (para.childNodes.length || !body.childNodes.length) addPara();
   if (body.lastElementChild) body.lastElementChild.style.marginBottom = "0";
@@ -3078,9 +3303,10 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
     for (let x of photoAt(-1)) body.append(photoNode(x, interactive));
     for (let d of dividerList().filter((d) => d.at < 0 || d.at >= total)) wrapper.append(dividerNode(d, interactive));
   }
-  if (s.credit) {
+  let credit = creditText();
+  if (credit) {
     let c = document.createElement("div");
-    c.textContent = (s.creditMode === "quote" ? "— " : "") + s.credit;
+    c.textContent = (s.creditMode === "quote" && !credit.startsWith("—") ? "— " : "") + credit;
     c.style.cssText = "font-size:" + s.creditSize + "px;text-align:" + (s.creditMode === "center" ? "center" : "right") + ";margin-top:1.5em";
     if (s.creditMode === "line") c.style.borderTop = "1px solid currentColor";
     if (s.creditMode === "label") c.style.border = "1px solid currentColor";
@@ -3093,7 +3319,141 @@ function buildPage(root, { page = currentPage, interactive = false } = {}) {
     wrapper.append(n);
   }
   root.append(wrapper);
+  if (s.watermark?.trim()) {
+    let m = document.createElement("div");
+    m.className = "page-mark";
+    m.textContent = s.watermark.trim();
+    m.style.cssText = `bottom:${Math.max(8, Math.round(s.bottom / 3))}px;font-size:${Math.max(9, Math.round(s.size * 0.55))}px;text-align:${s.markPos || "right"};left:${s.padding}px;right:${s.padding}px`;
+    root.append(m);
+  }
   return root;
+}
+
+/* ───────── 캔버스 비율 · 출처 양식 · 배경 ───────── */
+let splitMode = "height",
+  splitHeight = 1350,
+  splitChars = 700;
+function pageHeight() {
+  let r = state.style.ratio;
+  if (!r || r === "auto") return 0;
+  let [a, b] = r.split(":").map(Number);
+  return a && b ? Math.round((state.style.width * b) / a) : 0;
+}
+function creditText() {
+  const s = state.style,
+    book = s.creditBook?.trim(),
+    author = s.creditAuthor?.trim(),
+    pub = s.creditPublisher?.trim(),
+    page = s.creditPage?.trim();
+  if (!book && !author && !pub && !page) return s.credit;
+  let b = book ? "『" + book + "』" : "";
+  if (s.creditFormat === "author")
+    return [author, b + (pub ? "(" + pub + ")" : ""), page ? page.replace(/^p\.?\s*/i, "") + "쪽" : ""].filter(Boolean).join(", ");
+  if (s.creditFormat === "short") return "— " + [author, b].filter(Boolean).join(", ");
+  return [b, author, pub, page ? "p." + page.replace(/^p\.?\s*/i, "") : ""].filter(Boolean).join(", ");
+}
+function backgroundPanel() {
+  const s = state.style;
+  return (
+    '<div class="group"><h3>배경 사진</h3>' +
+    (s.bgImage
+      ? `<div class="bg-thumb"><img src="${esc(mediaSrc(s.bgImage))}" alt=""></div>` +
+        range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) +
+        '<p class="hint">덮는 색은 디자인 → 테마의 배경색을 써요. 진하게 할수록 글이 잘 보여요.</p><button id="bgRemove" class="divider-add">배경 사진 지우기</button>'
+      : '<p class="hint">사진을 페이지 배경으로 깔고 그 위에 글을 올려요.</p>') +
+    '<label>배경 사진 고르기 <input id="bgUpload" type="file" accept="image/*"></label></div>' +
+    '<div class="group"><h3>서명 · 워터마크</h3>' +
+    textfield("watermark", "표시할 글") +
+    select("markPos", "위치", [
+      ["left", "왼쪽 아래"],
+      ["center", "가운데 아래"],
+      ["right", "오른쪽 아래"],
+    ]) +
+    '<p class="hint">SNS 아이디나 서명을 페이지 아래 구석에 작게 넣어요.</p></div>'
+  );
+}
+/* 실제 조판 높이로 페이지를 나눈다: 화면 밖에서 전체 글을 한 장으로 조판해 문단 위치를 잰 뒤,
+   한 장에 들어갈 만큼씩 끊는다. (제목·출처 등 매 장 반복되는 부분의 높이도 계산에 넣음) */
+function splitByHeight(pageH) {
+  const s = state.style,
+    saved = state.pageBreaks;
+  state.pageBreaks = [];
+  let host = exportHost(),
+    root = document.createElement("article");
+  buildPage(root, { page: 0, natural: true });
+  host.replaceChildren(root);
+  try {
+    let body = root.querySelector(".typeset-body"),
+      cols = +s.columns === 2 && s.writing !== "vertical" ? 2 : 1;
+    if (cols === 2) {
+      body.style.columnCount = "1";
+      body.style.width = `calc((100% - ${parseFloat(body.style.columnGap) || 0}px) / 2)`;
+    }
+    let avail = (pageH - (root.offsetHeight - body.offsetHeight)) * cols;
+    if (avail < 40) throw Error("페이지 높이가 너무 작아요. 여백이나 제목 크기를 줄여 주세요.");
+    let bodyTop = body.getBoundingClientRect().top,
+      blocks = [],
+      pendingTop = null,
+      maxBottom = 0;
+    for (let el of body.children) {
+      let r = el.getBoundingClientRect(),
+        top = r.top - bodyTop;
+      maxBottom = Math.max(maxBottom, r.bottom - bodyTop);
+      if (el.tagName === "P" && el.dataset.paraIndex !== undefined) {
+        blocks[+el.dataset.paraIndex] = [pendingTop ?? top, maxBottom];
+        pendingTop = null;
+      } else if (pendingTop === null) pendingTop = top;
+    }
+    let breaks = [],
+      start = blocks[0]?.[0] ?? 0;
+    for (let i = 1; i < blocks.length; i++) {
+      if (!blocks[i]) continue;
+      if (blocks[i][1] - start > avail) {
+        breaks.push(i);
+        start = blocks[i][0];
+      }
+    }
+    return breaks;
+  } catch (e) {
+    state.pageBreaks = saved;
+    throw e;
+  } finally {
+    root.remove();
+  }
+}
+function splitByChars(n) {
+  let b = [],
+    len = 0;
+  state.text.split(/\n\n+/).forEach((p, i) => {
+    if (i && len + p.length > n) {
+      b.push(i);
+      len = 0;
+    }
+    len += p.length + 2;
+  });
+  return b;
+}
+function runAutoSplit() {
+  try {
+    let fixed = pageHeight();
+    if (!fixed && splitMode === "chars") state.pageBreaks = splitByChars(Math.max(50, splitChars));
+    else state.pageBreaks = splitByHeight(fixed || Math.max(200, splitHeight));
+    currentPage = 0;
+    render();
+    commit();
+    notice("총 " + pageRanges().length + "페이지로 나눴어요. 마음에 안 들면 실행 취소(↶)로 되돌릴 수 있어요.");
+  } catch (e) {
+    notice(e.message);
+  }
+}
+function checkOverflow() {
+  let note = $("overflowNote"),
+    p = $("paper"),
+    w = p.querySelector(".typeset-wrapper");
+  if (!note) return;
+  let s = state.style,
+    over = !!pageHeight() && w && w.offsetHeight > p.clientHeight - s.top - s.bottom + 1;
+  note.hidden = !over;
 }
 /* 세로쓰기는 글이 길어지면 왼쪽으로 늘어나므로 페이지 폭을 내용에 맞춰 넓힌다 (문서에 붙은 뒤 호출) */
 function fitVertical(root) {
@@ -3183,7 +3543,8 @@ function render() {
   updatePages();
   let n = state.text ? paraTotal() : 0;
   $("count").textContent = `${state.text.length.toLocaleString()}자 · ${n}문단`;
-  $("dimensions").textContent = `${p.offsetWidth} PX / AUTO`;
+  $("dimensions").textContent = pageHeight() ? `${p.offsetWidth} × ${pageHeight()} PX` : `${p.offsetWidth} PX / AUTO`;
+  checkOverflow();
   $("navstat").textContent = `CHARS ${state.text.length}\nPARA ${n}`;
 }
 function field(label, html) {
@@ -3193,7 +3554,7 @@ function range(k, label, min, max, step) {
   let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePt" || k === "speakerPt" ? Math.round(textPt(k) * 2) / 2 : 0);
   return field(
     label,
-    `<div class="range"><input aria-label="${label}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input aria-label="${label} 수치" type="number" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><div class="range-jumps">${[-10, -5, 5, 10].map((n) => `<button data-jump="${k}" data-delta="${n * step}">${n > 0 ? "+" : ""}${Number((n * step).toFixed(3))}</button>`).join("")}</div></div>`,
+    `<div class="range"><input aria-label="${label}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><div class="stepper"><button type="button" data-step="${k}" data-dir="-1" aria-label="${label} 줄이기">−</button><input aria-label="${label} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><button type="button" data-step="${k}" data-dir="1" aria-label="${label} 늘리기">+</button></div></div>`,
   );
 }
 function select(k, label, opts) {
@@ -3217,7 +3578,7 @@ function toggle(k, label) {
 const groups = {
   type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "italic"],
   paragraph: ["paragraph", "indent", "align", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
-  layout: ["width", "padding", "top", "bottom"],
+  layout: ["width", "padding", "top", "bottom", "ratio", "valign"],
   design: [
     "color",
     "background",
@@ -3235,6 +3596,15 @@ const groups = {
     "ornamentAt",
     "pageAlign",
     "pageLabel",
+    "creditBook",
+    "creditAuthor",
+    "creditPublisher",
+    "creditPage",
+    "creditFormat",
+    "bgImage",
+    "bgDim",
+    "watermark",
+    "markPos",
   ],
   marks: [],
   characters: ["characters", "speakerMode"],
@@ -3274,14 +3644,9 @@ function dividerPanel() {
     '<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 구분선은 끌어서 옮길 수 있고, 휴대폰에서는 길게 누른 뒤 움직이면 돼요.</p></div>'
   );
 }
-function panel() {
-  let oldDetails = $("controls").querySelector("details");
-  if (oldDetails) advancedOpen = oldDetails.open;
-  let t = tab;
-  document.querySelector(".shell").classList.toggle("source-mode", t === "source");
-  let s = state.style;
-  let html = "";
-  $("panelTitle").textContent = "03 / " + tabs.find((x) => x[0] === t)[1];
+function sectionHTML(t) {
+  let s = state.style,
+    html = "";
   if (t === "type") {
     html =
       '<div class="font-scope"><span id="fontScope">' +
@@ -3381,7 +3746,7 @@ function panel() {
   }
   if (t === "marks") {
     html =
-      '<div class="group"><h3>부분 서식</h3><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="color">글자색</button><button data-mark="clear">서식 해제</button></div><div class="mark-controls"><input type="color" id="markColor" aria-label="강조 색상"><select id="markMode" aria-label="형광펜 스타일"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div><label>투명도 <input id="markOpacity" type="range" min="0.1" max="1" step="0.05"></label><button data-mark="highlight">형광펜 적용</button><h3>선택 글자 가리기</h3><p>미리보기에서 글자를 선택한 후 적용하세요.</p><div class="mask-tools"><button data-mask="blur">블러</button><button data-mask="cover">불투명 가림</button><button data-mask="">가림 해제</button></div></div>';
+      '<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="color">글자색</button><button data-mark="clear">서식 해제</button></div><div class="mark-controls"><input type="color" id="markColor" aria-label="강조 색상"><select id="markMode" aria-label="형광펜 스타일"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div><label>투명도 <input id="markOpacity" type="range" min="0.1" max="1" step="0.05"></label><button data-mark="highlight">형광펜 적용</button><h3>선택 글자 가리기</h3><p>미리보기에서 글자를 선택한 후 적용하세요.</p><div class="mask-tools"><button data-mask="blur">블러</button><button data-mask="cover">불투명 가림</button><button data-mask="">가림 해제</button></div></div>';
   }
   if (t === "paragraph") {
     html =
@@ -3409,7 +3774,8 @@ function panel() {
         ["horizontal", "가로쓰기"],
         ["vertical", "세로쓰기"],
       ]) +
-      range("verticalHeight", "세로쓰기 높이", 240, 1400, 10);
+      range("verticalHeight", "세로쓰기 높이", 240, 1400, 10) +
+      (s.writing === "vertical" ? toggle("tcy", "숫자 두세 자리 가로로 묶기") : "");
   }
   if (t === "layout") {
     html =
@@ -3417,7 +3783,30 @@ function panel() {
       range("padding", "좌우 여백", 0, 150, 1) +
       range("top", "상단 여백", 0, 150, 1) +
       range("bottom", "하단 여백", 0, 150, 1) +
-      "<p>높이는 원문 길이에 맞춰 자동 조절됩니다.</p>";
+      select("ratio", "캔버스 비율", [
+        ["auto", "자동 (글 길이에 맞춤)"],
+        ["1:1", "1:1 정사각형"],
+        ["4:5", "4:5 인스타 세로"],
+        ["3:4", "3:4 세로"],
+        ["9:16", "9:16 스토리"],
+        ["16:9", "16:9 가로"],
+      ]) +
+      (s.ratio && s.ratio !== "auto"
+        ? select("valign", "글 세로 위치", [
+            ["top", "위"],
+            ["center", "가운데"],
+            ["bottom", "아래"],
+          ]) + `<p class="hint">이미지 크기: ${s.width} × ${pageHeight()} px</p>`
+        : '<p class="hint">높이는 원문 길이에 맞춰 자동 조절돼요.</p>') +
+      '<div class="group" id="splitGroup"><h3>페이지 자동 나누기</h3>' +
+      (s.ratio && s.ratio !== "auto"
+        ? '<p class="hint">캔버스 높이에 맞춰, 넘치는 문단을 다음 장으로 넘겨요.</p>'
+        : field(
+            "기준",
+            `<select id="splitMode" aria-label="나누는 기준"><option value="height" ${splitMode === "height" ? "selected" : ""}>페이지 높이 (px)</option><option value="chars" ${splitMode === "chars" ? "selected" : ""}>글자 수</option></select>`,
+          ) +
+          field("값", `<input id="splitValue" type="number" inputmode="numeric" min="50" max="20000" value="${splitMode === "height" ? splitHeight : splitChars}" aria-label="나누는 기준 값">`)) +
+      '<button id="runSplit" class="divider-add">자동으로 나누기</button></div>';
   }
   if (t === "design") {
     html =
@@ -3462,9 +3851,11 @@ function panel() {
       '<div class="design-tabs">' +
       [
         ["themes", "테마"],
+        ["layout", "배치"],
         ["title", "제목"],
         ["credit", "출처"],
         ["decor", "장식"],
+        ["back", "배경"],
       ]
         .map(([k, n]) => '<button data-design-tab="' + k + '" class="' + (designTab === k ? "active" : "") + '">' + n + "</button>")
         .join("") +
@@ -3473,7 +3864,11 @@ function panel() {
       menu +
       (designTab === "themes"
         ? themes
-        : designTab === "title"
+        : designTab === "layout"
+          ? sectionHTML("layout")
+          : designTab === "back"
+            ? backgroundPanel()
+            : designTab === "title"
           ? textfield("title", "제목") +
             textfield("subtitle", "부제목") +
             select("titleMode", "스타일", [
@@ -3490,7 +3885,18 @@ function panel() {
               ["right", "오른쪽"],
             ])
           : designTab === "credit"
-            ? textfield("credit", "출처") +
+            ? textfield("credit", "출처 (직접 입력)") +
+              '<div class="group"><h3>책 정보로 출처 만들기</h3><p class="hint">채우면 위의 직접 입력 대신 이 양식으로 표시돼요.</p>' +
+              textfield("creditBook", "책 제목") +
+              textfield("creditAuthor", "저자") +
+              textfield("creditPublisher", "출판사") +
+              textfield("creditPage", "쪽") +
+              select("creditFormat", "표기 방식", [
+                ["book", "『제목』, 저자, 출판사, p.12"],
+                ["author", "저자, 『제목』(출판사), 12쪽"],
+                ["short", "— 저자, 『제목』"],
+              ]) +
+              "</div>" +
               select("creditMode", "스타일", [
                 ["basic", "기본"],
                 ["quote", "인용형"],
@@ -3526,7 +3932,9 @@ function panel() {
         ["stack", "이름 위 / 대사 아래"],
         ["line", "세로선"],
         ["box", "테두리 박스"],
-      ]);
+        ["bubble", "메신저 말풍선"],
+      ]) +
+      (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 아래 인물 카드에서 정해요.</p>' : "");
   }
   if (t === "characters") {
     detectSpeakers();
@@ -3535,7 +3943,7 @@ function panel() {
       s.characters
         .map(
           (c) =>
-            `<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(c.avatar)}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
+            `<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
               ["circle", "원형"],
               ["square", "사각형"],
               ["rounded", "둥근 사각형"],
@@ -3543,11 +3951,24 @@ function panel() {
               .map(([v, n]) => `<option value="${v}" ${(c.avatarShape || "circle") === v ? "selected" : ""}>${n}</option>`)
               .join(
                 "",
-              )}</select></div>${c.avatar ? `<div class="char-actions"><button data-avatar-remove="${esc(c.id)}" aria-label="아이콘 삭제">사진 삭제</button><button data-avatar-hide="${esc(c.id)}" aria-pressed="${!!c.avatarHidden}">${c.avatarHidden ? "사진 표시" : "사진 숨기기"}</button></div>` : ""}</div>`,
+              )}</select></div><div class="char-shape"><span>말풍선 위치</span><select data-char-side="${esc(c.id)}"><option value="left" ${(c.side || "left") === "left" ? "selected" : ""}>왼쪽</option><option value="right" ${c.side === "right" ? "selected" : ""}>오른쪽</option></select></div>${c.avatar ? `<div class="char-actions"><button data-avatar-remove="${esc(c.id)}" aria-label="아이콘 삭제">사진 삭제</button><button data-avatar-hide="${esc(c.id)}" aria-pressed="${!!c.avatarHidden}">${c.avatarHidden ? "사진 표시" : "사진 숨기기"}</button></div>` : ""}</div>`,
         )
         .join("") +
       '<button id="addChar" style="width:100%">＋ 인물 추가</button>';
   }
+  return html;
+}
+function panel() {
+  let oldDetails = $("controls").querySelector("details");
+  if (oldDetails) advancedOpen = oldDetails.open;
+  let t = tab;
+  document.querySelector(".shell").classList.toggle("source-mode", t === "source");
+  let s = state.style;
+  let html = "";
+  $("panelTitle").textContent = "03 / " + tabs.find((x) => x[0] === t)[1];
+  if (t === "type") html = sectionHTML("type") + '<div id="marksSection">' + sectionHTML("marks") + "</div>";
+  else if (t === "dialogue") html = sectionHTML("dialogue") + '<div class="group"><h3>인물</h3>' + sectionHTML("characters") + "</div>";
+  else html = sectionHTML(t);
   $("controls").innerHTML = html;
   syncRangeTracks();
   if ($("markColor")) {
@@ -3557,14 +3978,14 @@ function panel() {
   }
   document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
 }
-async function readPhoto(file) {
+async function readPhoto(file, maxSide = 1000) {
   let url = URL.createObjectURL(file);
   try {
     let im = new Image();
     im.src = url;
     await im.decode();
     let c = document.createElement("canvas"),
-      f = Math.min(1, 1000 / Math.max(im.width, im.height));
+      f = Math.min(1, maxSide / Math.max(im.width, im.height));
     c.width = Math.max(1, Math.round(im.width * f));
     c.height = Math.max(1, Math.round(im.height * f));
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
@@ -3586,6 +4007,36 @@ $("controls").addEventListener("change", async (e) => {
     selectedDivider = d.id;
     render();
     panel();
+    commit();
+    return;
+  }
+  if (el.id === "splitMode") {
+    splitMode = el.value;
+    panel();
+    return;
+  }
+  if (el.id === "splitValue") {
+    let v = Math.round(+el.value);
+    if (v >= 50) splitMode === "height" ? (splitHeight = v) : (splitChars = v);
+    return;
+  }
+  if (el.id === "bgUpload") {
+    if (!el.files[0]) return;
+    try {
+      state.style.bgImage = (await readPhoto(el.files[0], 1600)).src;
+    } catch (err) {
+      notice("사진을 읽지 못했어요.");
+      return;
+    }
+    render();
+    panel();
+    commit();
+    return;
+  }
+  if (el.dataset.charSide) {
+    let c = state.style.characters.find((c) => c.id === el.dataset.charSide);
+    if (c) c.side = el.value;
+    render();
     commit();
     return;
   }
@@ -3655,6 +4106,23 @@ $("controls").addEventListener("change", async (e) => {
 });
 $("controls").addEventListener("click", (e) => {
   let btn = e.target.closest("button");
+  if (btn?.id === "runSplit") {
+    let v = $("splitValue");
+    if (v) {
+      let n = Math.round(+v.value);
+      if (n >= 50) splitMode === "height" ? (splitHeight = n) : (splitChars = n);
+    }
+    runAutoSplit();
+    return;
+  }
+  if (btn?.id === "bgRemove") {
+    state.style.bgImage = "";
+    render();
+    panel();
+    commit();
+    notice("배경 사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    return;
+  }
   if (btn?.id === "addDivider") {
     let d = addDivider(activePara >= 0 ? activePara : -1);
     render();
@@ -3668,6 +4136,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
+    notice("구분선을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
     return;
   }
   if (btn?.dataset.photoMove) {
@@ -3703,11 +4172,17 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
+    notice("사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
   }
 });
 function choose(t) {
   // 탭을 바꿔도 보던 화면 위치는 그대로 둔다 (원문 탭만 입력란이 보이도록 이동)
-  let y = window.scrollY;
+  let y = window.scrollY,
+    asked = t,
+    settingsTop = document.querySelector(".settings").getBoundingClientRect().top + y,
+    previewH = document.querySelector(".preview").offsetHeight;
+  if (t === "layout") designTab = "layout";
+  t = tabAlias[t] || t;
   tab = t;
   $("source").classList.toggle("mobile-open", t === "source");
   panel();
@@ -3715,8 +4190,11 @@ function choose(t) {
     $("source").scrollIntoView({ block: "nearest" });
     $("text").focus({ preventScroll: true });
   } else if (innerWidth <= 760) {
-    window.scrollTo(0, y);
+    // 설정 영역을 보던 중이면 새 탭 설정이 고정된 미리보기 바로 아래에서 시작하게, 아니면 위치 그대로
+    let target = Math.max(0, settingsTop - previewH);
+    window.scrollTo(0, y > target ? target : y);
   }
+  if (asked === "marks") $("marksSection")?.scrollIntoView({ block: "nearest" });
 }
 $("nav").innerHTML =
   tabs.map(([k, n, i]) => `<button data-tab="${k}">${i} &nbsp;${n}</button>`).join("") +
@@ -3886,11 +4364,10 @@ $("controls").addEventListener("click", (e) => {
     commit();
     return;
   }
-  if (b.dataset.jump) {
-    let k = b.dataset.jump,
-      el = $("controls").querySelector('input[type=range][data-key="' + k + '"]');
-    change(k, Math.max(+el.min, Math.min(+el.max, Number((state.style[k] + Number(b.dataset.delta)).toFixed(4)))));
-    panel();
+  if (b.dataset.step && e.detail === 0) {
+    // 키보드로 누른 경우 (마우스·터치는 pointerdown에서 처리)
+    stepValue(b.dataset.step, +b.dataset.dir);
+    commit();
     return;
   }
   if (b.id === "addChar") {
@@ -3906,8 +4383,45 @@ $("controls").addEventListener("click", (e) => {
     panel();
     render();
     commit();
+    notice("인물을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
   }
 });
+
+/* −/+ 버튼: 한 번 누르면 한 칸, 길게 누르면 계속 바뀐다. 누르는 동안은 패널을 다시 그리지 않아 버튼이 사라지지 않음 */
+function stepValue(k, dir) {
+  let el = $("controls").querySelector('input[type=range][data-key="' + k + '"]');
+  if (!el) return;
+  let step = Number(el.step) || 1,
+    cur = Number(el.value),
+    v = Math.max(Number(el.min), Math.min(Number(el.max), Math.round((cur + dir * step) / step) * step));
+  v = Number(v.toFixed(4));
+  state.style[k] = v;
+  $("controls")
+    .querySelectorAll(`[data-key="${k}"]`)
+    .forEach((a) => (a.value = v));
+  syncRangeTracks();
+  render();
+}
+let stepTimer = null;
+function stopStepping() {
+  if (!stepTimer) return;
+  clearTimeout(stepTimer);
+  clearInterval(stepTimer);
+  stepTimer = null;
+  commit();
+}
+$("controls").addEventListener("pointerdown", (e) => {
+  let b = e.target.closest("[data-step]");
+  if (!b || e.button !== 0) return;
+  e.preventDefault();
+  let k = b.dataset.step,
+    dir = +b.dataset.dir;
+  stepValue(k, dir);
+  stopStepping();
+  stepTimer = setTimeout(() => (stepTimer = setInterval(() => stepValue(k, dir), 70)), 420);
+});
+["pointerup", "pointercancel", "pointerleave"].forEach((t) => $("controls").addEventListener(t, stopStepping, true));
+window.addEventListener("blur", stopStepping);
 $("spell").onclick = () => {
   let on = !$("text").spellcheck;
   $("text").spellcheck = on;
@@ -4000,6 +4514,7 @@ $("clear").onclick = () => {
   if (state.text && !confirm("원문을 비울까요?")) return;
   $("text").value = "";
   $("text").oninput();
+  notice("원문을 비웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
 };
 $("clean").onclick = () => {
   $("text").value = state.text
@@ -4009,23 +4524,33 @@ $("clean").onclick = () => {
   $("text").oninput();
 };
 $("done").onclick = () => choose("type");
+/* 초기화: 지금 보고 있는 탭(디자인은 세부 탭)의 설정만 기본값으로. 원문·인물·사진은 건드리지 않는다 */
+const resetGroups = {
+  source: groups.type,
+  type: groups.type,
+  paragraph: [...groups.paragraph, "tcy"],
+  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
+  "design:themes": ["color", "background", "border", "radius"],
+  "design:layout": groups.layout,
+  "design:title": ["title", "subtitle", "titleMode", "titleSize", "titleAlign"],
+  "design:credit": ["credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
+  "design:decor": ["ornament", "pageLabel", "pageAlign", "border", "radius"],
+  "design:back": ["bgImage", "bgDim", "watermark", "markPos"],
+};
 $("reset").onclick = () => {
-  if (tab === "marks") {
-    state.marks = [];
-    state.masks = [];
-    render();
-    commit();
+  let keys = resetGroups[tab === "design" ? "design:" + designTab : tab];
+  if (!keys) {
+    notice("이 탭에는 초기화할 설정이 없어요.");
     return;
   }
-  let keys = groups[tab === "source" ? "type" : tab];
-  keys.forEach((k) => (state.style[k] = clone(defaults[k])));
-  if (tab === "characters") {
-    state.assign = {};
-    state.paraAssign = {};
+  for (let k of keys) {
+    if (k in defaults) state.style[k] = clone(defaults[k]);
+    else delete state.style[k];
   }
   panel();
   render();
   commit();
+  notice("이 탭의 설정을 처음 상태로 되돌렸어요. 실행 취소(↶)로 다시 살릴 수 있어요.");
 };
 $("theme").onclick = () => {
   state.dark = !state.dark;
@@ -4036,13 +4561,15 @@ $("undo").onclick = () => {
   if (history.length) {
     future.push(lastSnapshot);
     restore(history.pop());
-  }
+    notice(history.length ? `한 단계 되돌렸어요. (더 되돌릴 수 있는 기록 ${history.length}개)` : "가장 처음 상태까지 되돌렸어요. ↷로 다시 앞으로 갈 수 있어요.");
+  } else notice("더 되돌릴 기록이 없어요.");
 };
 $("redo").onclick = () => {
   if (future.length) {
     history.push(lastSnapshot);
     restore(future.pop());
-  }
+    notice(future.length ? `다시 앞으로 갔어요. (남은 기록 ${future.length}개)` : "가장 최근 상태로 돌아왔어요.");
+  } else notice("다시 실행할 기록이 없어요.");
 };
 $("minus").onclick = () => {
   zoom = Math.max(0.3, zoom - 0.1);
@@ -4166,6 +4693,7 @@ function validStyle(o) {
   s.line = Math.max(1, Math.min(3, s.line));
   for (let k of ["padding", "top", "bottom"]) s[k] = Math.max(0, Math.min(150, s[k]));
   for (let k of ["color", "background"]) if (!/^#[0-9a-f]{6}$/i.test(s[k])) s[k] = defaults[k];
+  s.bgImage = "";
   for (let k of ["dialoguePt", "speakerPt"])
     if (typeof o[k] === "number" && Number.isFinite(o[k])) s[k] = Math.max(6, Math.min(72, o[k]));
   if (Array.isArray(o.characters))
@@ -4176,6 +4704,7 @@ function validStyle(o) {
         let out = { id: c.id.slice(0, 80), name: c.name.slice(0, 80), color: c.color };
         if (/^#[0-9a-f]{6}$/i.test(c.nameColor)) out.nameColor = c.nameColor;
         if (["circle", "square", "rounded"].includes(c.avatarShape)) out.avatarShape = c.avatarShape;
+        if (c.side === "right") out.side = "right";
         return out;
       });
   return s;
@@ -4507,9 +5036,22 @@ $("downloadAll").onclick = async () => {
   }
 };
 let objectURL;
+/* 저장: 마지막으로 고른 형식·해상도를 기억해 두고, 저장 버튼 한 번으로 바로 이미지를 만든다 */
+try {
+  let o = JSON.parse(localStorage.getItem("excerpt-export-v1"));
+  if (o?.format) $("format").value = o.format;
+  if (o?.resolution) $("resolution").value = o.resolution;
+} catch (e) {}
+for (let id of ["format", "resolution"])
+  $(id).addEventListener("change", () => {
+    try {
+      localStorage.setItem("excerpt-export-v1", JSON.stringify({ format: $("format").value, resolution: $("resolution").value }));
+    } catch (e) {}
+  });
 $("export").onclick = () => {
-  $("exportInfo").textContent = "미리보기와 같은 모습으로 이미지를 만듭니다. 긴 글은 낮은 해상도를 선택해 주세요.";
+  $("exportResult").innerHTML = "";
   $("exportDialog").showModal();
+  $("download").click();
 };
 $("closeExport").onclick = () => $("exportDialog").close();
 document.querySelectorAll("dialog").forEach((d) => {
@@ -4601,6 +5143,24 @@ if (location.hash.startsWith("#preset=")) {
   }
 }
 $("startupNotice").hidden = true;
+{
+  let note = document.createElement("span");
+  note.id = "overflowNote";
+  note.hidden = true;
+  note.innerHTML = '글이 넘쳐요 <button type="button" id="overflowSplit">넘친 부분 다음 장으로</button>';
+  document.querySelector(".page-nav").append(note);
+  $("overflowSplit").onclick = runAutoSplit;
+  let t = document.createElement("button");
+  t.id = "previewToggle";
+  t.type = "button";
+  t.textContent = "작게 보기";
+  t.onclick = () => {
+    let on = document.querySelector(".shell").classList.toggle("preview-collapsed");
+    t.textContent = on ? "크게 보기" : "작게 보기";
+  };
+  document.querySelector(".preview .sectionhead").append(t);
+  checkOverflow();
+}
 initFonts();
 initMedia();
 document.fonts?.ready.then(render);
