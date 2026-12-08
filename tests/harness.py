@@ -15,7 +15,8 @@ os.chdir(HERE)
 
 
 def launch(p):
-    kw = {"args": ["--no-sandbox"]}
+    # LCD(서브픽셀) 글자 다듬기를 끈다: 미리보기는 서브픽셀, 저장 이미지는 회색조로 그려져 비교가 흔들리는 환경이 있음 (휴대폰엔 없는 차이)
+    kw = {"args": ["--no-sandbox", "--disable-lcd-text"]}
     if CHROME:
         kw["executable_path"] = CHROME
     return p.chromium.launch(**kw)
