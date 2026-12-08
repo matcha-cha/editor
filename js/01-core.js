@@ -591,6 +591,34 @@ function segments(interactive = true) {
     quoteRanges = matches().map((m) => [m.index, m.index + m[0].length]),
     parenRanges = [...state.text.matchAll(/\([^()\n]*\)|（[^（）\n]*）/g)].map((m) => [m.index, m.index + m[0].length]);
   for (let seg of old) for (let i = 0; i < seg.text.length; i++) colors.push(seg.color);
+  // 글자마다 범위를 다시 찾지 않도록 위치별 표를 한 번 만든다 (긴 글에서 입력이 느려지지 않게)
+  let N = state.text.length,
+    maskAt = new Array(N).fill(""),
+    parenAt = new Uint8Array(N),
+    quoteAt = new Uint8Array(N),
+    marksAt = new Array(N),
+    marksList = state.masks || [];
+  for (let k = marksList.length - 1; k >= 0; k--) {
+    let m = marksList[k];
+    for (let j = Math.max(0, m.start); j < Math.min(N, m.end); j++) maskAt[j] = m.kind;
+  }
+  for (let [a, b] of parenRanges) parenAt.fill(1, a, b);
+  for (let [a, b] of quoteRanges) quoteAt.fill(1, a, b);
+  (state.marks || []).forEach((m, k) => {
+    for (let j = Math.max(0, m.start); j < Math.min(N, m.end); j++) (marksAt[j] ||= []).push(k);
+  });
+  let noMarks = [],
+    markCache = new Map();
+  let marksFor = (at) => {
+    let idx = marksAt[at];
+    if (!idx) return [noMarks, "[]"];
+    let sig = idx.join(",");
+    if (!markCache.has(sig)) {
+      let list = idx.map((k) => state.marks[k]);
+      markCache.set(sig, [list, JSON.stringify(list)]);
+    }
+    return markCache.get(sig);
+  };
   for (let part of paras) {
     if (/^\n\n+$/.test(part)) {
       out.push({ text: part, color: state.style.color, start: offset });
@@ -629,9 +657,9 @@ function segments(interactive = true) {
     for (let i = 0; i < part.length;) {
       let t = String.fromCodePoint(part.codePointAt(i)),
         at = offset + i,
-        mask = (state.masks || []).find((m) => m.start <= at && m.end > at)?.kind || "",
+        mask = maskAt[at] || "",
         color = id === "narration" ? state.style.color : c?.color || colors[at] || state.style.color,
-        paren = parenRanges.some(([a, b]) => at >= a && at < b);
+        paren = !!parenAt[at];
       if (paren && state.style.parenColor) color = state.style.parenColor;
       if (visible && !visible.has(i)) {
         i += t.length;
@@ -645,10 +673,10 @@ function segments(interactive = true) {
         i += t.length;
         continue;
       }
-      let marks = (state.marks || []).filter((m) => m.start <= at && m.end > at),
+      let [marks, marksJSON] = marksFor(at),
         picked = interactive && !!selection && at >= selection.start && at < selection.end,
-        dialogue = id !== "narration" && (!!c || !!d || quoteRanges.some(([a, b]) => at >= a && at < b)),
-        markKey = JSON.stringify(marks) + picked + dialogue + paren;
+        dialogue = id !== "narration" && (!!c || !!d || !!quoteAt[at]),
+        markKey = marksJSON + picked + dialogue + paren;
       let prev = out[out.length - 1];
       if (
         prev &&

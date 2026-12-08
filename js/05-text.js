@@ -77,10 +77,32 @@ $("text").oninput = () => {
     }
   });
   state.assign = next;
-  render();
-  if (tab === "characters") panel();
+  renderSoon();
   commit();
 };
+// 긴 글은 타자를 칠 때마다 다시 그리지 않고, 손을 잠깐 멈추면 한 번에 그린다 (휴대폰에서 입력이 밀리지 않게)
+let renderSoonTimer;
+function renderSoon() {
+  clearTimeout(renderSoonTimer);
+  let draw = () => {
+    render();
+    if (tab === "characters" || tab === "people") panel();
+  };
+  if (state.text.length < 5000) return draw();
+  $("count").textContent = `${state.text.length.toLocaleString()}자 · …`;
+  renderSoonTimer = setTimeout(() => {
+    renderSoonTimer = null;
+    draw();
+  }, 140);
+  renderSoon.draw = draw;
+}
+// 입력 칸을 벗어나면 미뤄 둔 그리기를 바로 한다
+$("text").addEventListener("blur", () => {
+  if (!renderSoonTimer) return;
+  clearTimeout(renderSoonTimer);
+  renderSoonTimer = null;
+  renderSoon.draw();
+});
 $("clear").onclick = () => {
   let extras = photoList().length + dividerList().length + htmlList().length;
   if ((state.text || extras) && !confirm(extras ? "원문과 함께 사진·구분선·HTML 블록·서식을 모두 지울까요?" : "원문을 비울까요?")) return;
