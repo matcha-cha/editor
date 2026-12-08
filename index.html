@@ -2694,10 +2694,14 @@ body.dark .help:focus-visible::after {
 .paper .highlight-thin {
   background: linear-gradient(transparent 78%, var(--mark) 78%);
 }
+/* 물결: 브라우저 기본 wavy 밑줄 대신 부드러운 SVG 곡선을 반복 (색은 JS가 그림에 직접 넣음) */
 .paper .highlight-wave {
-  text-decoration: underline wavy var(--mark);
-  text-underline-offset: 0.18em;
-  text-decoration-thickness: 0.14em;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 0.62em 0.32em;
+  padding-bottom: 0.14em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 .paper .highlight-round {
   background: var(--mark);
@@ -4332,6 +4336,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
                   .toString(16)
                   .padStart(2, "0"),
             );
+            if (m.mode === "wave") span.style.backgroundImage = waveImage(m.color, m.opacity);
           }
         }
         para.append(span);
@@ -4772,6 +4777,11 @@ function startArtResize(e, root, area) {
   window.addEventListener("pointermove", move, { passive: false });
   window.addEventListener("pointerup", up);
   window.addEventListener("pointercancel", up);
+}
+/* 부드러운 물결 한 마디 (사인 곡선 두 번의 2차 베지어) */
+function waveImage(color, opacity) {
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 10" preserveAspectRatio="none"><path d="M0 5 Q5 1 10 5 T20 5" fill="none" stroke="${color}" stroke-opacity="${Math.max(0.25, opacity)}" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 /* 축소한 HTML 블록은 transform이 높이를 줄이지 않으므로, 실제 높이에 맞춰 바깥 높이를 정한다 (문서에 붙은 뒤 호출) */
 function fitHtmlBlocks(root) {
