@@ -19,6 +19,7 @@ function render() {
   $("dimensions").textContent = pageHeight() ? `${p.offsetWidth} × ${pageHeight()} PX` : `${p.offsetWidth} PX / AUTO`;
   checkOverflow();
   $("navstat").textContent = `CHARS ${state.text.length}\nPARA ${n}`;
+  if (typeof updateEmptyState === "function") updateEmptyState();
 }
 function field(label, html) {
   return `<div class="field"><label>${label}</label><div>${html}</div></div>`;
@@ -469,9 +470,19 @@ function panel() {
   if (oldDetails) advancedOpen = oldDetails.open;
   let t = tab;
   document.querySelector(".shell").classList.toggle("source-mode", t === "source");
-  let s = state.style;
-  let html = "";
   $("panelTitle").textContent = "03 / " + tabs.find((x) => x[0] === t)[1];
+  $("controls").innerHTML = panelHTML(t);
+  syncRangeTracks();
+  if ($("markColor")) $("markColor").value = markColor;
+  if ($("textMarkColor")) $("textMarkColor").value = textMarkColor;
+  if ($("markMode")) $("markMode").value = markMode;
+  if ($("markOpacity")) $("markOpacity").value = markOpacity;
+  document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  if (typeof updatePanelHint === "function") updatePanelHint();
+}
+// 탭 하나의 설정 화면 HTML (설정 찾기 색인도 이것으로 만든다)
+function panelHTML(t) {
+  let html = "";
   if (subTabs[t]) {
     let k = subTab[t];
     html =
@@ -486,13 +497,7 @@ function panel() {
         "insert:html": () => htmlPanel(),
       })[t + ":" + k]();
   } else html = sectionHTML(t === "people" ? "characters" : t);
-  $("controls").innerHTML = html;
-  syncRangeTracks();
-  if ($("markColor")) $("markColor").value = markColor;
-  if ($("textMarkColor")) $("textMarkColor").value = textMarkColor;
-  if ($("markMode")) $("markMode").value = markMode;
-  if ($("markOpacity")) $("markOpacity").value = markOpacity;
-  document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+  return html;
 }
 async function readPhoto(file, maxSide = 1000) {
   let url = URL.createObjectURL(file);
