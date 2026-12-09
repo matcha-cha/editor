@@ -32,6 +32,8 @@ const defaults = {
   word: 0,
   paragraph: 16,
   indent: 0,
+  dialogueIndent: 0,
+  dialogueGap: 0,
   align: "left",
   wordBreak: "char",
   color: "#252a23",

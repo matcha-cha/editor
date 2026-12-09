@@ -292,6 +292,11 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     // 들여쓰기는 지문에만: 화자가 붙었거나 따옴표로 시작하는 대사 문단은 들여 쓰지 않는다
     let firstChar = (para.textContent || "").trimStart()[0] || "";
     para.style.textIndent = speaker || /^[“"「『‘'（(]/.test(firstChar) ? "0px" : s.indent + "px";
+    // 대사 문단(화자가 붙었거나 따옴표로 시작): 대사 들여쓰기로 서술보다 안쪽에
+    if (speaker || /^[“"「『‘']/.test(firstChar)) {
+      para.classList.add("is-dialogue");
+      if (+s.dialogueIndent) para.style.marginInlineStart = +s.dialogueIndent + "px";
+    }
     for (let { kind, o } of objectsAt(idx)) {
       if (kind === "divider") {
         let prev = body.lastElementChild;
@@ -382,6 +387,13 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     if (interactive) pickable(n, "page", T("페이지 번호 · 눌러서 바꾸기"));
     wrapper.append(n);
   }
+  // 대사 앞뒤 간격: 서술과 대사가 바뀌는 곳에만 여백을 더한다 (대사끼리는 원래 문단 간격)
+  if (+s.dialogueGap)
+    for (let p of wrapper.querySelectorAll("p[data-para-index]")) {
+      let next = p.nextElementSibling;
+      if (next?.matches("p[data-para-index]") && p.classList.contains("is-dialogue") !== next.classList.contains("is-dialogue"))
+        p.style.marginBottom = s.paragraph + +s.dialogueGap + "px";
+    }
   root.append(wrapper);
   if (s.watermark?.trim()) {
     let m = document.createElement("div");

@@ -147,7 +147,7 @@ const resetGroups = {
   source: groups.type.filter((k) => k !== "color"),
   "type:font": [...groups.type, "parenSize", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
-  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt", "quoteColor"],
+  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt", "quoteColor", "dialogueIndent", "dialogueGap"],
   "design:bg": ["background", "bgImage", "bgDim", "bgDimColor", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
@@ -332,6 +332,8 @@ function validStyle(o) {
   s.widthScale = Math.max(70, Math.min(130, s.widthScale));
   s.size = Math.max(10, Math.min(64, s.size));
   s.line = Math.max(1, Math.min(3, s.line));
+  s.dialogueIndent = Math.max(0, Math.min(120, +s.dialogueIndent || 0));
+  s.dialogueGap = Math.max(0, Math.min(60, +s.dialogueGap || 0));
   for (let k of ["padding", "top", "bottom"]) s[k] = Math.max(0, Math.min(150, s[k]));
   for (let k of ["color", "background"]) if (!/^#[0-9a-f]{6}$/i.test(s[k])) s[k] = defaults[k];
   s.bgImage = "";
