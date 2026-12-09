@@ -393,10 +393,10 @@ function colorsPanel() {
   return (
     '<div class="group"><h3>글</h3>' +
     color("color", "본문(지문)") +
-    color("background", "배경") +
     color("quoteColor", "대사 기본" + help("인물을 지정하지 않은 따옴표 대사의 색이에요."), s.color, true) +
     color("parenColor", "괄호 안" + help("괄호 ( ) 안 글자의 색이에요."), s.color, true) +
     "</div>" +
+    '<p class="hint">배경색과 배경 사진은 디자인 → 배경에서 바꿔요.</p>' +
     '<p class="hint">인물별 이름·대사 색은 대사·인물 → 인물에서 바꿔요.</p>' +
     '<p class="hint">형광펜·부분 글자색은 글자 탭의 부분 서식에 있어요. 거기서도 이 문서 색 견본을 쓸 수 있어요.</p>'
   );

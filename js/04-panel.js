@@ -426,11 +426,12 @@ function sectionHTML(t) {
       '<button id="runSplit" class="divider-add">자동으로 나누기</button></div>';
   }
   if (t === "design") {
-    if (!["layout", "text", "decor"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "layout";
+    if (!["layout", "bg", "text", "decor"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "layout";
     let menu =
       '<div class="design-tabs">' +
       [
         ["layout", "배치"],
+        ["bg", "배경"],
         ["text", "제목·출처"],
         ["decor", "장식"],
       ]
@@ -443,6 +444,8 @@ function sectionHTML(t) {
         ? ""
         : designTab === "layout"
           ? sectionHTML("layout")
+          : designTab === "bg"
+            ? '<div class="group"><h3>배경색</h3>' + color("background", "배경색") + "</div>" + backgroundPanel()
           : designTab === "text"
               ? '<div class="group"><h3>제목</h3>' +
                 textfield("title", "제목") +
@@ -498,7 +501,7 @@ function sectionHTML(t) {
                   ["center", "가운데 아래"],
                   ["right", "오른쪽 아래"],
                 ]) +
-                '<p class="hint">SNS 아이디나 서명을 페이지 아래 구석에 작게 넣어요. 구분선은 삽입 탭으로 옮겼어요.</p></div>');
+                '<p class="hint">SNS 아이디나 서명을 페이지 아래 구석에 작게 넣어요.</p></div>');
   }
   if (t === "theme")
     html =
@@ -574,10 +577,9 @@ function panelHTML(t) {
         "type:color": () => colorsPanel(),
         "type:marks": () => sectionHTML("marks"),
         "insert:photo": () => sectionHTML("images"),
-        "insert:art": () => backgroundPanel(),
         "insert:divider": () => dividerPanel(),
         "insert:html": () => htmlPanel(),
-      })[t + ":" + k]();
+      })[t + ":" + k]?.() ?? sectionHTML("images");
   } else html = sectionHTML(t === "people" ? "characters" : t);
   return html;
 }
@@ -832,7 +834,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice("삽화·배경 사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice("배경 사진·삽화를 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
     return;
   }
   if (btn?.id === "addDivider") {

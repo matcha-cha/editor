@@ -127,10 +127,10 @@ $("done").onclick = () => choose("type");
 const resetGroups = {
   source: groups.type.filter((k) => k !== "color"),
   "type:font": [...groups.type.filter((k) => k !== "color"), "parenSize"],
-  "type:color": ["color", "background", "quoteColor", "parenColor"],
+  "type:color": ["color", "quoteColor", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
   dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
-  "insert:art": ["bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
+  "design:bg": ["background", "bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
   "design:decor": ["pageLabel", "pageAlign", "border", "radius", "watermark", "markPos"],

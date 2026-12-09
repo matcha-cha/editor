@@ -112,7 +112,7 @@ const tabs = [
 /* 내용이 많은 탭은 위에 세부 탭을 두어 한 번에 한 묶음만 보여준다 (세로 스크롤을 짧게) */
 const subTabs = {
   type: [["font", "글꼴·크기"], ["color", "색"], ["marks", "부분 서식"]],
-  insert: [["photo", "사진"], ["art", "삽화·배경"], ["divider", "구분선"], ["html", "HTML"]],
+  insert: [["photo", "사진"], ["divider", "구분선"], ["html", "HTML"]],
 };
 let subTab = { type: "font", insert: "photo" };
 // 다른 곳에서 부르는 이름 → [탭, 세부 탭]
@@ -120,7 +120,8 @@ const tabRoute = {
   marks: ["type", "marks"],
   colors: ["type", "color"],
   characters: ["people"],
-  art: ["insert", "art"],
+  art: ["design", "bg"],
+  background: ["design", "bg"],
   images: ["insert", "photo"],
   divider: ["insert", "divider"],
   html: ["insert", "html"],

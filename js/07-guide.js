@@ -5,16 +5,16 @@ const TAB_HINTS = {
   source: "글을 붙여 넣고 다듬어요. 빈 줄 하나가 문단 하나예요.",
   theme: "색상 테마로 색만 한 번에 바꾸거나, 완성형 조판으로 글 모양까지 한 번에 바꿔요.",
   "type:font": "본문 글꼴·크기·자간·행간을 정해요.",
-  "type:color": "본문(지문)·대사·괄호 안 글자색과 배경색을 한곳에서 정해요.",
+  "type:color": "본문(지문)·대사·괄호 안 글자색을 한곳에서 정해요.",
   "type:marks": "미리보기에서 글을 끌어 고른 부분에 형광펜·방점·블러를 줘요.",
   paragraph: "정렬, 문단 간격, 들여쓰기, 단 구성(2단), 쓰기 방향(세로쓰기)을 정해요.",
   dialogue: "대사·이름 크기, 따옴표·괄호 숨기기, 대사 디자인을 정해요.",
   people: "인물마다 이름색·대사색·아이콘을 정해요. 원문에 ‘이름 | “대사”’로 쓰면 이어져요.",
   "insert:photo": "사진을 넣고, 미리보기에서 끌어서 자리를 옮겨요.",
-  "insert:art": "글 옆이나 위아래를 채우는 삽화, 배경 사진을 넣어요.",
   "insert:divider": "문단 사이에 구분선을 넣어요.",
   "insert:html": "직접 쓴 HTML 조각(표, 상자 등)을 넣어요.",
   "design:layout": "캔버스 가로·비율·여백과 페이지 자동 나누기를 정해요.",
+  "design:bg": "배경색, 페이지 전체 배경 사진, 글 옆·위아래를 채우는 삽화 칸을 정해요.",
   "design:text": "제목·부제목과 출처(책 제목·저자·출판사)를 정해요.",
   "design:decor": "페이지 테두리·모서리, 페이지 번호, 서명·워터마크를 정해요.",
 };
@@ -25,8 +25,8 @@ const TAB_SUMMARY = {
   paragraph: "정렬·문단 간격·들여쓰기·2단·세로쓰기",
   dialogue: "대사 모양, 화자 표시",
   people: "인물별 색·아이콘·말풍선 위치",
-  insert: "사진, 삽화·배경, 구분선, HTML",
-  design: "캔버스 크기·비율·여백, 제목·출처, 테두리·페이지 번호·워터마크",
+  insert: "사진, 구분선, HTML",
+  design: "캔버스 크기·비율·여백, 배경색·배경 사진·삽화, 제목·출처, 테두리·페이지 번호·워터마크",
 };
 function currentWhere() {
   return tab === "design" ? "design:" + designTab : subTabs[tab] ? tab + ":" + subTab[tab] : tab;
@@ -47,14 +47,14 @@ const SEARCH_PLACES = [
   ["dialogue"],
   ["people"],
   ["insert", "photo"],
-  ["insert", "art"],
   ["insert", "divider"],
   ["insert", "html"],
   ["design", "layout"],
+  ["design", "bg"],
   ["design", "text"],
   ["design", "decor"],
 ];
-const DESIGN_SUBS = { layout: "배치", text: "제목·출처", decor: "장식" };
+const DESIGN_SUBS = { layout: "배치", bg: "배경", text: "제목·출처", decor: "장식" };
 // 사람마다 다르게 부르는 이름
 const SEARCH_SYNONYMS = {
   줄간격: ["행간"],
