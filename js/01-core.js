@@ -358,7 +358,12 @@ function toggleBreak(i) {
   if (i === 0) return;
   let b = state.pageBreaks || [];
   state.pageBreaks = b.includes(i) ? b.filter((x) => x !== i) : [...b, i];
+  // 그 문단이 들어 있는 장으로 넘어가서 보여준다 (새 장이면 새 장, 합치면 합친 장)
+  let pg = pageRanges().findIndex(([a, z]) => i >= a && i < z);
+  if (pg >= 0) currentPage = pg;
   render();
+  let area = document.querySelector(".previewarea");
+  if (area && !b.includes(i)) area.scrollTop = 0;
   commit();
   notice((b.includes(i) ? T("페이지를 합쳤어요.") : T("새 페이지를 나눴어요.")) + T` 총 ${pageRanges().length}페이지`);
 }
