@@ -183,6 +183,30 @@ function fontPicker() {
       .join("")}</select>`,
   );
 }
+// 대사 디자인: 이름만 늘어놓는 대신 작은 모양 그림으로 고르기
+const SPEAKER_MODES = [
+  ["color", "대사만", '<span class="sm-q">“그냥.”</span>'],
+  ["inline", "이름 + 대사", '<b class="sm-n">민호</b> · <span class="sm-q">“그냥.”</span>'],
+  ["stack", "이름 위 / 대사 아래", '<b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span>'],
+  ["line", "세로선", '<span class="sm-line"><b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span></span>'],
+  ["box", "테두리 박스", '<span class="sm-box"><b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span></span>'],
+  ["bubble", "메신저 말풍선", '<b class="sm-n sm-block">민호</b><span class="sm-bubble">“그냥.”</span>'],
+  ["tag", "이름표", '<b class="sm-tag">민호</b><span class="sm-q">“그냥.”</span>'],
+  ["script", "대본", '<span class="sm-script"><b class="sm-n">민호</b><span class="sm-q">“그냥.”</span></span>'],
+];
+function speakerModePicker() {
+  let cur = state.style.speakerMode || "inline";
+  return (
+    '<div class="field field-wide"><label>대사 디자인' +
+    help("이름(화자)과 대사를 어떤 모양으로 보여줄지 골라요. 원문에 ‘이름 | “대사”’로 쓴 줄에 적용돼요.") +
+    '</label><div class="speaker-modes" role="radiogroup" aria-label="대사 디자인">' +
+    SPEAKER_MODES.map(
+      ([k, n, demo]) =>
+        `<button type="button" role="radio" aria-checked="${cur === k}" data-speaker-mode="${k}" class="${cur === k ? "active" : ""}"><span class="sm-demo" aria-hidden="true">${demo}</span><span class="sm-name">${n}</span></button>`,
+    ).join("") +
+    "</div></div>"
+  );
+}
 function sectionHTML(t) {
   let s = state.style,
     html = "";
@@ -458,16 +482,7 @@ function sectionHTML(t) {
       ]) +
       toggle("hideQuotes", "따옴표 숨기기") +
       toggle("hideParens", "괄호 숨기기") +
-      select("speakerMode", "대사 디자인", [
-        ["color", "대사만"],
-        ["inline", "이름 + 대사"],
-        ["stack", "이름 위 / 대사 아래"],
-        ["line", "세로선"],
-        ["box", "테두리 박스"],
-        ["bubble", "메신저 말풍선"],
-        ["tag", "이름표"],
-        ["script", "대본 (이름 왼쪽 칸)"],
-      ]) +
+      speakerModePicker() +
       (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>' : "") +
       (s.speakerMode === "script" ? '<p class="hint">이름은 왼쪽 칸에, 대사는 이름 오른쪽에 줄 맞춰 놓여요. 세로쓰기에서는 이름 위 / 대사 아래로 보여요.</p>' : "");
   }
@@ -1020,6 +1035,13 @@ $("controls").addEventListener("click", (e) => {
   }
   let b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.speakerMode) {
+    state.style.speakerMode = b.dataset.speakerMode;
+    render();
+    panel();
+    commit();
+    return;
+  }
   if (b.dataset.fullTheme) {
     if (b.dataset.fullTheme === "Default") {
       // 초기 설정 조판: 조판·색·장식만 처음으로. 글꼴·크기 탭 설정, 글 내용(제목·출처), 인물, 삽화 사진은 그대로

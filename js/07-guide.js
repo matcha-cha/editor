@@ -125,7 +125,7 @@ function buildSearchIndex() {
       group = "";
     let clean = (el) => {
       let c = el.cloneNode(true);
-      c.querySelectorAll(".help,input,select,textarea").forEach((x) => x.remove());
+      c.querySelectorAll(".help,input,select,textarea,.sm-demo").forEach((x) => x.remove());
       c.querySelectorAll("*").forEach((x) => x.append(" "));
       return c.textContent.replace(/\s+/g, " ").trim();
     };
@@ -217,7 +217,7 @@ function goToSetting(e) {
   let want = norm(e.text),
     found = [...$("controls").querySelectorAll(e.low ? ".field select option" : "h3,h4,summary,label,legend,button,.toggle-chip span")].find((el) => {
       let c = el.cloneNode(true);
-      c.querySelectorAll(".help,input,select,textarea").forEach((x) => x.remove());
+      c.querySelectorAll(".help,input,select,textarea,.sm-demo").forEach((x) => x.remove());
       c.querySelectorAll("*").forEach((x) => x.append(" "));
       return norm(c.textContent) === want;
     });

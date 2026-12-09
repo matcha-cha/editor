@@ -3601,3 +3601,101 @@ body.dark .page-nav #overflowNote button {
     background: var(--bg);
   }
 }
+
+/* 대사 디자인 고르기: 모양 그림 카드 */
+.field.field-wide {
+  display: block;
+}
+.field.field-wide > label {
+  display: block;
+  margin-bottom: 8px;
+}
+.speaker-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: 1px solid var(--line);
+  border-left: 1px solid var(--line);
+}
+.speaker-modes button {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 10px 8px;
+  border: 0;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  text-align: left;
+  min-height: 0;
+}
+.speaker-modes button:hover {
+  background: var(--soft);
+}
+.sm-demo {
+  display: block;
+  min-height: 46px;
+  padding: 7px 8px;
+  background: #fbfaf6;
+  color: #2b2a26;
+  border: 1px solid color-mix(in srgb, var(--line) 25%, transparent);
+  font-size: 12px;
+  line-height: 1.45;
+  overflow: hidden;
+}
+.sm-n {
+  color: #3a6b8f;
+}
+.sm-block {
+  display: block;
+}
+.sm-line {
+  display: block;
+  border-left: 2px solid #3a6b8f;
+  padding-left: 6px;
+  color: #3a6b8f;
+}
+.sm-box {
+  display: block;
+  border: 1px solid #3a6b8f;
+  border-radius: 4px;
+  padding: 2px 6px;
+  color: #3a6b8f;
+}
+.sm-bubble {
+  display: inline-block;
+  padding: 1px 9px;
+  border-radius: 10px 10px 10px 3px;
+  background: #3a6b8f22;
+  border: 1px solid #3a6b8f55;
+}
+.sm-tag {
+  display: inline-block;
+  padding: 0 6px;
+  margin-right: 6px;
+  border-radius: 3px;
+  background: #3a6b8f;
+  color: #fff;
+}
+.sm-script {
+  display: grid;
+  grid-template-columns: 3.2em 1fr;
+  gap: 8px;
+}
+.sm-script .sm-n {
+  text-align: right;
+}
+.sm-name {
+  font-size: 12px;
+}
+.speaker-modes button.active {
+  background: var(--soft);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+.speaker-modes button.active .sm-name {
+  font-weight: 700;
+}
+.speaker-modes button.active .sm-name::before {
+  content: "● ";
+}

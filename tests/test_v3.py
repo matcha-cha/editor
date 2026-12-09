@@ -35,7 +35,7 @@ async def main():
         oi = await pg.evaluate("() => COLOR_THEMES.findIndex(t => t.name === 'Wind')")
         await pg.click(f'[data-color-theme="{oi}"]')
         st = await pg.evaluate("() => ({bg: state.style.background, c: state.style.color, q: state.style.quoteColor, pa: state.style.parenColor, ch: state.style.characters.map(c=>c.color)})")
-        check("colour theme sets several colours", st["bg"] == "#e2f3ee" and st["q"] == "#0a6a5e" and st["pa"] == "#4f6e69" and st["ch"][0] == "#0a6a5e", st)
+        check("colour theme sets several colours", st["bg"] == "#eef8f5" and st["q"] == "#0a6a5e" and st["pa"] == "#4f6e69" and st["ch"][0] == "#0a6a5e", st)
         hm = await pg.evaluate("() => state.marks[0].color")
         check("existing highlight recoloured by theme", hm == "#8fdcc5", hm)
         await parity(pg, "colortheme")

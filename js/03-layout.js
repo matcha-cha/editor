@@ -456,9 +456,9 @@ const COLOR_THEMES = [
   { name: "Kraft", bg: "#d9c4a3", text: "#3a2c1e", quote: "#7a2f1e", paren: "#6f5c45", chars: ["#7a2f1e", "#2f4a5a", "#5a3a6a", "#3f5a2a"], mark: "#f5e2a8" },
   { name: "Rose", bg: "#fbeff0", text: "#4a2f35", quote: "#c0506a", paren: "#a08a8e", chars: ["#c0506a", "#4f6fa8", "#b07a2f", "#5e8a6a"], mark: "#ffc2cf" },
   // Lavender(로나 계열)·Wind(에덴 계열): 바탕은 연한 라벤더·민트, 글자는 같은 색조로 진하게, 형광펜은 글자가 잘 읽히게 옅게
-  { name: "Lavender", bg: "#ece6f5", text: "#2b2336", quote: "#5a4282", paren: "#6c6080", chars: ["#5a4282", "#2d6283", "#963f53", "#4b6837"], mark: "#cdbfe6" },
+  { name: "Lavender", bg: "#f5f1fa", text: "#2b2336", quote: "#5a4282", paren: "#6c6080", chars: ["#5a4282", "#2d6283", "#963f53", "#4b6837"], mark: "#cdbfe6" },
   { name: "Mist", bg: "#e6edf3", text: "#2d3a48", quote: "#2f6a96", paren: "#7a8896", chars: ["#2f6a96", "#8a4f7d", "#3f7f6a", "#a3642f"], mark: "#bfe0f5" },
-  { name: "Wind", bg: "#e2f3ee", text: "#15302c", quote: "#0a6a5e", paren: "#4f6e69", chars: ["#0a6a5e", "#a14f2c", "#2c5c99", "#6a558f"], mark: "#8fdcc5" },
+  { name: "Wind", bg: "#eef8f5", text: "#15302c", quote: "#0a6a5e", paren: "#4f6e69", chars: ["#0a6a5e", "#a14f2c", "#2c5c99", "#6a558f"], mark: "#8fdcc5" },
   { name: "Matcha", bg: "#e7eddf", text: "#2f3a2c", quote: "#4d6b33", paren: "#7d8a73", chars: ["#3d6e5a", "#8a5a3c", "#5b6aa0", "#a0527a"], mark: "#cfe39a" },
   { name: "Forest", bg: "#1f2a24", text: "#e4ece4", quote: "#a6d49f", paren: "#8a9a8c", chars: ["#a6d49f", "#e8b98a", "#9ec3e8", "#e0a3b8"], mark: "#4f6b4a" },
   { name: "Midnight", bg: "#202b3b", text: "#e3e8ef", quote: "#9cc3ef", paren: "#8b97a8", chars: ["#9cc3ef", "#e6a6c3", "#a8d8a0", "#f0c987"], mark: "#5b6f9a" },
