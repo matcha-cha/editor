@@ -668,21 +668,36 @@ function segments(interactive = true) {
     let id = (state.paraAssign || {})[pi],
       c = speakerAt(pi),
       d = namedDialogue(part);
-    let visible = null;
+    let visible = null,
+      swap = null, // 한국어만: 번역을 감싼 괄호 자리에 따옴표를 대신 보여 준다 (글자 수가 같아 위치 계산은 그대로)
+      koFrom = -1,
+      koTo = -1,
+      koColor = null;
     if (d) {
       let mode = d.translation === undefined ? "both" : state.style.bilingualMode || "both",
         a = part.indexOf(d.original, part.indexOf("|") + 1),
-        b = d.translation === undefined ? -1 : part.lastIndexOf(d.translation);
+        b = d.translation === undefined ? -1 : part.lastIndexOf(d.translation),
+        quotes = !state.style.hideQuotes;
       visible = new Set();
       let add = (start, end) => {
         for (let j = start; j < end; j++) visible.add(j);
       };
-      if (mode !== "ko" || b < 0)
-        add(
-          a - (mode === "both" && !state.style.hideQuotes ? 1 : 0),
-          a + d.original.length + (mode === "both" && !state.style.hideQuotes ? 1 : 0),
-        );
-      if (b >= 0 && mode !== "original") {
+      // 원문 대사는 '병기'든 '원문만'이든 따옴표를 그대로 (따옴표 숨기기면 숨김)
+      if (mode !== "ko" || b < 0) add(a - (quotes ? 1 : 0), a + d.original.length + (quotes ? 1 : 0));
+      if (b >= 0 && mode === "ko") {
+        // 한국어만: 번역을 대사로 — 인물(또는 대사 기본) 색, 괄호 대신 따옴표
+        koFrom = b - 1;
+        koTo = b + d.translation.length + 1;
+        koColor = colors[offset + a];
+        add(b, b + d.translation.length);
+        if (quotes && part[b - 1] === "(" && part[b + d.translation.length] === ")") {
+          let open = part[a - 1],
+            pair = open === '"' ? ['"', '"'] : ["“", "”"];
+          swap = { [b - 1]: pair[0], [b + d.translation.length]: pair[1] };
+          visible.add(b - 1);
+          visible.add(b + d.translation.length);
+        }
+      } else if (b >= 0 && mode !== "original") {
         if (mode === "both") {
           let n = part.lastIndexOf("\n", b);
           if (n >= 0) visible.add(n);
@@ -697,13 +712,15 @@ function segments(interactive = true) {
       let t = String.fromCodePoint(part.codePointAt(i)),
         at = offset + i,
         mask = maskAt[at] || "",
-        color = id === "narration" ? state.style.color : c?.color || colors[at] || state.style.color,
-        paren = !!parenAt[at];
+        ko = i >= koFrom && i < koTo,
+        color = id === "narration" ? state.style.color : c?.color || (ko ? koColor : colors[at]) || state.style.color,
+        paren = !ko && !!parenAt[at];
       if (paren && state.style.parenColor) color = state.style.parenColor;
       if (visible && !visible.has(i)) {
         i += t.length;
         continue;
       }
+      let shown = swap?.[i];
       if (!visible && state.style.hideQuotes && /["“”「」『』]/.test(t)) {
         i += t.length;
         continue;
@@ -725,8 +742,8 @@ function segments(interactive = true) {
         prev.start + prev.text.length === at &&
         !/\n\n/.test(prev.text)
       )
-        prev.text += t;
-      else out.push({ text: t, color, mask, start: at, marks, markKey, picked, dialogue, paren });
+        prev.text += shown ?? t;
+      else out.push({ text: shown ?? t, color, mask, start: at, marks, markKey, picked, dialogue, paren });
       i += t.length;
     }
     offset += part.length;
