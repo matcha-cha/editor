@@ -114,14 +114,14 @@ const tabs = [
 ];
 /* 내용이 많은 탭은 위에 세부 탭을 두어 한 번에 한 묶음만 보여준다 (세로 스크롤을 짧게) */
 const subTabs = {
-  type: [["font", T("글꼴·크기")], ["color", T("색")], ["marks", T("부분 서식")]],
+  type: [["font", T("글꼴·크기")], ["marks", T("부분 서식")]],
   insert: [["photo", T("사진")], ["divider", T("구분선")], ["html", "HTML"]],
 };
 let subTab = { type: "font", insert: "photo" };
 // 다른 곳에서 부르는 이름 → [탭, 세부 탭]
 const tabRoute = {
   marks: ["type", "marks"],
-  colors: ["type", "color"],
+  colors: ["type", "font"],
   characters: ["people"],
   art: ["design", "bg"],
   background: ["design", "bg"],
@@ -226,13 +226,49 @@ function change(k, v) {
     state.style.baseFont = v;
   }
   state.style[k] = v;
+  noteRecentSetting(k);
   render();
   commit();
+  if (typeof refreshChanged === "function") refreshChanged();
   if (k === "font")
     document.fonts
       ?.load(`${state.style.size}px ${v}`)
       .then(render)
       .catch(() => {});
+}
+/* 최근에 바꾼 설정 (설정 찾기 칸이 비어 있을 때 먼저 보여준다) — 이 브라우저에만 */
+const RECENT_KEY = "excerpt-recent-settings";
+function recentSettings() {
+  try {
+    let v = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+    return Array.isArray(v) ? v.filter((k) => typeof k === "string") : [];
+  } catch (e) {
+    return [];
+  }
+}
+function noteRecentSetting(k) {
+  if (!k || ["text", "characters", "title", "subtitle", "credit", "watermark"].includes(k)) return;
+  let list = [k, ...recentSettings().filter((x) => x !== k)].slice(0, 8);
+  try {
+    localStorage.setItem(RECENT_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+/* 기본값과 달라졌는지 (바뀐 설정 점 표시) */
+function settingChanged(k) {
+  let s = state.style;
+  if (k === "font") return (s.font || "") !== (defaults.font || "") || !!s.fontEn || !!s.fontJp;
+  let a = s[k] ?? defaults[k] ?? null,
+    b = defaults[k] ?? null;
+  if (typeof a === "number" || typeof b === "number") return Number(a) !== Number(b);
+  if (a === "" && b == null) return false;
+  return JSON.stringify(a) !== JSON.stringify(b);
+}
+function resetSetting(k) {
+  if (k === "font") {
+    Object.assign(state.style, { font: defaults.font, baseFont: defaults.baseFont ?? defaults.font, fontEn: "", fontJp: "" });
+    return;
+  }
+  state.style[k] = structuredClone(defaults[k] ?? "");
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
@@ -407,7 +443,13 @@ $("clearPages").onclick = () => {
 };
 let designTab = "layout";
 let fontTab = "ko",
-  advancedOpen = false;
+  advancedOpen = (() => {
+    try {
+      return localStorage.getItem("excerpt-more-open") === "1";
+    } catch (e) {
+      return false;
+    }
+  })();
 // 영어·일본어 글꼴: 책 발췌에 어울리는 것 위주로, 쓰임새별로 묶어 보여준다
 const FOREIGN_GROUPS = {
   en: [

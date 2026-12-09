@@ -27,7 +27,16 @@ function field(label, html) {
 }
 // 이름에 도움말 아이콘(HTML)이 섞여 있어도 속성에는 글자만 들어가게
 function plain(label) {
-  return esc(String(label).replace(/<[^>]*>/g, "").trim());
+  return esc(
+    String(label)
+      .replace(/<small class="old-name">.*?<\/small>/g, "")
+      .replace(/<[^>]*>/g, "")
+      .trim(),
+  );
+}
+// 쉬운 이름 옆에 작게 붙이는 예전 이름 (한국어 화면에서만) — 익숙한 분도 알아보고, 설정 찾기에서도 찾아진다
+function oldName(n) {
+  return uiLang === "ko" ? `<small class="old-name">${n}</small>` : "";
 }
 function range(k, label, min, max, step) {
   let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePt" || k === "speakerPt" ? Math.round(textPt(k) * 2) / 2 : 0);
@@ -269,18 +278,21 @@ function sectionHTML(t) {
       fontPicker() +
       (fontTab === "local" ? T('<label>내 폰트 추가 <input id=fontUpload type=file accept=".ttf,.otf,.woff,.woff2"></label>') : "") +
       range("size", T("크기"), 10, 64, 1) +
-      range("spacing", T("자간"), -5, 10, 0.1) +
-      range("line", T("행간"), 1, 3, 0.05) +
-      range("widthScale", T("장평") + help(T("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게.")), 70, 130, 1) +
+      range("line", T("줄 간격") + oldName("행간"), 1, 3, 0.05) +
+      color("color", T("본문 색")) +
+      `<details class="group more-group" data-more="type" ${advancedOpen ? "open" : ""}><summary>${T("더 보기")}<small>${T("글자 간격 · 글자 폭 · 단어 간격 · 굵게 · 기울임")}</small></summary>` +
+      range("spacing", T("글자 간격") + oldName("자간"), -5, 10, 0.1) +
+      range("widthScale", T("글자 폭") + oldName("장평") + help(T("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게.")), 70, 130, 1) +
+      range("word", T("단어 간격") + oldName("어간") + help(T("단어와 단어 사이 간격이에요.")), -5, 20, 0.5) +
       toggle("bold", T("굵게")) +
       toggle("italic", T("기울임")) +
+      "</details>" +
       T('<div class="group"><h3>괄호 ( ) 안 글자') +
       help(T("번역 병기나 속마음처럼 괄호로 묶인 부분만 색과 크기를 따로 정해요.")) +
       "</h3>" +
       range("parenSize", T("크기 (%)"), 50, 150, 1) +
-      T('<p class="hint">글자색은 위의 「색」 탭에서 바꿔요.</p>') +
-      "</div>" +
-      T`<details class="group" ${advancedOpen ? "open" : ""}><summary>고급 설정</summary>${range("word", T("어간") + help(T("단어와 단어 사이 간격이에요.")), -5, 20, 0.5)}</details>`;
+      color("parenColor", T("색") + help(T("괄호 ( ) 안 글자의 색이에요.")), s.color, true) +
+      "</div>";
   }
   if (t === "images") {
     let x = photoList().find((x) => x.id === selectedPhoto);
@@ -322,7 +334,7 @@ function sectionHTML(t) {
         T('</span><button data-photo-move="-1" aria-label="사진을 한 문단 위로">▲ 위로</button><button data-photo-move="1" aria-label="사진을 한 문단 아래로">▼ 아래로</button></div>') +
         T`<p class="hint">정렬: <b>${{ left: T("왼쪽"), center: T("가운데"), right: T("오른쪽"), "wrap-left": T("왼쪽 · 글 감싸기"), "wrap-right": T("오른쪽 · 글 감싸기") }[x.align] || T("가운데")}</b><br>미리보기에서 사진을 끌어 <b>문단 사이</b>에 놓으면 놓은 가로 위치(왼쪽·가운데·오른쪽)로, <b>문단 한가운데</b>에 놓으면 그 문단을 감싸요(굵은 세로 막대로 표시). 휴대폰은 길게 누른 뒤 움직여요.</p>` +
         T`<label class="photo-field photo-size">크기 (%)<input type="range" data-photo-key="width" min="10" max="100" step="1" value="${Math.round(x.width)}" aria-label="사진 크기"><input type="number" data-photo-key="width" min="10" max="100" value="${Math.round(x.width)}" aria-label="사진 크기 수치"></label>` +
-        T('<div class="photo-move"><span>삽화 칸으로</span><button data-photo-art="left">◧ 왼쪽 채우기</button><button data-photo-art="right">오른쪽 채우기 ◨</button></div>') +
+        T('<div class="photo-move"><span>사진 칸으로</span><button data-photo-art="left">◧ 왼쪽 채우기</button><button data-photo-art="right">오른쪽 채우기 ◨</button></div>') +
         T('<p class="hint">크기는 사진 비율을 그대로 둔 채 바뀌어요. 미리보기에서 사진 오른쪽 아래 모서리를 끌어도 돼요. 위·아래·좌·우 핸들은 보이는 영역(비율)을 잘라요.</p>') +
         T('<button id="photoResetCrop">원본 비율 복원</button>') +
         opt("line", T("테두리"), [
@@ -368,12 +380,12 @@ function sectionHTML(t) {
       range("indent", T("들여쓰기") + help(T("문단 첫 줄만 안쪽으로 들여 써요. 말풍선 대사에는 적용되지 않아요.")), 0, 64, 1) +
       select("bodyMode", T("첫 문단"), [
         ["normal", T("기본")],
-        ["dropcap", T("드롭캡")],
+        ["dropcap", T("첫 글자 크게 (드롭캡)")],
         ["initial", T("이니셜")],
         ["first-emphasis", T("첫 줄 강조")],
         ["quote-block", T("인용문")],
       ]) +
-      select("columns", T("단 구성"), [
+      select("columns", T("단 나누기") + oldName("단 구성"), [
         [1, T("1단")],
         [2, T("2단")],
       ]) +
@@ -437,7 +449,7 @@ function sectionHTML(t) {
     let menu =
       '<div class="design-tabs">' +
       [
-        ["layout", T("배치")],
+        ["layout", T("캔버스")],
         ["bg", T("배경")],
         ["text", T("제목·출처")],
         ["decor", T("장식")],
@@ -511,7 +523,7 @@ function sectionHTML(t) {
   if (t === "theme")
     html =
       colorThemesHTML() +
-      T('<div class="group"><h3>완성형 조판') +
+      T('<div class="group"><h3>스타일 견본') + oldName("완성형 조판") +
       help(T("글꼴·문단·제목·출처 모양을 한 번에 바꿔요. 색은 그대로 두니, 색은 위의 색상 테마에서 골라요. 원문과 사진도 그대로예요.")) +
       '</h3><div class="theme-grid full-themes">' +
       [
@@ -532,7 +544,8 @@ function sectionHTML(t) {
     html =
       range("dialoguePt", T("대사 크기 (pt)"), 6, 72, 0.5) +
       range("speakerPt", T("이름 크기 (pt)"), 6, 72, 0.5) +
-      select("bilingualMode", T("병기 대사"), [
+      color("quoteColor", T("대사 기본 색") + help(T("인물을 지정하지 않은 따옴표 대사의 색이에요. 인물별 색은 인물 탭에서 정해요.")), s.color, true) +
+      select("bilingualMode", T("원문 + 번역 대사") + oldName("병기") + help(T("대사 아래 괄호 줄에 번역을 쓴 경우, 원문과 번역 중 무엇을 보여줄지 골라요.")), [
         ["both", T("원문 + 한국어")],
         ["original", T("원문만")],
         ["ko", T("한국어만")],
@@ -579,6 +592,7 @@ function panel() {
   if ($("markOpacity")) $("markOpacity").value = markOpacity;
   document.querySelectorAll("[data-tab]").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
   if (typeof updatePanelHint === "function") updatePanelHint();
+  if (typeof decoratePanel === "function") decoratePanel();
 }
 // 탭 하나의 설정 화면 HTML (설정 찾기 색인도 이것으로 만든다)
 function panelHTML(t) {
@@ -589,7 +603,6 @@ function panelHTML(t) {
       subMenu(t) +
       ({
         "type:font": () => sectionHTML("type"),
-        "type:color": () => colorsPanel(),
         "type:marks": () => sectionHTML("marks"),
         "insert:photo": () => sectionHTML("images"),
         "insert:divider": () => dividerPanel(),
@@ -983,6 +996,7 @@ $("controls").addEventListener("input", (e) => {
     });
     // 다른 칸의 활성/표시 여부를 바꾸는 설정은 패널을 바로 다시 그린다 (흐림 표시가 남지 않게)
     if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign", "autoFit", "bgDimColor"].includes(k)) panel();
+    else if (typeof refreshChanged === "function") refreshChanged();
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
   }
@@ -1211,11 +1225,13 @@ function stepValue(k, dir) {
     v = Math.max(Number(el.min), Math.min(Number(el.max), Math.round((cur + dir * step) / step) * step));
   v = Number(v.toFixed(4));
   state.style[k] = v;
+  noteRecentSetting(k);
   $("controls")
     .querySelectorAll(`[data-key="${k}"]`)
     .forEach((a) => (a.value = v));
   syncRangeTracks();
   render();
+  if (typeof refreshChanged === "function") refreshChanged();
 }
 let stepTimer = null;
 function stopStepping() {

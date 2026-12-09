@@ -23,7 +23,7 @@ async def main():
         tabs = await pg.evaluate("() => [...document.querySelectorAll('#nav [data-tab]')].map(b => b.dataset.tab)")
         check("left nav: theme tab + insert tab", tabs == ["source","theme","type","paragraph","dialogue","people","insert","design"], tabs)
         await pg.click('#nav [data-tab="type"]')
-        check("type tab has no colour duplicate", await pg.evaluate("() => !document.querySelector('#controls input[type=color][data-key]')"))
+        check("no separate colour sub-tab (colours sit next to their settings)", await pg.evaluate("() => !document.querySelector('[data-sub-tab=\"type:color\"]') && document.querySelectorAll('#controls input[type=color][data-key=\"color\"]').length === 1"))
         await pg.click('#nav [data-tab="theme"]')
         dup = await pg.evaluate("() => [document.querySelectorAll('#controls input[type=color]').length, document.querySelectorAll('#controls [data-full-theme]').length, document.querySelectorAll('#controls [data-color-theme]').length]")
         check("theme tab has colour themes + full themes only", dup[0] == 0 and dup[1] == 9 and dup[2] == 12, dup)

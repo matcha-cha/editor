@@ -4,8 +4,7 @@
 const TAB_HINTS = {
   source: T("글을 붙여 넣고 다듬어요. 빈 줄 하나가 문단 하나예요."),
   theme: T("색상 테마는 색만, 완성형 조판은 글꼴·문단·제목 모양만 바꿔요. 둘은 서로 건드리지 않아요."),
-  "type:font": T("본문 글꼴·크기·자간·행간을 정해요."),
-  "type:color": T("본문(지문)·대사·괄호 안 글자색을 한곳에서 정해요."),
+  "type:font": T("본문 글꼴·크기·줄 간격·색을 정해요. 덜 쓰는 칸은 '더 보기'에 있어요."),
   "type:marks": T("미리보기에서 글을 끌어 고른 부분에 형광펜·방점·블러를 줘요."),
   paragraph: T("정렬, 문단 간격, 들여쓰기, 단 구성(2단), 쓰기 방향(세로쓰기)을 정해요."),
   dialogue: T("대사·이름 크기, 따옴표·괄호 숨기기, 대사 디자인을 정해요."),
@@ -41,7 +40,6 @@ const SEARCH_PLACES = [
   ["source"],
   ["theme"],
   ["type", "font"],
-  ["type", "color"],
   ["type", "marks"],
   ["paragraph"],
   ["dialogue"],
@@ -54,15 +52,27 @@ const SEARCH_PLACES = [
   ["design", "text"],
   ["design", "decor"],
 ];
-const DESIGN_SUBS = { layout: T("배치"), bg: T("배경"), text: T("제목·출처"), decor: T("장식") };
+const DESIGN_SUBS = { layout: T("캔버스"), bg: T("배경"), text: T("제목·출처"), decor: T("장식") };
 // 사람마다 다르게 부르는 이름
 const SEARCH_SYNONYMS = {
-  줄간격: [T("행간")],
+  행간: [T("줄 간격")],
+  자간: [T("글자 간격")],
+  장평: [T("글자 폭")],
+  어간: [T("단어 간격")],
+  병기: [T("원문 + 번역 대사")],
+  번역: [T("원문 + 번역 대사")],
+  배치: [T("캔버스")],
+  삽화: [T("사진 칸 · 배경 사진")],
+  드롭캡: [T("첫 글자 크게 (드롭캡)")],
+  지문: [T("서술 (지문)"), T("본문 색")],
+  서술: [T("본문 색")],
+  견본: [T("스타일 견본")],
+  줄간격: [T("줄 간격")],
   단어: [T("줄바꿈")],
   어절: [T("줄바꿈")],
   끊김: [T("줄바꿈")],
   개행: [T("줄바꿈")],
-  줄사이: [T("행간")],
+  줄사이: [T("줄 간격")],
   폰트: [T("글꼴")],
   서체: [T("글꼴")],
   글씨: [T("글꼴"), T("크기")],
@@ -79,11 +89,11 @@ const SEARCH_SYNONYMS = {
   그림: [T("사진"), T("삽화")],
   일러스트: [T("삽화")],
   선: [T("구분선")],
-  간격: [T("문단 간격"), T("행간"), T("자간")],
+  간격: [T("문단 간격"), T("줄 간격"), T("글자 간격")],
   비율: [T("캔버스 비율")],
   세로: [T("세로쓰기"), T("쓰기 방향")],
-  두단: [T("단 구성")],
-  "2단": [T("단 구성")],
+  두단: [T("단 나누기")],
+  "2단": [T("단 나누기")],
   작가: [T("저자")],
   지은이: [T("저자")],
   책: [T("책 제목"), T("출처")],
@@ -91,7 +101,7 @@ const SEARCH_SYNONYMS = {
   이름: [T("이름 크기"), T("이름색")],
   말풍선: [T("대사 디자인"), T("말풍선")],
   컬러: [T("색")],
-  글자색: [T("본문(지문)"), T("글자색")],
+  글자색: [T("본문 색"), T("글자색")],
   서명: [T("워터마크")],
   쪽번호: [T("페이지 번호")],
   쪽: [T("페이지 번호")],
@@ -101,8 +111,8 @@ const SEARCH_SYNONYMS = {
   너비: [T("캔버스 가로")],
   가로: [T("캔버스 가로")],
   높이: [T("캔버스 비율"), T("세로쓰기 높이")],
-  조판: [T("완성형 조판")],
-  프리셋: [T("완성형 조판")],
+  조판: [T("스타일 견본")],
+  프리셋: [T("스타일 견본")],
 };
 let searchIndex = null;
 const norm = (x) => String(x || "").replace(/\s+/g, "").replace(/[()·:：.,?!]/g, "").toLowerCase();
@@ -129,7 +139,7 @@ function buildSearchIndex() {
       group = "";
     let clean = (el) => {
       let c = el.cloneNode(true);
-      c.querySelectorAll(".help,input,select,textarea,.sm-demo").forEach((x) => x.remove());
+      c.querySelectorAll(".help,.old-name,input,select,textarea,.sm-demo").forEach((x) => x.remove());
       c.querySelectorAll("*").forEach((x) => x.append(" "));
       return c.textContent.replace(/\s+/g, " ").trim();
     };
@@ -139,7 +149,9 @@ function buildSearchIndex() {
       let key = t + ":" + (k || "") + ":" + text;
       if (seen.has(key)) return;
       seen.add(key);
-      out.push({ text, t, k, group, sel: el.tagName.toLowerCase(), low: !!low });
+      let alt = el.querySelector?.(".old-name")?.textContent || "",
+        dk = el.closest?.(".field,.toggle-chip")?.querySelector("[data-key]")?.dataset.key || "";
+      out.push({ text, alt, key: dk, t, k, group, sel: el.tagName.toLowerCase(), low: !!low });
     };
     // 탭 이름 자체도 찾을 수 있게
     add(placeName(t, k).split(" › ").pop(), { tagName: "h2" });
@@ -164,10 +176,11 @@ function searchSettings(q) {
   let list = (searchIndex || buildSearchIndex())
     .map((e) => {
       let tn = norm(e.text),
+        an = norm(e.alt),
         score = 0;
       for (let [i, term] of terms.entries()) {
         if (!term) continue;
-        let hit = tn === term ? 100 : tn.startsWith(term) ? 70 : tn.includes(term) ? 50 : norm(e.group).includes(term) ? 15 : 0;
+        let hit = tn === term || an === term ? 100 : tn.startsWith(term) ? 70 : tn.includes(term) ? 50 : norm(e.group).includes(term) ? 15 : 0;
         if (hit) score = Math.max(score, hit - (i ? 10 : 0));
       }
       if (e.sel === "h2" || e.sel === "h3" || e.sel === "summary") score += score ? 5 : 0;
@@ -195,8 +208,32 @@ function showSearch(q) {
   searchHits = searchSettings(q);
   searchPick = 0;
   if (!q.trim()) {
-    box.hidden = true;
-    input.setAttribute("aria-expanded", "false");
+    // 빈 칸: 최근 바꾼 설정을 먼저 보여준다
+    let idx = searchIndex || buildSearchIndex();
+    searchHits = recentSettings()
+      .map((k) => idx.find((e) => e.key === k && !e.low))
+      .filter(Boolean)
+      .slice(0, 5);
+    if (!searchHits.length || document.activeElement !== input) {
+      box.hidden = true;
+      input.setAttribute("aria-expanded", "false");
+      return;
+    }
+    let val = (k) => {
+      let v = k === "font" ? state.style.font : state.style[k];
+      if (typeof v === "boolean") return v ? "ON" : "OFF";
+      return String(v ?? "").split(",")[0].replace(/["']/g, "").slice(0, 16);
+    };
+    box.innerHTML =
+      `<p class="search-sec">${T("최근 바꾼 설정")}</p>` +
+      searchHits
+        .map(
+          (e, i) =>
+            `<button type="button" role="option" data-hit="${i}" class="${i === searchPick ? "active" : ""}" aria-selected="${i === searchPick}"><b>${esc(e.text)}</b><small>${esc(placeName(e.t, e.k) + (e.group && e.group !== e.text ? " › " + e.group : ""))}</small><span class="search-val">${esc(val(e.key))}</span></button>`,
+        )
+        .join("");
+    box.hidden = false;
+    input.setAttribute("aria-expanded", "true");
     return;
   }
   box.innerHTML = searchHits.length
@@ -221,25 +258,20 @@ function goToSetting(e) {
   let want = norm(e.text),
     found = [...$("controls").querySelectorAll(e.low ? ".field select option" : "h3,h4,summary,label,legend,button,.toggle-chip span")].find((el) => {
       let c = el.cloneNode(true);
-      c.querySelectorAll(".help,input,select,textarea,.sm-demo").forEach((x) => x.remove());
+      c.querySelectorAll(".help,.old-name,.group-sum,.group-caret,.group-dot,.row-reset,input,select,textarea,.sm-demo").forEach((x) => x.remove());
       c.querySelectorAll("*").forEach((x) => x.append(" "));
       return norm(c.textContent) === want;
     });
   if (e.sel === "h2") found = $("panelTitle"); // 탭 이름으로 찾은 경우
   if (!found) return;
-  let det = found.closest("details");
-  if (det && !det.open) det.open = true;
   let target = found.closest(".field,.toggle-chip,.divider-row,button,h3,h4,summary") || found;
-  target.scrollIntoView({ block: "center", behavior: "smooth" });
-  target.classList.remove("found-flash");
-  void target.offsetWidth;
-  target.classList.add("found-flash");
-  setTimeout(() => target.classList.remove("found-flash"), 1800);
+  revealSetting(found);
+  flashSetting(target);
 }
 $("settingSearch").addEventListener("input", (e) => showSearch(e.target.value));
 $("settingSearch").addEventListener("focus", (e) => {
   searchIndex = null; // 인물·구분선이 바뀌었을 수 있으니 새로 모은다
-  if (e.target.value.trim()) showSearch(e.target.value);
+  showSearch(e.target.value);
 });
 $("settingSearch").addEventListener("keydown", (e) => {
   let box = $("searchResults");

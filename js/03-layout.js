@@ -108,6 +108,11 @@ function objectsAt(idx) {
     ].filter((x) => here(x.o.at));
   return list.map((x, i) => ({ ...x, i })).sort((a, b) => (a.o.order ?? a.base) - (b.o.order ?? b.base) || a.base - b.base || a.i - b.i);
 }
+// 미리보기에서 누르면 그 설정이 열리는 곳 표시 (저장 이미지에는 영향 없음 — 속성만 붙인다)
+function pickable(el, kind, hint) {
+  el.dataset.pick = kind;
+  el.dataset.pickHint = hint;
+}
 function buildPage(root, { page = currentPage, interactive = false, natural = false } = {}) {
   const s = state.style,
     total = paraTotal(),
@@ -207,11 +212,13 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     if (s.titleMode === "label") h.style.border = "1px solid currentColor";
     if (s.titleMode === "novel") h.style.textAlign = "center";
     if (s.titleMode === "chapter") h.textContent = "CHAPTER / " + s.title;
+    if (interactive) pickable(h, "title", T("제목 · 눌러서 바꾸기"));
     wrapper.append(h);
     if (s.subtitle) {
       let sub = document.createElement("div");
       sub.textContent = s.subtitle;
       sub.style.cssText = "font-size:.8em;margin-bottom:1em;text-align:" + s.titleAlign;
+      if (interactive) pickable(sub, "title", T("부제목 · 눌러서 바꾸기"));
       wrapper.append(sub);
     }
   }
@@ -259,6 +266,10 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
         label.style.color = readableOn(bg);
       }
       label.style.fontSize = (textPt("speakerPt") * 4) / 3 + "px";
+      if (interactive) {
+        pickable(label, "speaker", T`${speaker.name} · 눌러서 인물 설정`);
+        label.dataset.char = speaker.id;
+      }
       if (speaker.avatar && !speaker.avatarHidden) {
         let im = document.createElement("img");
         im.src = mediaSrc(speaker.avatar);
@@ -361,12 +372,14 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     c.style.cssText = "font-size:" + s.creditSize + "px;text-align:" + (s.creditMode === "center" ? "center" : "right") + ";margin-top:1.5em";
     if (s.creditMode === "line") c.style.borderTop = "1px solid currentColor";
     if (s.creditMode === "label") c.style.border = "1px solid currentColor";
+    if (interactive) pickable(c, "credit", T("출처 · 눌러서 바꾸기"));
     wrapper.append(c);
   }
   if (s.pageLabel) {
     let n = document.createElement("div");
     n.textContent = s.pageLabel;
     n.style.cssText = "text-align:" + s.pageAlign + ";font-size:.7em;margin-top:1em";
+    if (interactive) pickable(n, "page", T("페이지 번호 · 눌러서 바꾸기"));
     wrapper.append(n);
   }
   root.append(wrapper);
@@ -422,7 +435,7 @@ function backgroundPanel() {
   const s = state.style,
     area = s.bgArea || "full";
   return (
-    T('<div class="group"><h3>삽화 칸 · 배경 사진') +
+    T('<div class="group"><h3>사진 칸 · 배경 사진') + oldName("삽화 칸") +
     help(T("소설 삽화처럼 페이지 한쪽을 사진으로 꽉 채우고 글을 반대쪽에 두거나, 페이지 전체 배경으로 깔아요.")) +
     "</h3>" +
     (s.bgImage ? `<div class="bg-thumb"><img src="${esc(mediaSrc(s.bgImage))}" alt=""></div>` : T('<p class="hint">사진을 페이지 전체에 깔거나, 한쪽 칸에 두고 글을 옆에 놓을 수 있어요.</p>')) +
@@ -854,7 +867,7 @@ function addParaTools(para, idx) {
   tools.className = "para-tools";
   let sel = document.createElement("select");
   sel.setAttribute("aria-label", T("문단 화자"));
-  for (let [id, name] of [["", T("자동")], ["narration", T("지문")], ...s.characters.map((c) => [c.id, c.name])]) sel.add(new Option(name, id));
+  for (let [id, name] of [["", T("자동")], ["narration", T("서술 (지문)")], ...s.characters.map((c) => [c.id, c.name])]) sel.add(new Option(name, id));
   sel.value = (state.paraAssign || {})[idx] || "";
   sel.onchange = () => {
     (state.paraAssign ||= {})[idx] = sel.value;

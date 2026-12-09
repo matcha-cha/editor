@@ -76,9 +76,9 @@ async def main():
 
         # 디자인 → 색상
         await pg.click('[data-tab="type"]')
-        await pg.click('[data-sub-tab="type:color"]')
+        await pg.click('[data-sub-tab="type:font"]')
         n = await pg.locator("#controls input[type=color]").count()
-        check("colours panel lists text colours (background moved to design)", n >= 3, n)
+        check("text colour + bracket colour sit next to their settings", n >= 2, n)
         await pg.locator('#controls input[type=color][data-key="parenColor"]').evaluate("e => { e.value = '#00aa00'; e.dispatchEvent(new Event('input', {bubbles:true})); e.dispatchEvent(new Event('change', {bubbles:true})); }")
         await pg.evaluate("() => panel()")
         await pg.click('[data-color-reset="parenColor"]')

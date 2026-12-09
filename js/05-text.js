@@ -145,10 +145,9 @@ $("done").onclick = () => choose("type");
 /* 초기화: 지금 보고 있는 탭(디자인은 세부 탭)의 설정만 기본값으로. 원문·인물·사진은 건드리지 않는다 */
 const resetGroups = {
   source: groups.type.filter((k) => k !== "color"),
-  "type:font": [...groups.type.filter((k) => k !== "color"), "parenSize"],
-  "type:color": ["color", "quoteColor", "parenColor"],
+  "type:font": [...groups.type, "parenSize", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
-  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
+  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt", "quoteColor"],
   "design:bg": ["background", "bgImage", "bgDim", "bgDimColor", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,

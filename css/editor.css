@@ -3523,3 +3523,425 @@ html.ui-ja body {
     font-size: 11px;
   }
 }
+
+/* ───────── v3 정돈: 검정은 '선택됨'에만 · 묶음 머리 가볍게 · 연한 줄 · 바뀐 설정 점 ───────── */
+:root {
+  --dot: #4f6b44;
+  --muted: #666;
+}
+body.dark {
+  --dot: var(--sage);
+  --muted: #9aa39c;
+}
+/* 탭 설명 줄은 제목 옆 ! 로 옮겼다 */
+.settings > .panel-hint {
+  display: none;
+}
+#panelTitle .help {
+  margin-left: 6px;
+  vertical-align: 1px;
+}
+/* 타일 80 → 64px */
+@media (min-width: 761px) {
+  nav#nav button {
+    padding: 8px 4px 7px;
+    gap: 4px;
+  }
+  nav#nav .tab-ico {
+    width: 28px;
+    height: 28px;
+  }
+  nav#nav .tab-ico svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+nav#nav button,
+.mobiletabs button {
+  position: relative;
+}
+nav#nav button.has-changes::after,
+.mobiletabs button.has-changes::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 9px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.sub-tabs button.has-changes::after,
+.design-tabs button.has-changes::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+  box-shadow: 0 0 0 1.5px var(--bg);
+  vertical-align: 1px;
+}
+/* 묶음 머리: 검은 띠 대신 위쪽 굵은 선 + 굵은 글씨, 누르면 접힘 */
+#controls .group {
+  margin-top: 18px;
+}
+#controls > .group:first-child,
+#controls > .sub-tabs + .group,
+#controls > .design-tabs + .group,
+#controls > .picked-bar + .group {
+  margin-top: 8px;
+}
+#controls .group > h3,
+#controls > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  color: var(--ink);
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--hair);
+  padding: 10px 20px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#controls .group > h3::before,
+#controls > h3::before {
+  margin-right: 4px;
+  opacity: 0.55;
+  font-weight: 400;
+}
+#controls .group > h3:hover:not(:has(.help:hover)) {
+  background: var(--soft);
+}
+#controls .group > h3:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -2px;
+}
+#controls .group > h3 .help {
+  border-color: var(--ink);
+}
+.group-sum {
+  flex: 1;
+  min-width: 0;
+  text-align: right;
+  font: 400 11px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.group-dot {
+  display: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+  flex: none;
+}
+.group.has-changes > h3 .group-dot {
+  display: block;
+}
+.group-caret {
+  flex: none;
+  width: 12px;
+  text-align: center;
+  font-size: 11px;
+}
+.group-caret::before {
+  content: "▴";
+}
+.group.collapsed > h3 .group-caret::before {
+  content: "▾";
+}
+#controls .group.collapsed > h3 {
+  border-bottom-color: var(--line);
+  margin-bottom: 0;
+}
+#controls .group.collapsed > :not(h3) {
+  display: none !important;
+}
+/* 예전 이름은 작게 */
+.old-name {
+  font: 400 10.5px var(--mono);
+  color: var(--muted);
+  margin-left: 6px;
+  letter-spacing: 0;
+}
+.field > label .old-name {
+  display: block;
+  margin: 2px 0 0;
+}
+/* 빠른 버튼: 모두 그대로, 연회색 하나로 가볍게 — 누르거나 올렸을 때만 진하게 */
+.jumps {
+  border-color: var(--hair);
+}
+.jumps button,
+.jumps .j5,
+.jumps .j10 {
+  background: var(--soft);
+  color: var(--ink);
+  border-left: 1px solid var(--bg);
+}
+.jumps .j-mid {
+  border-left: 2px solid var(--bg);
+}
+.jumps button:hover,
+.jumps .j10:hover {
+  background: var(--ink);
+  color: var(--bg);
+  filter: none;
+  opacity: 1;
+}
+.jumps button:active {
+  background: var(--dot);
+  color: #fff;
+}
+@media (min-width: 761px) {
+  .jumps button {
+    min-height: 26px;
+  }
+  .range {
+    gap: 6px;
+  }
+  .range-top input[type="number"],
+  .range input[type="number"] {
+    height: 28px;
+  }
+}
+/* 바뀐 설정: 이름 앞 점, 숫자는 초록, 올리면 ↺ */
+.field > label,
+.toggle-chip {
+  position: relative;
+}
+.field.is-changed > label::before {
+  content: "";
+  position: absolute;
+  left: -12px;
+  top: 0.55em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.toggle-chip.is-changed::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+.field.is-changed input[type="number"] {
+  color: var(--dot);
+}
+.row-reset {
+  display: none;
+  width: 22px;
+  height: 22px;
+  min-height: 0;
+  margin: 4px 0 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1;
+  place-items: center;
+}
+.row-reset:hover {
+  background: var(--ink);
+  color: var(--bg);
+}
+.field.is-changed:hover .row-reset,
+.field.is-changed:focus-within .row-reset {
+  display: grid;
+}
+@media (hover: none) {
+  .field.is-changed .row-reset {
+    display: grid;
+  }
+}
+#changedCount {
+  margin-left: auto;
+  margin-right: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+#changedCount::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--dot);
+}
+#changedCount[hidden] {
+  display: none;
+}
+/* 더 보기 */
+#controls details.more-group {
+  margin: 10px 0 4px;
+  padding: 0;
+  border: 0;
+}
+#controls details.more-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--soft);
+  border: 1px solid var(--hair);
+  font-size: 13px;
+  cursor: pointer;
+  list-style: none;
+}
+#controls details.more-group > summary::-webkit-details-marker {
+  display: none;
+}
+#controls details.more-group > summary small {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#controls details.more-group > summary::after {
+  content: "▾";
+  font-size: 11px;
+}
+#controls details.more-group[open] > summary::after {
+  content: "▴";
+}
+#controls details.more-group[open] > summary {
+  margin-bottom: 4px;
+}
+/* 미리보기에서 고른 것 */
+.picked-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -20px;
+  padding: 10px 20px;
+  background: var(--dot);
+  color: #fff;
+  font-size: 13px;
+}
+.picked-bar .mono {
+  font-size: 11px;
+  opacity: 0.85;
+}
+.picked-bar button {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  font-size: 12px;
+  padding: 0;
+  min-height: 0;
+}
+body.dark .picked-bar {
+  color: var(--sage-ink);
+}
+.char-card.char-picked {
+  outline: 2px solid var(--dot);
+  outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .picked-bar {
+    margin: 0 -14px;
+    padding: 10px 14px;
+  }
+}
+/* 미리보기: 누르면 설정이 열리는 곳 */
+#paper [data-pick] {
+  cursor: pointer;
+}
+#paper [data-pick]:not(.script-name) {
+  position: relative;
+}
+#paper [data-pick]:hover {
+  outline: 1.5px dashed var(--dot);
+  outline-offset: 4px;
+}
+@media (hover: hover) {
+  #paper [data-pick]:hover::after {
+    content: attr(data-pick-hint);
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    margin-bottom: 8px;
+    transform: scale(var(--inv, 1));
+    transform-origin: right bottom;
+    background: #111;
+    color: #fff;
+    font: 500 12px/1 "IBM Plex Sans KR", system-ui, sans-serif;
+    font-style: normal;
+    letter-spacing: 0;
+    text-indent: 0;
+    text-transform: none;
+    padding: 7px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    z-index: 8;
+    pointer-events: none;
+  }
+}
+/* 찾기: 단축키 표시, 최근 바꾼 설정 */
+.setting-search {
+  position: relative;
+}
+.search-kbd {
+  position: absolute;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 11px var(--mono);
+  color: var(--muted);
+  border: 1px solid var(--hair);
+  padding: 1px 6px;
+  pointer-events: none;
+}
+@media (max-width: 760px), (hover: none) {
+  .search-kbd {
+    display: none;
+  }
+}
+#searchResults .search-sec {
+  margin: 0;
+  padding: 8px 14px;
+  font: 11px var(--mono);
+  color: var(--muted);
+  background: var(--soft);
+  border-bottom: 1px solid var(--hair);
+}
+#searchResults button {
+  position: relative;
+}
+#searchResults .search-val {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 12px var(--mono);
+  color: var(--dot);
+}
+#controls > .group:first-child {
+  margin-top: 14px;
+}
+@media (max-width: 760px) {
+  #controls .group > h3,
+  #controls > h3 {
+    padding: 10px 14px;
+  }
+}

@@ -31,8 +31,8 @@ async def main():
 
         b, pg, errors = await open_page(p, width=1440, height=900)
         await pg.evaluate(SETUP, [{"font": "Pretendard, sans-serif", "width": 640}, {}])
-        hint = await pg.text_content("#panelHint")
-        check("panel hint shown", len(hint) > 5, hint)
+        hint = await pg.locator("#panelTitle .help").get_attribute("data-help")
+        check("panel hint moved to title help", len(hint or "") > 5, hint)
         cases = [("행간", "type", "font"), ("형광펜", "type", "marks"), ("세로쓰기", "paragraph", None), ("출처", "design", "text"), ("줄간격", "type", "font"), ("워터마크", "design", "decor"), ("구분선", "insert", "divider"), ("화자", "people", None)]
         for q, t, k in cases:
             await pg.fill("#settingSearch", q); await pg.wait_for_timeout(80)
