@@ -256,7 +256,7 @@ function openPresets() {
   showPresets();
   $("presetDialog").showModal();
 }
-$("presets").onclick = $("navpreset").onclick = openPresets;
+$("presets").onclick = openPresets;
 $("closePreset").onclick = () => $("presetDialog").close();
 $("savePreset").onclick = () => {
   let name = $("presetName").value.trim();

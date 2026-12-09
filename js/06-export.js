@@ -101,6 +101,7 @@ async function fetchCSS(url, depth = 0) {
 async function fontFaceRules() {
   let sources = [];
   for (let el of document.querySelectorAll("style,link[rel=stylesheet]")) {
+    if (el.hasAttribute("data-ui-font")) continue; // 편집기 화면 글꼴은 이미지에 안 들어감
     if (el.tagName === "STYLE") sources.push({ text: el.textContent, base: location.href });
     else {
       try {
@@ -492,12 +493,14 @@ const resizeHandles = [0, 1].map((i) => {
   return h;
 });
 function applyPanelWidths() {
+  let foot = document.querySelector(".footer");
   if (innerWidth <= 760) {
-    shellResize.style.gridTemplateColumns = "";
+    shellResize.style.gridTemplateColumns = foot.style.gridTemplateColumns = "";
     return;
   }
+  // 원문 | 미리보기 | 설정 세 칸 (아래 막대도 같은 너비로 나눈다)
   if (resizeWidths?.length === 3)
-    shellResize.style.gridTemplateColumns = "146px " + resizeWidths.map((x) => "minmax(0," + x + "fr)").join(" ");
+    shellResize.style.gridTemplateColumns = foot.style.gridTemplateColumns = resizeWidths.map((x) => "minmax(0," + x + "fr)").join(" ");
   let rect = shellResize.getBoundingClientRect();
   let panels = shellResize.querySelectorAll(":scope > .column");
   resizeHandles.forEach((h, i) => (h.style.left = panels[i].getBoundingClientRect().right - rect.left + "px"));

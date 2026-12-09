@@ -18,7 +18,7 @@ function render() {
   $("count").textContent = `${state.text.length.toLocaleString()}자 · ${n}문단`;
   $("dimensions").textContent = pageHeight() ? `${p.offsetWidth} × ${pageHeight()} PX` : `${p.offsetWidth} PX / AUTO`;
   checkOverflow();
-  $("navstat").textContent = `CHARS ${state.text.length}\nPARA ${n}`;
+  if ($("navstat")) $("navstat").textContent = `CHARS ${state.text.length}\nPARA ${n}`;
   if (typeof updateEmptyState === "function") updateEmptyState();
 }
 function field(label, html) {
@@ -32,8 +32,20 @@ function range(k, label, min, max, step) {
   let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePt" || k === "speakerPt" ? Math.round(textPt(k) * 2) / 2 : 0);
   return field(
     label,
-    `<div class="range"><input aria-label="${plain(label)}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><div class="stepper"><button type="button" data-step="${k}" data-dir="-1" aria-label="${plain(label)} 줄이기">−</button><input aria-label="${plain(label)} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><button type="button" data-step="${k}" data-dir="1" aria-label="${plain(label)} 늘리기">+</button></div></div>`,
+    `<div class="range"><div class="range-top"><input aria-label="${plain(label)}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input aria-label="${plain(label)} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>${jumpButtons(k, label, min, max, step)}</div>`,
   );
+}
+// 한 칸·5칸·10칸씩 움직이는 버튼 (범위가 좁으면 큰 단위는 뺀다). 숫자는 실제로 바뀌는 양
+function jumpButtons(k, label, min, max, step) {
+  let span = Number(max) - Number(min),
+    mults = [1, 5, 10].filter((m) => m === 1 || span >= m * step * 2),
+    fmt = (m) => String(Number((m * step).toFixed(4))),
+    btn = (d) => {
+      let m = Math.abs(d),
+        txt = (d > 0 ? "+" : "−") + fmt(m);
+      return `<button type="button" class="j${m}${d === 1 ? " j-mid" : ""}" data-step="${k}" data-dir="${d}" aria-label="${plain(label)} ${txt}">${txt}</button>`;
+    };
+  return `<div class="jumps">${[...mults].reverse().map((m) => btn(-m)).join("")}${mults.map((m) => btn(m)).join("")}</div>`;
 }
 function select(k, label, opts) {
   return field(
@@ -470,7 +482,7 @@ function panel() {
   if (oldDetails) advancedOpen = oldDetails.open;
   let t = tab;
   document.querySelector(".shell").classList.toggle("source-mode", t === "source");
-  $("panelTitle").textContent = "03 / " + tabs.find((x) => x[0] === t)[1];
+  $("panelTitle").innerHTML = `<span class="sec-no">03/</span> ${tabs.find((x) => x[0] === t)[1]}`;
   $("controls").innerHTML = panelHTML(t);
   syncRangeTracks();
   if ($("markColor")) $("markColor").value = markColor;
@@ -842,12 +854,21 @@ function choose(t) {
     window.scrollTo(0, y > target ? target : y);
   }
 }
-$("nav").innerHTML =
-  tabs.map(([k, n, i]) => `<button data-tab="${k}">${i} &nbsp;${n}</button>`).join("") +
-  '<div class="spacer"></div><button id="navpreset">▱ &nbsp;프리셋</button><div id="navstat" class="stat" style="white-space:pre-line"></div>';
-$("mobiletabs").innerHTML = tabs
-  .map(([k, n, i]) => `<button data-tab="${k}"><span style="display:block;font-size:17px">${i}</span>${n}</button>`)
-  .join("");
+// 탭 아이콘: 네모 칸 안의 선 그림
+const TAB_ICONS = {
+  source: '<path d="M4 2h7l3 3v11H4zM7 8h5M7 11h5M7 14h3"/>',
+  theme: '<circle cx="9" cy="9" r="6.5"/><path d="M9 2.5v13A6.5 6.5 0 0 0 9 2.5z" fill="currentColor"/>',
+  type: '<path d="M3 15 8 3h2l5 12M5.5 10h7"/>',
+  paragraph: '<path d="M3 4h12M3 8h12M3 12h12M3 16h7"/>',
+  dialogue: '<path d="M3 3h12v9H8l-4 3v-3H3z"/>',
+  people: '<circle cx="9" cy="6" r="3"/><path d="M3 16c0-3.3 2.7-5 6-5s6 1.7 6 5"/>',
+  insert: '<rect x="2.5" y="3.5" width="13" height="11"/><path d="m2.5 12 4-4 3 3 2-2 4 4"/>',
+  design: '<rect x="2.5" y="2.5" width="13" height="13"/><path d="M2.5 7h13M7 7v8.5"/>',
+};
+const tabTile = ([k, n]) =>
+  `<button data-tab="${k}"><span class="tab-ico"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true">${TAB_ICONS[k] || ""}</svg></span><span class="tab-name">${n}</span></button>`;
+$("nav").innerHTML = tabs.map(tabTile).join("");
+$("mobiletabs").innerHTML = tabs.map(tabTile).join("");
 document.querySelectorAll("[data-tab]").forEach((b) => (b.onclick = () => choose(b.dataset.tab)));
 $("controls").addEventListener("input", (e) => {
   let el = e.target,

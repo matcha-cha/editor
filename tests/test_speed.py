@@ -36,7 +36,7 @@ async def main():
         await pg.keyboard.type("새로 치는 글자", delay=20)
         await pg.wait_for_timeout(350)
         check("typed text appears after pause", await pg.evaluate("() => $('paper').textContent.includes('새로 치는 글자')"))
-        await pg.keyboard.type("!!", delay=10); await pg.click("#paperFrame", position={"x": 3, "y": 3})
+        await pg.keyboard.type("!!", delay=10); await pg.click("header h1")
         check("blur draws right away", await pg.evaluate("() => $('paper').textContent.includes('새로 치는 글자!!')"))
         errs = [e for e in errors if "404" not in e]
         check("no JS errors", not errs, errs)

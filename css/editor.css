@@ -2905,3 +2905,638 @@ body.dark .help:focus-visible::after {
     padding: 14px;
   }
 }
+
+/* ═════════ 디자인 v2 (시안 E): 얇은 검은 선 격자 + 네모 아이콘 탭 ═════════ */
+:root {
+  --bg: #fafaf7;
+  --ink: #111;
+  --line: #111;
+  --accent: #e6e6e1;
+  --soft: #f0f0ec;
+  --hair: color-mix(in srgb, var(--line) 22%, transparent);
+  --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+body {
+  font-family: "IBM Plex Sans KR", Pretendard, system-ui, sans-serif;
+}
+.mono,
+output,
+.stat,
+.sec-no {
+  font-family: var(--mono);
+}
+button,
+select,
+input:not([type="range"]):not([type="color"]),
+.source textarea,
+dialog {
+  border-radius: 0;
+}
+button.primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+}
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-color: #5f7a52;
+}
+.sec-no {
+  font-size: 11px;
+  font-weight: 400;
+  margin-right: 4px;
+  opacity: 0.75;
+}
+
+/* 머리 막대: 칸으로 나뉜 버튼 */
+header {
+  padding: 0;
+  gap: 0;
+  align-items: stretch;
+  flex-wrap: nowrap;
+  border-bottom: 1px solid var(--line);
+}
+header h1.logo {
+  align-items: center;
+  padding: 12px 22px;
+  border-right: 1px solid var(--line);
+}
+header .actions {
+  gap: 0;
+  flex-wrap: nowrap;
+}
+header .actions button,
+header .actions button:last-child {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  min-height: 56px;
+  padding: 0 18px;
+  white-space: nowrap;
+}
+header .actions #undo,
+header .actions #redo,
+header .actions #resetAll,
+header .actions #theme {
+  padding: 0;
+  width: 52px;
+}
+header .actions #export {
+  min-width: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+/* 세 칸: 원문 | 미리보기 | 설정 (탭은 설정 칸 맨 위) */
+.shell {
+  grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.45fr) minmax(330px, 1fr);
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  height: calc(100dvh - 57px - 46px);
+  min-height: 600px;
+}
+.column {
+  padding: 0;
+}
+.sectionhead {
+  margin: 0;
+  padding: 0 20px;
+  min-height: 48px;
+  border-bottom: 1px solid var(--line);
+}
+.sectionhead h2 {
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.sectionhead button {
+  border: 0;
+  padding: 4px 0;
+  min-height: 0;
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+}
+.sectionhead button:hover {
+  background: none;
+  opacity: 0.7;
+}
+.source textarea {
+  border: 0;
+  padding: 18px 20px;
+  background: transparent;
+}
+.source .bottom {
+  margin: 0;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  align-items: stretch;
+}
+.source .bottom #count {
+  padding: 0 14px;
+  display: flex;
+  align-items: center;
+  font-size: 12px;
+  flex: 1;
+}
+.source .bottom button {
+  border: 0;
+  border-left: 1px solid var(--line);
+  min-height: 46px;
+  padding: 0 12px;
+  font-size: 13px;
+}
+.preview {
+  background: var(--soft);
+}
+.preview .sectionhead {
+  background: var(--bg);
+}
+.page-nav {
+  padding: 8px 20px;
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.previewarea {
+  padding: 24px 0;
+}
+.previewfoot {
+  margin: 0;
+  gap: 0;
+  border-top: 1px solid var(--line);
+  background: var(--bg);
+  justify-content: stretch;
+}
+.previewfoot button,
+.previewfoot #zoomLabel {
+  flex: 1;
+  border: 0;
+  border-left: 1px solid var(--line);
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.previewfoot > :first-child {
+  border-left: 0;
+}
+.settings {
+  padding: 0;
+}
+.settings > .setting-search {
+  margin: 0;
+  border-bottom: 1px solid var(--line);
+}
+.setting-search input#settingSearch {
+  border: 0;
+  padding: 12px 20px 12px 42px;
+  background-position: 20px 50%;
+  min-height: 46px;
+}
+.settings > .panel-hint {
+  margin: 0;
+  padding: 9px 20px;
+  border-bottom: 1px solid var(--line);
+}
+#controls {
+  padding: 0 20px 24px;
+  counter-reset: grp;
+}
+
+@media (min-width: 761px) {
+  .shell.source-mode,
+  .shell:not(.source-mode) {
+    grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.45fr) minmax(330px, 1fr);
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .shell.source-mode,
+  .shell:not(.source-mode) {
+    grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.15fr) minmax(300px, 1fr);
+  }
+}
+/* 탭: 네모 아이콘 타일 4×2 */
+nav#nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+  gap: 0;
+  flex: none;
+}
+nav#nav button,
+.mobiletabs button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  padding: 11px 4px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+  color: var(--ink);
+}
+nav#nav button {
+  border-left: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+}
+nav#nav button:nth-child(4n + 1) {
+  border-left: 0;
+}
+nav#nav button:nth-child(-n + 4) {
+  border-top: 0;
+}
+.tab-ico {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  background: var(--bg);
+}
+.tab-ico svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+}
+nav#nav button:hover,
+.mobiletabs button:hover {
+  background: var(--soft);
+}
+nav#nav button.active,
+.mobiletabs button.active,
+body.dark nav#nav button.active,
+body.dark .mobiletabs button.active {
+  background: none;
+  color: var(--ink);
+  font-weight: 700;
+}
+nav#nav button.active .tab-ico,
+.mobiletabs button.active .tab-ico {
+  background: var(--ink);
+  color: var(--bg);
+  border-color: var(--ink);
+}
+
+/* 설정 묶음 제목: 번호 붙은 검은 띠 */
+#controls .group {
+  margin-top: 22px;
+  padding-top: 0;
+  border-top: 0;
+}
+#controls .group > h3,
+#controls > h3 {
+  counter-increment: grp;
+  margin: 0 -20px 6px;
+  padding: 9px 20px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+#controls .group > h3::before,
+#controls > h3::before {
+  content: counter(grp, decimal-leading-zero) "/";
+  font-family: var(--mono);
+  font-size: 11px;
+  margin-right: 12px;
+  opacity: 0.8;
+}
+#controls .group > h3 .help {
+  border-color: currentColor;
+  color: inherit;
+}
+.field {
+  border-bottom: 1px solid var(--hair);
+  grid-template-columns: 84px minmax(0, 1fr);
+}
+
+/* 수치 칸: 슬라이더 + 숫자 + ±1·5·10 */
+.range {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+}
+.range-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 66px;
+  gap: 10px;
+  align-items: center;
+}
+.range-top input[type="number"],
+.range input[type="number"] {
+  height: 32px;
+  border: 1px solid var(--line);
+  background: #fff;
+  text-align: right;
+  padding: 4px 8px;
+  font: 13px var(--mono);
+}
+.jumps {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  border: 1px solid var(--line);
+}
+.jumps button {
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  min-height: 30px;
+  padding: 0;
+  font: 11.5px var(--mono);
+  background: var(--bg);
+  touch-action: manipulation;
+}
+.jumps button:first-child {
+  border-left: 0;
+}
+.jumps .j-mid {
+  border-left-width: 2px;
+}
+.jumps .j5 {
+  background: var(--accent);
+}
+.jumps .j10 {
+  background: var(--ink);
+  color: var(--bg);
+}
+.jumps button:hover {
+  filter: brightness(0.93);
+}
+.jumps .j10:hover {
+  filter: none;
+  opacity: 0.85;
+}
+.jumps button:active {
+  background: #5f7a52;
+  color: #fff;
+}
+
+/* 아래 막대: 칸 셋 + 고양이 말풍선 */
+.footer {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.45fr) minmax(330px, 1fr);
+  gap: 0;
+  border-top: 1px solid var(--line);
+  min-height: 46px;
+  align-items: stretch;
+}
+.footer > .mono {
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  font-size: 12px;
+  border-right: 1px solid var(--line);
+}
+.footer .cat-station {
+  border-right: 1px solid var(--line);
+  padding: 4px 16px;
+}
+.footer #status {
+  position: relative;
+  border: 1px solid var(--line);
+  padding: 4px 11px;
+  background: var(--bg);
+  font-size: 12px;
+}
+.footer #status::before {
+  content: "";
+  position: absolute;
+  left: -5px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  transform: translateY(-50%) rotate(45deg);
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  background: var(--bg);
+}
+.footer #share {
+  border: 0;
+  border-radius: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  min-height: 46px;
+}
+
+/* 창(대화상자)과 기타 */
+dialog {
+  border-color: var(--ink);
+}
+.empty-state,
+#searchResults {
+  border-color: var(--ink);
+}
+
+@media (max-width: 1100px) {
+  .shell,
+  .footer {
+    grid-template-columns: minmax(200px, 1fr) minmax(240px, 1.15fr) minmax(300px, 1fr);
+  }
+  header .actions button,
+  header .actions button:last-child {
+    padding: 0 12px;
+  }
+  header .act-word {
+    display: none;
+  }
+  header .actions #export {
+    min-width: 0;
+  }
+  nav#nav button {
+    padding: 9px 2px 8px;
+  }
+}
+
+/* ───── 휴대폰 ───── */
+@media (max-width: 760px) {
+  header {
+    flex-wrap: wrap;
+    padding: 0;
+  }
+  header h1.logo {
+    width: 100%;
+    border-right: 0;
+    border-bottom: 1px solid var(--line);
+    padding: 10px 14px;
+  }
+  header .actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 42px) repeat(2, minmax(0, 1fr)) 40px 42px minmax(0, 1.25fr);
+  }
+  header .actions button,
+  header .actions button:last-child,
+  header .actions #undo,
+  header .actions #redo,
+  header .actions #resetAll,
+  header .actions #theme {
+    width: auto;
+    min-height: 44px;
+    padding: 0 4px;
+    font-size: 13px;
+  }
+  header .actions > :first-child {
+    border-left: 0;
+  }
+  header .act-mark,
+  header .act-word {
+    display: none;
+  }
+  header .actions #export {
+    justify-content: center;
+    gap: 4px;
+  }
+  .shell {
+    height: auto;
+    min-height: 0;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+  .column {
+    padding: 0;
+  }
+  .sectionhead {
+    padding: 0 14px;
+    min-height: 44px;
+  }
+  .page-nav {
+    padding: 6px 14px;
+  }
+  .previewarea {
+    padding: 8px 0;
+  }
+  .previewfoot button,
+  .previewfoot #zoomLabel {
+    min-height: 40px;
+  }
+  .settings > .panel-hint,
+  .setting-search input#settingSearch {
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+  .setting-search input#settingSearch {
+    padding-left: 38px;
+    background-position: 14px 50%;
+  }
+  #controls {
+    padding: 0 14px 24px;
+  }
+  #controls .group > h3,
+  #controls > h3 {
+    margin: 0 -14px 6px;
+    padding: 9px 14px;
+  }
+  .source textarea {
+    padding: 14px;
+  }
+  .source .bottom button {
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .jumps button {
+    min-height: 40px;
+    font-size: 12.5px;
+  }
+  .range-top input[type="number"],
+  .range input[type="number"] {
+    height: 40px;
+    font-size: 16px;
+  }
+  .mobiletabs {
+    padding: 0 0 env(safe-area-inset-bottom, 0px);
+    gap: 0;
+    border-top: 1px solid var(--line);
+  }
+  .mobiletabs button {
+    flex: 1;
+    min-width: 0;
+    gap: 4px;
+    padding: 7px 0 6px;
+    font-size: 10.5px;
+    min-height: 0;
+  }
+  .mobiletabs .tab-ico {
+    width: 28px;
+    height: 28px;
+  }
+  .mobiletabs .tab-ico svg {
+    width: 15px;
+    height: 15px;
+  }
+}
+
+/* 어두운 화면: 초록 계열은 그대로, 선만 또렷하게 */
+body.dark {
+  --hair: color-mix(in srgb, var(--line) 35%, transparent);
+}
+body.dark .range-top input[type="number"],
+body.dark .range input[type="number"] {
+  background: #141a15;
+}
+body.dark .jumps button:active {
+  background: #c9dbb8;
+  color: #17201a;
+}
+@media (min-width: 761px) {
+  /* 머리·아래 막대 높이와 상관없이 세 칸이 화면을 꽉 채우게 */
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+  }
+  header,
+  .footer,
+  #startupNotice {
+    flex: none;
+  }
+  .shell {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 520px;
+  }
+}
+@media (max-width: 760px) {
+  /* 휴대폰: 탭은 아래 막대, 아래 막대(footer)는 말하는 고양이만 */
+  nav#nav {
+    display: none;
+  }
+  .footer {
+    display: block;
+    min-height: 0;
+    height: 0;
+    border: 0;
+    overflow: visible;
+  }
+  .footer > .mono,
+  .footer #share {
+    display: none;
+  }
+  .footer .cat-station {
+    border: 0;
+    padding: 0;
+    bottom: calc(70px + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (min-width: 761px) {
+  .source .bottom #count {
+    white-space: nowrap;
+  }
+}
