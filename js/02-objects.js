@@ -75,8 +75,7 @@ function dividerNode(d, interactive) {
 }
 
 /* ───────── 사진 ───────── */
-let dragPhoto = null,
-  selectedPhoto = null;
+let selectedPhoto = null;
 function photoList() {
   return state.photos || [];
 }

@@ -397,7 +397,7 @@ function colorsPanel() {
     color("parenColor", "괄호 안" + help("괄호 ( ) 안 글자의 색이에요."), s.color, true) +
     "</div>" +
     '<p class="hint">배경색과 배경 사진은 디자인 → 배경에서 바꿔요.</p>' +
-    '<p class="hint">인물별 이름·대사 색은 대사·인물 → 인물에서 바꿔요.</p>' +
+    '<p class="hint">인물별 이름·대사 색은 인물 탭에서 바꿔요.</p>' +
     '<p class="hint">형광펜·부분 글자색은 글자 탭의 부분 서식에 있어요. 거기서도 이 문서 색 견본을 쓸 수 있어요.</p>'
   );
 }
@@ -440,8 +440,8 @@ function backgroundPanel() {
           ["right", "오른쪽"],
         ]) +
         (area === "full"
-          ? range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) + '<p class="hint">덮는 색은 글자 → 색의 배경색이에요. 진할수록 글이 잘 보여요.</p>'
-          : '<p class="hint">글 칸의 배경은 글자 → 색의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
+          ? range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) + '<p class="hint">덮는 색은 위의 배경색이에요. 진할수록 글이 잘 보여요.</p>'
+          : '<p class="hint">글 칸의 배경은 위의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
         '<button id="bgRemove" class="divider-add">사진 지우기</button>'
       : "") +
     "</div>"
@@ -493,17 +493,20 @@ let selectedHtml = null;
 function htmlList() {
   return state.htmlBlocks || (state.htmlBlocks = []);
 }
-function sanitizeHTML(src) {
+// HTML 블록 거르기: 스크립트·외부 삽입·이벤트·위험한 주소를 없앤다. 걸러낸 노드를 그대로 붙여서 문자열 재해석 틈도 없앤다
+function sanitizedRoot(src) {
   let doc = new DOMParser().parseFromString("<div>" + String(src || "") + "</div>", "text/html"),
     root = doc.body.firstElementChild;
-  root.querySelectorAll("script,style,iframe,object,embed,link,meta,base,form,input,button,textarea,select,frame,frameset,noscript,template,audio,video").forEach((e) => e.remove());
+  root
+    .querySelectorAll("script,style,iframe,object,embed,link,meta,base,form,input,button,textarea,select,frame,frameset,noscript,template,audio,video,animate,set,animateMotion,animateTransform,handler,portal")
+    .forEach((e) => e.remove());
   for (let el of root.querySelectorAll("*"))
     for (let a of [...el.attributes]) {
       let n = a.name.toLowerCase(),
         v = a.value.replace(/\s+/g, "").toLowerCase();
       if (n.startsWith("on") || n === "srcdoc" || (/^(href|src|xlink:href|action|formaction|poster)$/.test(n) && /^(javascript|vbscript|data:text)/.test(v))) el.removeAttribute(a.name);
     }
-  return root.innerHTML;
+  return root;
 }
 function htmlNode(b, interactive) {
   // 크기(%)는 폭만 줄이는 게 아니라 블록 전체를 같은 비율로 축소한다 (안쪽은 본문 폭으로 조판한 뒤 scale)
@@ -512,7 +515,7 @@ function htmlNode(b, interactive) {
     k = (b.width ?? 100) / 100;
   o.className = "html-block";
   inner.className = "html-inner";
-  inner.innerHTML = sanitizeHTML(b.html);
+  inner.append(...document.importNode(sanitizedRoot(b.html), true).childNodes);
   o.append(inner);
   o.style.width = k * 100 + "%";
   o.style.marginLeft = b.align === "left" ? "0" : "auto";
@@ -726,7 +729,6 @@ function startArtResize(e, root, area) {
   e.preventDefault();
   e.stopPropagation();
   let s = state.style,
-    h = e.currentTarget,
     side = area === "left" || area === "right",
     k = root.getBoundingClientRect().width / root.offsetWidth,
     cap = area[0].toUpperCase() + area.slice(1),

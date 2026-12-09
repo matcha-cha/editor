@@ -305,7 +305,8 @@ $("downloadAll").onclick = async () => {
       let b = await canvasBlob(r.canvas, format);
       files.push(new File([b], "excerpt-" + String(i + 1).padStart(2, "0") + "." + (format === "jpeg" ? "jpg" : "png"), { type: b.type }));
     }
-    if (navigator.canShare?.({ files })) {
+    // 휴대폰에서만 공유 창으로 (PC는 파일로 바로 내려받기)
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files })) {
       await navigator.share({ files });
     } else {
       let result = $("exportResult");
@@ -390,7 +391,7 @@ async function prepareExport() {
       img.alt = "저장될 이미지 미리 보기";
       img.style.cssText = "display:block;max-width:100%;max-height:220px;object-fit:contain;margin:4px auto 12px";
       result.append(img);
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
         let b = document.createElement("button");
         b.textContent = "공유 / 사진 앱에 저장";
         b.onclick = () => navigator.share({ files: [file] }).catch(() => {});

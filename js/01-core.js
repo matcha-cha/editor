@@ -165,17 +165,22 @@ function persist() {
     if (typeof archiveAutosave === "function") archiveAutosave();
   } catch (e) {
     $("status").textContent = "저장 공간 부족 · 자동 저장 안 됨";
-    if (!persist.warned) notice("브라우저 저장 공간이 부족해 자동 저장이 멈췄어요. 사진 수를 줄이거나 지금 이미지를 저장해 두세요.");
+    if (!persist.warned) notice("브라우저 저장 공간이 부족해 자동 저장이 멈췄어요. 보관함에서 백업 파일을 만들어 두고, 쓰지 않는 발췌를 지워 주세요.");
     persist.warned = true;
   }
 }
-function commit() {
+// typing: 원문을 이어서 치는 중이면(1초 안) 되돌리기 한 칸으로 묶는다 (↶가 한 글자씩 되돌아가지 않게)
+let lastCommitTyping = 0;
+function commit(typing = false) {
   let s = JSON.stringify(state);
   if (s !== lastSnapshot) {
-    if (lastSnapshot) history.push(lastSnapshot);
+    let now = Date.now(),
+      merge = typing && now - lastCommitTyping < 1000 && history.length;
+    if (lastSnapshot && !merge) history.push(lastSnapshot);
     if (history.length > 80) history.shift();
     lastSnapshot = s;
     future = [];
+    lastCommitTyping = typing ? now : 0;
   }
   clearTimeout(saveTimer);
   saveTimer = setTimeout(persist, 250);
@@ -270,18 +275,11 @@ const KOREAN_GROUPS = [
   ],
 ];
 const fontOptions = KOREAN_GROUPS.flatMap(([, l]) => l);
-let currentPage = 0,
-  dragPara = -1,
-  dragOrnament = false;
+let currentPage = 0;
 function pageRanges() {
   let count = state.text.split(/\n\n+/).length;
   let breaks = [0, ...(state.pageBreaks || []).filter((x) => x > 0 && x < count).sort((a, b) => a - b), count];
   return breaks.slice(0, -1).map((a, i) => [a, breaks[i + 1]]);
-}
-function pageBounds() {
-  let ranges = pageRanges();
-  currentPage = Math.max(0, Math.min(currentPage, ranges.length - 1));
-  return ranges[currentPage];
 }
 function updatePages() {
   let n = pageRanges().length;

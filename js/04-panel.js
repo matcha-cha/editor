@@ -177,7 +177,6 @@ document.addEventListener(
 );
 function dividerPanel() {
   let n = paraTotal(),
-    positions = [[-1, "본문 맨 아래"], ...Array.from({ length: n }, (_, i) => [i, i + 1 + "번째 문단 앞"])],
     opts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? "selected" : ""}>${l}</option>`).join("");
   return (
     '<div class="group divider-group"><h3>구분선</h3>' +
@@ -440,9 +439,7 @@ function sectionHTML(t) {
       "</div>";
     html =
       menu +
-      (false
-        ? ""
-        : designTab === "layout"
+      (designTab === "layout"
           ? sectionHTML("layout")
           : designTab === "bg"
             ? '<div class="group"><h3>배경색</h3>' + color("background", "배경색") + "</div>" + backgroundPanel()
@@ -915,7 +912,6 @@ $("controls").addEventListener("click", (e) => {
 function choose(t) {
   // 탭을 바꿔도 보던 화면 위치는 그대로 둔다 (원문 탭만 입력란이 보이도록 이동)
   let y = window.scrollY,
-    asked = t,
     settingsTop = document.querySelector(".settings").getBoundingClientRect().top + y,
     previewH = document.querySelector(".preview").offsetHeight;
   let route = tabRoute[t];

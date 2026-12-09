@@ -78,7 +78,7 @@ $("text").oninput = () => {
   });
   state.assign = next;
   renderSoon();
-  commit();
+  commit(true);
 };
 // 긴 글은 타자를 칠 때마다 다시 그리지 않고, 손을 잠깐 멈추면 한 번에 그린다 (휴대폰에서 입력이 밀리지 않게)
 let renderSoonTimer;

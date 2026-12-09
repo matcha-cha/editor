@@ -319,6 +319,13 @@ async function importBackup(b) {
 }
 
 $("archiveBtn").onclick = openArchive;
+// 같은 브라우저의 다른 탭에서 편집기를 열어 고치면 서로 덮어쓸 수 있어 알려 준다
+window.addEventListener("storage", (e) => {
+  if (e.key !== "excerpt-workspace-v1" || storageWarned) return;
+  storageWarned = true;
+  notice("다른 탭에서도 편집기가 열려 있어요. 두 탭에서 함께 고치면 나중에 저장한 쪽이 남아요. 한 탭만 쓰는 걸 권해요.");
+});
+let storageWarned = false;
 // 브라우저가 저장 공간이 부족할 때 이 사이트 데이터를 지우지 않도록 요청 (지원하는 브라우저에서만, 묻는 창 없음)
 try {
   navigator.storage?.persist?.().catch(() => {});
