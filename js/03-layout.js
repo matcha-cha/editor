@@ -265,7 +265,9 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     para.dataset.paraIndex = idx;
     if (interactive) addParaTools(para, idx);
     para.style.marginBottom = s.paragraph + "px";
-    para.style.textIndent = s.indent + "px";
+    // 들여쓰기는 지문에만: 화자가 붙었거나 따옴표로 시작하는 대사 문단은 들여 쓰지 않는다
+    let firstChar = (para.textContent || "").trimStart()[0] || "";
+    para.style.textIndent = speaker || /^[“"「『‘'（(]/.test(firstChar) ? "0px" : s.indent + "px";
     for (let d of dividerList().filter((d) => d.at === idx)) {
       let prev = body.lastElementChild;
       if (prev?.tagName === "P") prev.style.marginBottom = "0";

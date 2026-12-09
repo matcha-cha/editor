@@ -115,13 +115,32 @@ $("clear").onclick = () => {
   panel();
   notice("원문과 사진·구분선·서식을 비웠어요. 실행 취소(↶)로 한 번에 되돌릴 수 있어요.");
 };
+/* 대사 바로 아래 빈 줄을 두고 붙은 (번역) 줄은 대사와 같은 문단으로 붙인다.
+   예) 「へえ…」 + 빈 줄 + (헤에…) → 「へえ…」 줄바꿈 (헤에…) */
+function joinTranslations(t) {
+  return t.replace(/([」』”"’)）][ \t]*)\n[ \t]*(?:\n[ \t]*)+([（(][^\n]*[)）][ \t]*)(?=\n|$)/g, "$1\n$2");
+}
 $("clean").onclick = () => {
-  $("text").value = state.text
-    .replace(/[ \t]+\n/g, "\n")
-    .replace(/\n{3,}/g, "\n\n")
-    .trim();
+  $("text").value = joinTranslations(
+    state.text
+      .replace(/[ \t]+\n/g, "\n")
+      .replace(/\n{3,}/g, "\n\n")
+      .trim(),
+  );
   $("text").oninput();
 };
+// 붙여 넣을 때 바로 정리: 번역 줄이 따로 떨어지지 않게
+$("text").addEventListener("paste", (e) => {
+  let raw = e.clipboardData?.getData("text/plain");
+  if (!raw) return;
+  let fixed = joinTranslations(raw.replace(/\r\n?/g, "\n"));
+  if (fixed === raw) return;
+  e.preventDefault();
+  let t = $("text");
+  t.setRangeText(fixed, t.selectionStart, t.selectionEnd, "end");
+  t.oninput();
+  notice("대사 아래 번역 줄을 대사와 같은 문단으로 붙였어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+});
 $("done").onclick = () => choose("type");
 /* 초기화: 지금 보고 있는 탭(디자인은 세부 탭)의 설정만 기본값으로. 원문·인물·사진은 건드리지 않는다 */
 const resetGroups = {
