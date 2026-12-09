@@ -507,10 +507,20 @@ function sectionHTML(t) {
     html =
       colorThemesHTML() +
       '<div class="group"><h3>완성형 조판' +
-      help("글꼴·문단·제목 스타일·색까지 한 번에 바꿔요. 원문과 사진은 그대로 남아요.") +
-      '</h3><div class="theme-grid">' +
-      ["Default", "Literary", "Editorial", "Archive", "Minimal", "Letter", "Japanese", "Midnight", "Dialogue"]
-        .map((n) => '<button data-full-theme="' + n + '">' + (n === "Default" ? "초기 설정 조판" : n) + "</button>")
+      help("글꼴·문단·제목·출처 모양을 한 번에 바꿔요. 색은 그대로 두니, 색은 위의 색상 테마에서 골라요. 원문과 사진도 그대로예요.") +
+      '</h3><div class="theme-grid full-themes">' +
+      [
+        ["Default", "초기 설정", "처음 모양으로"],
+        ["Literary", "Literary", "소설 · 첫 글자 크게, 들여쓰기"],
+        ["Editorial", "Editorial", "잡지 · 2단, 굵은 제목"],
+        ["Poem", "Poem", "시 · 가운데 정렬, 넉넉한 연 간격"],
+        ["Quote", "Quote Card", "인용 카드 · 정사각형 가운데"],
+        ["Archive", "Archive", "기록 · 고정폭, 라벨 제목"],
+        ["Minimal", "Minimal", "깔끔 · 산세리프, 장식 없음"],
+        ["Japanese", "Japanese", "일본어 · 세로쓰기"],
+        ["Dialogue", "Dialogue", "대화 · 이름 박스"],
+      ]
+        .map(([k, n, d]) => `<button data-full-theme="${k}"><b>${n}</b><small>${d}</small></button>`)
         .join("") +
       "</div></div>";
   if (t === "dialogue") {
@@ -1086,41 +1096,36 @@ $("controls").addEventListener("click", (e) => {
   if (b.dataset.fullTheme) {
     if (b.dataset.fullTheme === "Default") {
       // 초기 설정 조판: 조판·색·장식만 처음으로. 글꼴·크기 탭 설정, 글 내용(제목·출처), 인물, 삽화 사진은 그대로
-      let keep = new Set([...FONT_KEYS, "title", "subtitle", "credit", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "pageLabel", "watermark", "characters", "bgImage", "bgAspect", "bgArea", "bgSizeMode", "bgSize", "bgHeight", "bgFit", "bgPos", "bgDim", "bgAutoWidth"]);
+      let keep = new Set([...FONT_KEYS, "color", "background", "quoteColor", "parenColor", "title", "subtitle", "credit", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "pageLabel", "watermark", "characters", "bgImage", "bgAspect", "bgArea", "bgSizeMode", "bgSize", "bgHeight", "bgFit", "bgPos", "bgDim", "bgAutoWidth"]);
       for (let k of Object.keys(defaults)) if (!keep.has(k)) state.style[k] = clone(defaults[k]);
       panel();
       render();
       commit();
-      notice("초기 조판으로 돌아왔어요. 글꼴·크기 설정은 그대로 뒀어요.");
+      notice("초기 조판으로 돌아왔어요. 글꼴·크기와 색은 그대로 뒀어요.");
       return;
     }
     let themes = {
-      Literary: {
-        font: '"Noto Serif KR", serif',
-        bodyMode: "dropcap",
-        background: "#f7f4ec",
-        color: "#34312b",
-        indent: 18,
-        titleMode: "novel",
-      },
-      Editorial: { font: "Pretendard, sans-serif", titleMode: "line", titleSize: 42, columns: 2 },
-      Archive: { font: "monospace", titleMode: "label", creditMode: "line", background: "#e8ede0", color: "#30382d" },
-      Minimal: { font: "Pretendard, sans-serif", bodyMode: "normal", background: "#ffffff", color: "#222222", border: 0 },
-      Letter: { font: '"Noto Serif KR", serif', creditMode: "quote", background: "#f7eee1", color: "#55463b" },
-      Japanese: { font: '"Noto Serif JP", serif', writing: "vertical", background: "#f7f4ec", color: "#34312b" },
-      Midnight: { background: "#202b3b", color: "#e3e8ef", font: '"Noto Serif KR", serif', bodyMode: "initial" },
+      // 조판은 모양만 바꾼다 (색은 색상 테마에서)
+      Literary: { font: '"Noto Serif KR", serif', bodyMode: "dropcap", indent: 18, align: "justify", titleMode: "novel" },
+      Editorial: { font: "Pretendard, sans-serif", titleMode: "line", titleSize: 42, columns: 2, align: "justify" },
+      Poem: { font: '"Nanum Myeongjo", serif', align: "center", titleAlign: "center", paragraph: 30, creditMode: "center" },
+      Quote: { font: '"Gowun Batang", serif', ratio: "1:1", valign: "center", align: "center", titleAlign: "center", padding: 80, creditMode: "center" },
+      Archive: { font: "monospace", titleMode: "label", creditMode: "line" },
+      Minimal: { font: "Pretendard, sans-serif", border: 0, creditMode: "line" },
+      Japanese: { font: '"Noto Serif JP", serif', writing: "vertical" },
       Dialogue: { speakerMode: "box", font: "Pretendard, sans-serif" },
     };
     Object.assign(
       state.style,
-      { columns: 1, writing: "horizontal", bodyMode: "normal", titleMode: "basic", creditMode: "basic" },
+      // 앞서 고른 조판의 모양이 남지 않게 배치 값을 먼저 기본으로
+      { columns: 1, writing: "horizontal", bodyMode: "normal", titleMode: "basic", creditMode: "basic", align: defaults.align, titleAlign: defaults.titleAlign, indent: defaults.indent, paragraph: defaults.paragraph, ratio: defaults.ratio, valign: defaults.valign, padding: defaults.padding },
       themes[b.dataset.fullTheme],
       themes[b.dataset.fullTheme]?.font ? { fontEn: "", fontJp: "" } : {},
     );
     panel();
     render();
     commit();
-    notice("조판 테마를 적용했어요.");
+    notice("조판을 바꿨어요. 색은 그대로예요.");
     return;
   }
   if (b.dataset.subTab) {

@@ -41,12 +41,19 @@ function dividerNode(d, interactive) {
   let o = document.createElement("div"),
     kind = DIVIDER_SHAPES[d.kind] ? d.kind : "solid";
   o.className = "ornament-node";
-  o.style.cssText =
-    `margin:${d.gap ?? 12}px auto;width:${kind === "short" ? 18 : 40}%;height:18px;text-align:center;color:${state.style.color}`;
-  o.innerHTML =
-    '<svg width="100%" height="100%" viewBox="0 0 200 18"><g stroke="currentColor" stroke-width="1.4" fill="none">' +
-    DIVIDER_SHAPES[kind] +
-    "</g></svg>";
+  // 세로쓰기에서는 줄이 세로로 흐르므로 구분선도 세로로 세운다 (같은 모양을 90도 돌림)
+  let vertical = state.style.writing === "vertical",
+    len = kind === "short" ? 18 : 40;
+  o.style.cssText = vertical
+    ? `margin:auto ${d.gap ?? 12}px;height:${len}%;width:18px;text-align:center;color:${state.style.color}`
+    : `margin:${d.gap ?? 12}px auto;width:${len}%;height:18px;text-align:center;color:${state.style.color}`;
+  o.innerHTML = vertical
+    ? '<svg width="100%" height="100%" viewBox="0 0 18 200"><g transform="translate(18 0) rotate(90)" stroke="currentColor" stroke-width="1.4" fill="none">' +
+      DIVIDER_SHAPES[kind] +
+      "</g></svg>"
+    : '<svg width="100%" height="100%" viewBox="0 0 200 18"><g stroke="currentColor" stroke-width="1.4" fill="none">' +
+      DIVIDER_SHAPES[kind] +
+      "</g></svg>";
   if (interactive) {
     o.dataset.dividerId = d.id;
     o.title = "끌어서 이동 · 누르면 설정";

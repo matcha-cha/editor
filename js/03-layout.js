@@ -461,7 +461,7 @@ const COLOR_THEMES = [
   { name: "Wind", bg: "#f4fbfb", text: "#18303a", quote: "#1b6f80", paren: "#58767e", chars: ["#1b6f80", "#a94c3a", "#38599f", "#685399"], mark: "#bfece6" },
   { name: "Matcha", bg: "#e7eddf", text: "#2f3a2c", quote: "#4d6b33", paren: "#7d8a73", chars: ["#3d6e5a", "#8a5a3c", "#5b6aa0", "#a0527a"], mark: "#cfe39a" },
   { name: "Forest", bg: "#1f2a24", text: "#e4ece4", quote: "#a6d49f", paren: "#8a9a8c", chars: ["#a6d49f", "#e8b98a", "#9ec3e8", "#e0a3b8"], mark: "#4f6b4a" },
-  { name: "Midnight", bg: "#202b3b", text: "#e3e8ef", quote: "#9cc3ef", paren: "#8b97a8", chars: ["#9cc3ef", "#e6a6c3", "#a8d8a0", "#f0c987"], mark: "#5b6f9a" },
+  { name: "Midnight", bg: "#202b3b", text: "#e3e8ef", quote: "#9cc3ef", paren: "#a9b4c4", chars: ["#9cc3ef", "#e6a6c3", "#a8d8a0", "#f0c987"], mark: "#5b6f9a" },
   { name: "Ink", bg: "#111214", text: "#ecebe6", quote: "#f0d58a", paren: "#8e8d88", chars: ["#f0d58a", "#9fc8f0", "#f0a39a", "#b6e0a8"], mark: "#5a5040" },
 ];
 function colorThemesHTML() {

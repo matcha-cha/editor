@@ -8,7 +8,7 @@ async def main():
         await pg.evaluate(SETUP, [{"font": "Pretendard, sans-serif", "size": 30, "line": 2.2, "spacing": 1, "columns": 2, "background": "#202b3b", "color": "#ffffff", "title": "제목"}, {"photos": True, "marks": True}])
         await pg.click('#nav [data-tab="theme"]'); await pg.click('[data-full-theme="Default"]')
         st = await pg.evaluate("() => { const s = state.style; return [s.font, s.size, s.line, s.spacing, s.columns, s.background, s.title]; }")
-        print("default theme", st); ok &= st == ["Pretendard, sans-serif", 30, 2.2, 1, 1, "#f8f8f1", "제목"]
+        print("default theme", st); ok &= st == ["Pretendard, sans-serif", 30, 2.2, 1, 1, "#202b3b", "제목"]  # 조판은 색을 건드리지 않음
         await pg.evaluate("() => { state.style.size = 33; state.style.columns = 2; render(); commit(); }")
         pg.once("dialog", lambda d: asyncio.ensure_future(d.accept()))
         await pg.click("#resetAll"); await pg.wait_for_timeout(200)
