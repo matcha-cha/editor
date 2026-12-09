@@ -545,7 +545,17 @@ document.addEventListener(
     menu.setAttribute("role", "listbox");
     menu.style.width = Math.max(box.width, 110) + "px";
     menu.style.left = Math.min(box.left, innerWidth - Math.max(box.width, 110) - 8) + "px";
+    let lastGroup = null;
     for (let opt of sel.options) {
+      if (opt.hidden) continue;
+      let g = opt.parentElement.tagName === "OPTGROUP" ? opt.parentElement : null;
+      if (g && g !== lastGroup) {
+        let h = document.createElement("div");
+        h.className = "custom-select-group";
+        h.textContent = g.label;
+        menu.append(h);
+      }
+      lastGroup = g;
       let b = document.createElement("button");
       b.type = "button";
       b.textContent = opt.textContent;

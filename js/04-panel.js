@@ -79,6 +79,37 @@ function swatches(target) {
     "</div>"
   );
 }
+/* 도움말 ! 말풍선: 설정 칸 안에 그리지 않고 화면 위에 띄워서, 주변 배치가 흔들리지 않게 */
+let helpTip;
+function showHelpTip(el) {
+  if (!helpTip) {
+    helpTip = document.createElement("div");
+    helpTip.id = "helpTip";
+    helpTip.setAttribute("role", "tooltip");
+    document.body.append(helpTip);
+  }
+  helpTip.textContent = el.dataset.help;
+  helpTip.hidden = false;
+  let r = el.getBoundingClientRect(),
+    w = helpTip.offsetWidth,
+    h = helpTip.offsetHeight,
+    top = r.bottom + 6 + h > innerHeight - 4 ? r.top - 6 - h : r.bottom + 6;
+  helpTip.style.left = Math.max(4, Math.min(r.left - 4, innerWidth - w - 4)) + "px";
+  helpTip.style.top = Math.max(4, top) + "px";
+}
+function hideHelpTip() {
+  if (helpTip) helpTip.hidden = true;
+}
+document.addEventListener("mouseover", (e) => {
+  let el = e.target.closest?.(".help");
+  if (el && matchMedia("(hover: hover)").matches) showHelpTip(el);
+});
+document.addEventListener("mouseout", (e) => {
+  if (e.target.closest?.(".help") && !e.relatedTarget?.closest?.(".help")) hideHelpTip();
+});
+document.addEventListener("focusin", (e) => e.target.matches?.(".help") && showHelpTip(e.target));
+document.addEventListener("focusout", (e) => e.target.matches?.(".help") && hideHelpTip());
+document.addEventListener("scroll", hideHelpTip, true);
 function help(text) {
   return `<span class="help" tabindex="0" role="button" aria-label="도움말: ${esc(text)}" data-help="${esc(text)}">!</span>`;
 }
@@ -168,6 +199,13 @@ function fontPicker() {
     lang = fontTab === "en" || fontTab === "jp" ? fontTab : null,
     cur = lang ? lf[lang] : lf.base,
     list = lang ? [["", "쓰지 않음 (한국어 글꼴 그대로)"], ...foreignFonts[lang].map((n) => [n, n])] : fontTab === "local" ? customFonts : fontOptions,
+    opt = ([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(n)}</option>`,
+    // 영어·일본어는 쓰임새별 묶음, 예전에 고른 뒤 목록에서 빠진 글꼴은 맨 아래 따로
+    grouped = lang
+      ? opt(["", "쓰지 않음 (한국어 글꼴 그대로)"]) +
+        FOREIGN_GROUPS[lang].map(([g, names]) => `<optgroup label="${esc(g)}">${names.map((n) => opt([n, n])).join("")}</optgroup>`).join("") +
+        (cur && !FOREIGN_GROUPS[lang].some(([, l]) => l.includes(cur)) ? `<optgroup label="예전에 고른 글꼴">${opt([cur, cur])}</optgroup>` : "")
+      : null,
     tip = {
       ko: "한글과 숫자·기호(따옴표, 괄호, 말줄임표 등)는 늘 이 글꼴로 써요. 영어·일본어 글꼴을 고르지 않으면 영문·일본어도 이 글꼴이에요.",
       en: "영문자(A–Z, é·ü 같은 악센트 글자)에만 적용돼요. 한글·숫자·따옴표 같은 기호는 한국어 글꼴 그대로예요.",
@@ -178,9 +216,7 @@ function fontPicker() {
     known = list.some(([v]) => String(v) === String(cur));
   return field(
     label,
-    `<select aria-label="${plain(label)}" data-key="font">${known ? "" : `<option value="" selected hidden>—</option>`}${list
-      .map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(n)}</option>`)
-      .join("")}</select>`,
+    `<select aria-label="${plain(label)}" data-key="font">${grouped ?? (known ? "" : `<option value="" selected hidden>—</option>`) + list.map(opt).join("")}</select>`,
   );
 }
 // 대사 디자인: 이름만 늘어놓는 대신 작은 모양 그림으로 고르기

@@ -381,18 +381,24 @@ $("clearPages").onclick = () => {
 let designTab = "layout";
 let fontTab = "ko",
   advancedOpen = false;
-const foreignFonts = {
-  en: ["Cormorant Garamond", "Playfair Display", "Libre Baskerville", "EB Garamond", "DM Sans", "Space Mono", "Caveat", "Cinzel"],
-  jp: [
-    "Noto Serif JP",
-    "Noto Sans JP",
-    "Shippori Mincho",
-    "Zen Old Mincho",
-    "Zen Kaku Gothic New",
-    "Klee One",
-    "Yomogi",
-    "M PLUS Rounded 1c",
+// 영어·일본어 글꼴: 책 발췌에 어울리는 것 위주로, 쓰임새별로 묶어 보여준다
+const FOREIGN_GROUPS = {
+  en: [
+    ["세리프 · 책 본문", ["EB Garamond", "Cormorant Garamond", "Libre Baskerville", "Lora", "Crimson Pro", "Source Serif 4", "Spectral"]],
+    ["세리프 · 제목용", ["Playfair Display"]],
+    ["산세리프", ["Inter", "DM Sans", "IBM Plex Sans", "Work Sans"]],
+    ["고정폭 · 손글씨", ["IBM Plex Mono", "Space Mono", "Caveat"]],
   ],
+  jp: [
+    ["명조", ["Noto Serif JP", "Shippori Mincho", "Zen Old Mincho", "BIZ UDPMincho"]],
+    ["고딕", ["Noto Sans JP", "Zen Kaku Gothic New", "BIZ UDPGothic", "M PLUS 1p"]],
+    ["둥근 · 손글씨", ["Zen Maru Gothic", "M PLUS Rounded 1c", "Klee One", "Yomogi"]],
+  ],
+};
+// 목록에서 뺀 글꼴(Cinzel)도 예전에 고른 작업에서는 계속 보이게 허용 목록에는 남긴다
+const foreignFonts = {
+  en: [...FOREIGN_GROUPS.en.flatMap(([, l]) => l), "Cinzel"],
+  jp: FOREIGN_GROUPS.jp.flatMap(([, l]) => l),
 };
 document.addEventListener("click", (e) => {
   if (activePara !== -1 && !e.target.closest("#paper p") && !e.target.closest("#selectionPopup,#mobileParaBar")) {
