@@ -3373,3 +3373,21 @@ body.dark .help:focus-visible::after {
   font-size: 13px;
   line-height: 1.6;
 }
+
+/* 미리보기 칸: 세로 스크롤 막대가 생겼다 사라지며 축소 비율이 오락가락(떨림)하지 않게 자리를 늘 비워 둔다 */
+.previewarea {
+  scrollbar-gutter: stable both-edges;
+}
+
+/* '글이 넘쳐요' 안내는 줄 밖에 띄워서, 나타나고 사라질 때 미리보기가 위아래로 밀리지 않게 */
+.page-nav {
+  position: relative;
+  z-index: 7;
+}
+.page-nav #overflowNote {
+  position: absolute;
+  right: 12px;
+  top: calc(100% + 8px);
+  background: var(--bg);
+  box-shadow: 0 4px 12px #0002;
+}
