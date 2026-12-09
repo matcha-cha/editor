@@ -89,7 +89,7 @@ function renderSoon() {
     if (tab === "characters" || tab === "people") panel();
   };
   if (state.text.length < 5000) return draw();
-  $("count").textContent = `${state.text.length.toLocaleString()}자 · …`;
+  $("count").textContent = T`${state.text.length.toLocaleString()}자 · …`;
   renderSoonTimer = setTimeout(() => {
     renderSoonTimer = null;
     draw();
@@ -105,7 +105,7 @@ $("text").addEventListener("blur", () => {
 });
 $("clear").onclick = () => {
   let extras = photoList().length + dividerList().length + htmlList().length;
-  if ((state.text || extras) && !confirm(extras ? "원문과 함께 사진·구분선·HTML 블록·서식을 모두 지울까요?" : "원문을 비울까요?")) return;
+  if ((state.text || extras) && !confirm(extras ? T("원문과 함께 사진·구분선·HTML 블록·서식을 모두 지울까요?") : T("원문을 비울까요?"))) return;
   // 원문을 비우면 본문에 딸린 것도 함께 비운다 (글자·디자인 설정과 인물은 그대로). 실행 취소 한 번으로 모두 복구되도록 한 번만 기록
   Object.assign(state, { photos: [], dividers: [], htmlBlocks: [], marks: [], masks: [], paraAssign: {}, assign: {}, pageBreaks: [] });
   selectedPhoto = selectedDivider = selectedHtml = null;
@@ -113,7 +113,7 @@ $("clear").onclick = () => {
   $("text").value = "";
   $("text").oninput();
   panel();
-  notice("원문과 사진·구분선·서식을 비웠어요. 실행 취소(↶)로 한 번에 되돌릴 수 있어요.");
+  notice(T("원문과 사진·구분선·서식을 비웠어요. 실행 취소(↶)로 한 번에 되돌릴 수 있어요."));
 };
 /* 대사 바로 아래 빈 줄을 두고 붙은 (번역) 줄은 대사와 같은 문단으로 붙인다.
    예) 「へえ…」 + 빈 줄 + (헤에…) → 「へえ…」 줄바꿈 (헤에…) */
@@ -139,7 +139,7 @@ $("text").addEventListener("paste", (e) => {
   let t = $("text");
   t.setRangeText(fixed, t.selectionStart, t.selectionEnd, "end");
   t.oninput();
-  notice("대사 아래 번역 줄을 대사와 같은 문단으로 붙였어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+  notice(T("대사 아래 번역 줄을 대사와 같은 문단으로 붙였어요. 실행 취소(↶)로 되돌릴 수 있어요."));
 });
 $("done").onclick = () => choose("type");
 /* 초기화: 지금 보고 있는 탭(디자인은 세부 탭)의 설정만 기본값으로. 원문·인물·사진은 건드리지 않는다 */
@@ -161,12 +161,12 @@ $("reset").onclick = () => {
     state.masks = [];
     render();
     commit();
-    notice("부분 서식과 가림을 모두 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T("부분 서식과 가림을 모두 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."));
     return;
   }
   let keys = resetGroups[where];
   if (!keys) {
-    notice("이 탭에는 초기화할 설정이 없어요.");
+    notice(T("이 탭에는 초기화할 설정이 없어요."));
     return;
   }
   for (let k of keys) {
@@ -176,7 +176,7 @@ $("reset").onclick = () => {
   panel();
   render();
   commit();
-  notice("이 탭의 설정을 처음 상태로 되돌렸어요. 실행 취소(↶)로 다시 살릴 수 있어요.");
+  notice(T("이 탭의 설정을 처음 상태로 되돌렸어요. 실행 취소(↶)로 다시 살릴 수 있어요."));
 };
 $("theme").onclick = () => {
   state.dark = !state.dark;
@@ -186,7 +186,7 @@ $("theme").onclick = () => {
 };
 /* 설정 전체 초기화: 모든 글자·조판·색·장식 설정을 처음으로. 원문·사진·구분선·HTML·인물 목록은 남기고, 실행 취소 한 번으로 복구 */
 $("resetAll").onclick = () => {
-  if (!confirm("모든 설정(글꼴·크기·조판·색·장식·캔버스)과 부분 서식(형광펜 등)을 처음 상태로 되돌릴까요?\n원문·사진·구분선·인물은 그대로 남아요. 실행 취소(↶)로 되돌릴 수 있어요.")) return;
+  if (!confirm(T("모든 설정(글꼴·크기·조판·색·장식·캔버스)과 부분 서식(형광펜 등)을 처음 상태로 되돌릴까요?\n원문·사진·구분선·인물은 그대로 남아요. 실행 취소(↶)로 되돌릴 수 있어요."))) return;
   let chars = state.style.characters;
   state.style = { ...clone(defaults), characters: chars };
   state.marks = [];
@@ -197,21 +197,21 @@ $("resetAll").onclick = () => {
   panel();
   render();
   commit();
-  notice("모든 설정을 처음 상태로 되돌렸어요. 원문과 사진은 그대로예요. 실행 취소(↶)로 되돌릴 수 있어요.");
+  notice(T("모든 설정을 처음 상태로 되돌렸어요. 원문과 사진은 그대로예요. 실행 취소(↶)로 되돌릴 수 있어요."));
 };
 $("undo").onclick = () => {
   if (history.length) {
     future.push(lastSnapshot);
     restore(history.pop());
-    notice(history.length ? `한 단계 되돌렸어요. (더 되돌릴 수 있는 기록 ${history.length}개)` : "가장 처음 상태까지 되돌렸어요. ↷로 다시 앞으로 갈 수 있어요.");
-  } else notice("더 되돌릴 기록이 없어요.");
+    notice(history.length ? T`한 단계 되돌렸어요. (더 되돌릴 수 있는 기록 ${history.length}개)` : T("가장 처음 상태까지 되돌렸어요. ↷로 다시 앞으로 갈 수 있어요."));
+  } else notice(T("더 되돌릴 기록이 없어요."));
 };
 $("redo").onclick = () => {
   if (future.length) {
     history.push(lastSnapshot);
     restore(future.pop());
-    notice(future.length ? `다시 앞으로 갔어요. (남은 기록 ${future.length}개)` : "가장 최근 상태로 돌아왔어요.");
-  } else notice("다시 실행할 기록이 없어요.");
+    notice(future.length ? T`다시 앞으로 갔어요. (남은 기록 ${future.length}개)` : T("가장 최근 상태로 돌아왔어요."));
+  } else notice(T("다시 실행할 기록이 없어요."));
 };
 $("minus").onclick = () => {
   zoom = Math.max(0.3, zoom - 0.1);
@@ -255,17 +255,17 @@ function showPresets() {
     b.onclick = () => {
       applyStyle(p.style, !p.v);
       $("presetDialog").close();
-      notice("프리셋을 적용했어요.");
+      notice(T("프리셋을 적용했어요."));
     };
     row.append(b);
     if (i >= built.length) {
       let d = document.createElement("button");
-      d.textContent = "삭제";
+      d.textContent = T("삭제");
       d.onclick = () => {
         presets.splice(i - built.length, 1);
         persist();
         showPresets();
-        notice("프리셋을 삭제했어요.");
+        notice(T("프리셋을 삭제했어요."));
       };
       row.append(d);
     }
@@ -281,14 +281,14 @@ $("closePreset").onclick = () => $("presetDialog").close();
 $("savePreset").onclick = () => {
   let name = $("presetName").value.trim();
   if (!name) {
-    notice("이름을 입력하세요");
+    notice(T("이름을 입력하세요"));
     return;
   }
   presets.push({ v: 2, name, style: clone(state.style) });
   persist();
   showPresets();
   $("presetName").value = "";
-  notice("프리셋을 저장했어요.");
+  notice(T("프리셋을 저장했어요."));
 };
 function encode(x) {
   return btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(x))))
@@ -300,25 +300,25 @@ function decode(x) {
   return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(x.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0))));
 }
 async function share() {
-  let data = encode({ v: 2, name: $("presetName").value.trim() || "공유 프리셋", style: validStyle(state.style) });
+  let data = encode({ v: 2, name: $("presetName").value.trim() || T("공유 프리셋"), style: validStyle(state.style) });
   let url = location.href.split("#")[0] + "#preset=" + data;
   if (location.protocol === "file:") {
-    notice("웹에 배포하면 다른 기기에서 공유 링크를 열 수 있어요.");
+    notice(T("웹에 배포하면 다른 기기에서 공유 링크를 열 수 있어요."));
   }
   try {
     if (navigator.share && location.protocol === "https:") {
-      await navigator.share({ title: "EXCERPT 프리셋", url });
+      await navigator.share({ title: T("EXCERPT 프리셋"), url });
       return;
     }
     if (navigator.clipboard && location.protocol !== "file:") {
       await navigator.clipboard.writeText(url);
-      notice("공유 링크 복사됨");
+      notice(T("공유 링크 복사됨"));
       return;
     }
   } catch (e) {
     if (e.name === "AbortError") return;
   }
-  prompt("공유 링크를 복사하세요 (웹 배포 주소 필요)", url);
+  prompt(T("공유 링크를 복사하세요 (웹 배포 주소 필요)"), url);
 }
 $("share").onclick = $("sharePreset").onclick = share;
 function validStyle(o) {

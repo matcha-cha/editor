@@ -25,7 +25,7 @@ function autoName(st) {
     .split("\n")
     .map((x) => x.replace(/^\s*[^|\n]{1,50}\|\s*/, "").replace(/[“”"「」『』]/g, "").trim())
     .find(Boolean);
-  return line ? (line.length > 24 ? line.slice(0, 24) + "…" : line) : "사진 발췌";
+  return line ? (line.length > 24 ? line.slice(0, 24) + "…" : line) : T("사진 발췌");
 }
 async function archiveGet(id) {
   let db = await archiveDB;
@@ -34,7 +34,7 @@ async function archiveGet(id) {
 }
 async function archivePut(doc) {
   let db = await archiveDB;
-  if (!db) throw Error("보관함을 열 수 없어요");
+  if (!db) throw Error(T("보관함을 열 수 없어요"));
   await idbReq(db.transaction("docs", "readwrite").objectStore("docs").put(doc));
 }
 async function archiveDelete(id) {
@@ -87,25 +87,25 @@ function loadDocState(st) {
 async function openDoc(id) {
   await flushArchive();
   let doc = await archiveGet(id);
-  if (!doc) return notice("보관함에서 이 발췌를 찾지 못했어요.");
+  if (!doc) return notice(T("보관함에서 이 발췌를 찾지 못했어요."));
   setCurrentDoc(doc.id);
   loadDocState(doc.state);
-  notice(`‘${doc.name}’을(를) 열었어요. 하던 작업은 보관함에 그대로 있어요.`);
+  notice(T`‘${doc.name}’을(를) 열었어요. 하던 작업은 보관함에 그대로 있어요.`);
 }
 async function newDoc() {
   await flushArchive();
   setCurrentDoc(null);
   // 새 발췌는 지금 글자·디자인 설정을 그대로 이어받고 내용만 비운다
   loadDocState({ text: "", style: clone(state.style) });
-  notice("새 발췌를 시작했어요. 하던 작업은 보관함에 있어요.");
+  notice(T("새 발췌를 시작했어요. 하던 작업은 보관함에 있어요."));
 }
 
 /* 보관함 창 */
 function fmtDate(t) {
   let d = new Date(t),
     today = new Date();
-  let hm = d.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
-  return d.toDateString() === today.toDateString() ? "오늘 " + hm : d.toLocaleDateString("ko-KR", { month: "long", day: "numeric" }) + " " + hm;
+  let hm = d.toLocaleTimeString(uiLocale, { hour: "2-digit", minute: "2-digit" });
+  return d.toDateString() === today.toDateString() ? T("오늘 ") + hm : d.toLocaleDateString(uiLocale, { month: "long", day: "numeric" }) + " " + hm;
 }
 function fmtBytes(n) {
   return n > 1048576 ? (n / 1048576).toFixed(1) + "MB" : Math.max(1, Math.round(n / 1024)) + "KB";
@@ -122,27 +122,27 @@ async function renderArchive() {
             cur = doc.id === currentDocId,
             first = String(st.text || "").replace(/\s+/g, " ").trim().slice(0, 60),
             pics = (st.photos || []).length;
-          return `<li class="archive-item${cur ? " current" : ""}" data-doc="${esc(doc.id)}"><div class="archive-main"><b>${esc(doc.name || "이름 없음")}</b>${cur ? '<span class="archive-tag">지금 작업 중</span>' : ""}<small>${fmtDate(doc.updated)} · ${(st.text || "").length.toLocaleString()}자${pics ? " · 사진 " + pics : ""}</small>${first ? `<span class="archive-preview">${esc(first)}</span>` : ""}</div><div class="archive-actions"><button data-arc="open" ${cur ? "disabled" : ""}>${cur ? "열려 있음" : "열기"}</button><button data-arc="rename">이름</button><button data-arc="copy">복제</button><button data-arc="delete" ${cur ? 'disabled title="지금 작업 중인 발췌는 다른 발췌를 열거나 새로 시작한 뒤 지울 수 있어요"' : ""}>삭제</button></div></li>`;
+          return T`<li class="archive-item${cur ? " current" : ""}" data-doc="${esc(doc.id)}"><div class="archive-main"><b>${esc(doc.name || T("이름 없음"))}</b>${cur ? T('<span class="archive-tag">지금 작업 중</span>') : ""}<small>${fmtDate(doc.updated)} · ${(st.text || "").length.toLocaleString()}자${pics ? T` · 사진 ${pics}` : ""}</small>${first ? `<span class="archive-preview">${esc(first)}</span>` : ""}</div><div class="archive-actions"><button data-arc="open" ${cur ? "disabled" : ""}>${cur ? T("열려 있음") : T("열기")}</button><button data-arc="rename">이름</button><button data-arc="copy">복제</button><button data-arc="delete" ${cur ? T('disabled title="지금 작업 중인 발췌는 다른 발췌를 열거나 새로 시작한 뒤 지울 수 있어요"') : ""}>삭제</button></div></li>`;
         })
         .join("")
-    : '<li class="archive-empty">아직 보관된 발췌가 없어요. 글을 넣으면 자동으로 여기에 보관돼요.</li>';
+    : T('<li class="archive-empty">아직 보관된 발췌가 없어요. 글을 넣으면 자동으로 여기에 보관돼요.</li>');
   let est = "",
     kept = false;
   try {
     let e = await navigator.storage?.estimate?.();
-    if (e?.usage) est = "사용 중 " + fmtBytes(e.usage);
+    if (e?.usage) est = T`사용 중 ${fmtBytes(e.usage)}`;
     kept = await navigator.storage?.persisted?.();
   } catch (e) {}
   d.innerHTML =
-    '<h2>발췌 보관함</h2><p class="hint" style="margin-top:-6px">작업은 자동으로 여기에 보관돼요. 다른 발췌를 열거나 새로 시작해도 하던 작업은 남아 있어요.</p>' +
-    '<div class="modalrow"><button id="arcNew" class="primary">＋ 새 발췌</button></div>' +
+    T('<h2>발췌 보관함</h2><p class="hint" style="margin-top:-6px">작업은 자동으로 여기에 보관돼요. 다른 발췌를 열거나 새로 시작해도 하던 작업은 남아 있어요.</p>') +
+    T('<div class="modalrow"><button id="arcNew" class="primary">＋ 새 발췌</button></div>') +
     `<ul class="archive-list">${rows}</ul>` +
-    '<h3 class="guide-sub">백업</h3><p class="archive-warn"><b>보관함은 이 기기·이 브라우저에만 있어요.</b> 브라우저 기록(사이트 데이터)을 지우거나, 다른 기기·브라우저에서 열면 보이지 않아요. 가끔 백업 파일을 만들어 두면 언제든 <b>백업 가져오기</b>로 되살릴 수 있어요.</p><p class="hint">백업 파일에는 보관함 전체, 프리셋, 사진, 내 폰트가 들어가요.' +
+    T('<h3 class="guide-sub">백업</h3><p class="archive-warn"><b>보관함은 이 기기·이 브라우저에만 있어요.</b> 브라우저 기록(사이트 데이터)을 지우거나, 다른 기기·브라우저에서 열면 보이지 않아요. 가끔 백업 파일을 만들어 두면 언제든 <b>백업 가져오기</b>로 되살릴 수 있어요.</p><p class="hint">백업 파일에는 보관함 전체, 프리셋, 사진, 내 폰트가 들어가요.') +
     (lastBackupText() ? " " + lastBackupText() : "") +
     "</p>" +
-    '<div class="modalrow"><button id="arcBackup">백업 파일 만들기 ↓</button><button id="arcImport">백업 가져오기</button><input id="arcImportFile" type="file" accept=".json,application/json" hidden></div>' +
-    `<p class="hint archive-storage">${est ? est + " · " : ""}${kept ? "오래 보관 켜짐 (브라우저가 공간이 부족해도 지우지 않아요)" : "브라우저가 공간이 부족하면 지울 수 있는 상태예요. 백업을 권해요."}</p>` +
-    '<div class="modalrow"><button id="arcClose">닫기</button></div>';
+    T('<div class="modalrow"><button id="arcBackup">백업 파일 만들기 ↓</button><button id="arcImport">백업 가져오기</button><input id="arcImportFile" type="file" accept=".json,application/json" hidden></div>') +
+    `<p class="hint archive-storage">${est ? est + " · " : ""}${kept ? T("오래 보관 켜짐 (브라우저가 공간이 부족해도 지우지 않아요)") : T("브라우저가 공간이 부족하면 지울 수 있는 상태예요. 백업을 권해요.")}</p>` +
+    T('<div class="modalrow"><button id="arcClose">닫기</button></div>');
 }
 async function openArchive() {
   let d = $("archiveDialog");
@@ -179,7 +179,7 @@ async function onArchiveClick(e) {
   let doc = await archiveGet(id);
   if (!doc) return renderArchive();
   if (act === "rename") {
-    let name = prompt("발췌 이름", doc.name || "");
+    let name = prompt(T("발췌 이름"), doc.name || "");
     if (name == null) return;
     name = name.trim().slice(0, 60);
     doc.named = !!name;
@@ -187,10 +187,10 @@ async function onArchiveClick(e) {
     await archivePut(doc);
   } else if (act === "copy") {
     let now = Date.now();
-    await archivePut({ ...doc, id: "doc" + now.toString(36) + Math.random().toString(36).slice(2, 6), name: (doc.name || "") + " 사본", named: true, created: now, updated: now });
+    await archivePut({ ...doc, id: "doc" + now.toString(36) + Math.random().toString(36).slice(2, 6), name: (doc.name || "") + T(" 사본"), named: true, created: now, updated: now });
   } else if (act === "delete") {
     if (id === currentDocId) return;
-    if (!confirm(`‘${doc.name}’을(를) 보관함에서 지울까요? 되돌릴 수 없어요.`)) return;
+    if (!confirm(T`‘${doc.name}’을(를) 보관함에서 지울까요? 되돌릴 수 없어요.`)) return;
     await archiveDelete(id);
   }
   renderArchive();
@@ -213,7 +213,7 @@ async function makeBackup(btn) {
   let label = btn?.textContent;
   if (btn) {
     btn.disabled = true;
-    btn.textContent = "만드는 중…";
+    btn.textContent = T("만드는 중…");
   }
   try {
     await flushArchive();
@@ -241,12 +241,12 @@ async function makeBackup(btn) {
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-    notice(`백업 파일을 만들었어요. 발췌 ${docs.length}개, 사진 ${media.length}장${fonts.length ? ", 내 폰트 " + fonts.length + "개" : ""}.`);
+    notice(T`백업 파일을 만들었어요. 발췌 ${docs.length}개, 사진 ${media.length}장${fonts.length ? T`, 내 폰트 ${fonts.length}개` : ""}.`);
     try {
       localStorage.setItem("excerpt-last-backup", String(Date.now()));
     } catch (e) {}
   } catch (e) {
-    notice("백업 파일을 만들지 못했어요. " + (e.message || ""));
+    notice(T("백업 파일을 만들지 못했어요. ") + (e.message || ""));
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -262,7 +262,7 @@ async function onArchiveImport(e) {
   try {
     await importBackup(JSON.parse(await file.text()));
   } catch (err) {
-    notice("백업 파일을 읽지 못했어요. cha EXCERPT에서 만든 백업 파일인지 확인해 주세요.");
+    notice(T("백업 파일을 읽지 못했어요. cha EXCERPT에서 만든 백업 파일인지 확인해 주세요."));
   }
   renderArchive();
 }
@@ -284,7 +284,7 @@ async function importBackup(b) {
   let fdb = await fontDB;
   for (let f of Array.isArray(b.fonts) ? b.fonts : []) {
     if (!f?.id || typeof f.data !== "string" || customFonts.some(([id]) => id === f.id)) continue;
-    let rec = { id: String(f.id).replace(/[^\w-]/g, ""), name: String(f.name || "폰트").slice(0, 80), data: b64ToBuf(f.data) };
+    let rec = { id: String(f.id).replace(/[^\w-]/g, ""), name: String(f.name || T("폰트")).slice(0, 80), data: b64ToBuf(f.data) };
     try {
       await loadCustom(rec);
       if (fdb) await idbReq(fdb.transaction("fonts", "readwrite").objectStore("fonts").put(rec));
@@ -296,7 +296,7 @@ async function importBackup(b) {
   let docs = b.docs.filter(valid);
   if (b.workspace && hasContent(b.workspace) && !docs.some((d) => d.id === b.currentDocId)) {
     let now = Date.now();
-    docs.push({ id: "doc" + now.toString(36) + "imp", name: "백업의 작업 화면", named: true, created: now, updated: now, state: b.workspace });
+    docs.push({ id: "doc" + now.toString(36) + "imp", name: T("백업의 작업 화면"), named: true, created: now, updated: now, state: b.workspace });
   }
   for (let d of docs) {
     let old = await archiveGet(d.id).catch(() => null);
@@ -319,7 +319,7 @@ async function importBackup(b) {
   if (nPresets) persist();
   render();
   panel();
-  notice(`백업에서 발췌 ${nDocs}개${nMedia ? ", 사진 " + nMedia + "장" : ""}${nPresets ? ", 프리셋 " + nPresets + "개" : ""}를 가져왔어요.`);
+  notice(T`백업에서 발췌 ${nDocs}개${nMedia ? T`, 사진 ${nMedia}장` : ""}${nPresets ? T`, 프리셋 ${nPresets}개` : ""}를 가져왔어요.`);
   return { nDocs, nMedia, nPresets };
 }
 
@@ -329,7 +329,7 @@ function lastBackupText() {
   try {
     t = +localStorage.getItem("excerpt-last-backup") || 0;
   } catch (e) {}
-  return t ? `마지막 백업: ${fmtDate(t)}.` : "아직 백업한 적이 없어요.";
+  return t ? T`마지막 백업: ${fmtDate(t)}.` : T("아직 백업한 적이 없어요.");
 }
 // 보관함에 발췌가 있는데 2주 넘게 백업하지 않았으면, 한 번(이 창을 연 동안) 고양이가 알려 준다
 setTimeout(async () => {
@@ -341,14 +341,14 @@ setTimeout(async () => {
     if (docs.length < 1 || (days !== null && days < 14)) return;
     if (+sessionStorage.getItem("excerpt-backup-nudge") === 1) return;
     sessionStorage.setItem("excerpt-backup-nudge", "1");
-    notice(days === null ? "작업은 이 브라우저에만 있어요. 보관함에서 백업 파일을 한 번 만들어 두세요." : `마지막 백업 후 ${days}일 지났어요. 보관함에서 백업 파일을 만들어 두세요.`);
+    notice(days === null ? T("작업은 이 브라우저에만 있어요. 보관함에서 백업 파일을 한 번 만들어 두세요.") : T`마지막 백업 후 ${days}일 지났어요. 보관함에서 백업 파일을 만들어 두세요.`);
   } catch (e) {}
 }, 4000);
 // 같은 브라우저의 다른 탭에서 편집기를 열어 고치면 서로 덮어쓸 수 있어 알려 준다
 window.addEventListener("storage", (e) => {
   if (e.key !== "excerpt-workspace-v1" || storageWarned) return;
   storageWarned = true;
-  notice("다른 탭에서도 편집기가 열려 있어요. 두 탭에서 함께 고치면 나중에 저장한 쪽이 남아요. 한 탭만 쓰는 걸 권해요.");
+  notice(T("다른 탭에서도 편집기가 열려 있어요. 두 탭에서 함께 고치면 나중에 저장한 쪽이 남아요. 한 탭만 쓰는 걸 권해요."));
 });
 let storageWarned = false;
 // 브라우저가 저장 공간이 부족할 때 이 사이트 데이터를 지우지 않도록 요청 (지원하는 브라우저에서만, 묻는 창 없음)

@@ -199,7 +199,7 @@ function loadImage(src) {
   return new Promise((resolve, reject) => {
     let im = new Image();
     im.onload = () => resolve(im);
-    im.onerror = () => reject(Error("이미지로 변환하지 못했어요."));
+    im.onerror = () => reject(Error(T("이미지로 변환하지 못했어요.")));
     im.src = src;
   });
 }
@@ -224,7 +224,7 @@ async function makePageImage(page, scale, format) {
       w = Math.ceil(rect.width),
       h = Math.ceil(rect.height);
     if (w * scale > 8192 || h * scale > 8192 || w * h * scale * scale > 16000000)
-      throw Error("이미지가 너무 길어요. 해상도를 낮추거나 페이지를 나눠 주세요.");
+      throw Error(T("이미지가 너무 길어요. 해상도를 낮추거나 페이지를 나눠 주세요."));
     let { css, failed } = await fontCSSFor(root);
     let copy = root.cloneNode(true);
     copy.style.margin = "0";
@@ -269,18 +269,18 @@ async function makePageImage(page, scale, format) {
 function canvasBlob(canvas, format) {
   return new Promise((resolve, reject) => {
     try {
-      canvas.toBlob((b) => (b ? resolve(b) : reject(Error("이미지 생성 실패"))), "image/" + format, 0.95);
+      canvas.toBlob((b) => (b ? resolve(b) : reject(Error(T("이미지 생성 실패")))), "image/" + format, 0.95);
     } catch (e) {
-      reject(Error("이 브라우저에서 이미지를 만들지 못했어요. (" + e.name + ")"));
+      reject(Error(T`이 브라우저에서 이미지를 만들지 못했어요. (${e.name})`));
     }
   });
 }
 function fontWarning(failed) {
-  if (failed) notice("일부 글꼴을 불러오지 못해 기기 기본 글꼴로 저장됐을 수 있어요. 인터넷 연결을 확인해 주세요.");
+  if (failed) notice(T("일부 글꼴을 불러오지 못해 기기 기본 글꼴로 저장됐을 수 있어요. 인터넷 연결을 확인해 주세요."));
 }
 $("copyImage").onclick = async () => {
   try {
-    if (!navigator.clipboard?.write || !window.ClipboardItem) throw Error("이 브라우저는 이미지 복사를 지원하지 않습니다.");
+    if (!navigator.clipboard?.write || !window.ClipboardItem) throw Error(T("이 브라우저는 이미지 복사를 지원하지 않습니다."));
     let failed = 0;
     let blobPromise = (async () => {
       let r = await makePageImage(currentPage, Number($("resolution").value), "png");
@@ -288,17 +288,17 @@ $("copyImage").onclick = async () => {
       return canvasBlob(r.canvas, "png");
     })();
     await navigator.clipboard.write([new ClipboardItem({ "image/png": blobPromise })]);
-    notice("이미지를 복사했어요.");
+    notice(T("이미지를 복사했어요."));
     fontWarning(failed);
   } catch (e) {
-    notice(e.message || "이미지 복사 실패");
+    notice(e.message || T("이미지 복사 실패"));
   }
 };
 $("downloadAll").onclick = async () => {
   let files = [],
     failed = 0;
   try {
-    $("exportInfo").textContent = "이미지를 만드는 중…";
+    $("exportInfo").textContent = T("이미지를 만드는 중…");
     let format = $("format").value;
     for (let i = 0; i < pageRanges().length; i++) {
       let r = await makePageImage(i, Number($("resolution").value), format);
@@ -324,8 +324,8 @@ $("downloadAll").onclick = async () => {
         setTimeout(() => URL.revokeObjectURL(u), 120000);
       }
     }
-    $("exportInfo").textContent = files.length + "페이지 생성 완료";
-    notice(files.length + "페이지를 생성했어요.");
+    $("exportInfo").textContent = T`${files.length}페이지 생성 완료`;
+    notice(T`${files.length}페이지를 생성했어요.`);
     fontWarning(failed);
   } catch (e) {
     if (e.name !== "AbortError") notice(e.message);
@@ -377,7 +377,7 @@ async function prepareExport() {
   let promise = (async () => {
     btn.disabled = true;
     result.innerHTML = "";
-    $("exportInfo").textContent = "미리 보기 이미지를 만드는 중…";
+    $("exportInfo").textContent = T("미리 보기 이미지를 만드는 중…");
     try {
       let format = $("format").value,
         { canvas, failed } = await makePageImage(currentPage, Number($("resolution").value), format),
@@ -389,12 +389,12 @@ async function prepareExport() {
       prepared = { key, blob, file, canvas };
       let img = document.createElement("img");
       img.src = objectURL;
-      img.alt = "저장될 이미지 미리 보기";
+      img.alt = T("저장될 이미지 미리 보기");
       img.style.cssText = "display:block;max-width:100%;max-height:220px;object-fit:contain;margin:4px auto 12px";
       result.append(img);
       if (matchMedia("(pointer: coarse)").matches && navigator.canShare?.({ files: [file] })) {
         let b = document.createElement("button");
-        b.textContent = "공유 / 사진 앱에 저장";
+        b.textContent = T("공유 / 사진 앱에 저장");
         b.onclick = () => navigator.share({ files: [file] }).catch(() => {});
         result.append(b);
       }
@@ -402,13 +402,13 @@ async function prepareExport() {
       open.href = objectURL;
       open.target = "_blank";
       open.rel = "noopener";
-      open.textContent = "새 창에서 이미지 열기 (Safari에서 길게 눌러 저장)";
+      open.textContent = T("새 창에서 이미지 열기 (Safari에서 길게 눌러 저장)");
       open.style.cssText = "display:block;color:inherit;margin-top:10px;font-size:13px";
       result.append(open);
       let pages = pageRanges().length;
       $("downloadAll").hidden = pages < 2;
-      $("downloadAll").textContent = `전체 ${pages}장 저장`;
-      $("exportInfo").textContent = `${canvas.width} × ${canvas.height} px${pages > 1 ? ` · ${currentPage + 1} / ${pages}장` : ""} · 저장 준비됨`;
+      $("downloadAll").textContent = T`전체 ${pages}장 저장`;
+      $("exportInfo").textContent = T`${canvas.width} × ${canvas.height} px${pages > 1 ? T` · ${currentPage + 1} / ${pages}장` : ""} · 저장 준비됨`;
       fontWarning(failed);
       return prepared;
     } catch (e) {
@@ -433,7 +433,7 @@ $("download").onclick = async () => {
   document.body.append(a);
   a.click();
   a.remove();
-  notice("이미지를 저장했어요. 다운로드를 확인해 주세요.");
+  notice(T("이미지를 저장했어요. 다운로드를 확인해 주세요."));
 };
 // Ensure local storage is flushed when Safari backgrounds the tab.
 window.addEventListener("pagehide", persist);
@@ -448,14 +448,14 @@ if (location.hash.startsWith("#preset=")) {
   try {
     let p = decode(location.hash.slice(8));
     let s = validStyle(p.style);
-    if ((p.v === 1 || p.v === 2) && s && confirm("공유 프리셋을 불러올까요? 원문은 유지됩니다.")) {
+    if ((p.v === 1 || p.v === 2) && s && confirm(T("공유 프리셋을 불러올까요? 원문은 유지됩니다."))) {
       applyStyle(s, p.v === 1);
-      presets.push({ v: p.v, name: String(p.name || "공유 프리셋").slice(0, 80), style: clone(s) });
+      presets.push({ v: p.v, name: String(p.name || T("공유 프리셋")).slice(0, 80), style: clone(s) });
       persist();
-      notice("공유 프리셋 추가됨");
+      notice(T("공유 프리셋 추가됨"));
     }
   } catch (e) {
-    notice("프리셋 링크를 읽을 수 없습니다");
+    notice(T("프리셋 링크를 읽을 수 없습니다"));
   }
 }
 $("startupNotice").hidden = true;
@@ -463,16 +463,16 @@ $("startupNotice").hidden = true;
   let note = document.createElement("span");
   note.id = "overflowNote";
   note.hidden = true;
-  note.innerHTML = '<span class="ov-label"><i aria-hidden="true">!</i>글이 넘쳐요</span><button type="button" id="overflowSplit">다음 장으로 나누기</button>';
+  note.innerHTML = T('<span class="ov-label"><i aria-hidden="true">!</i>글이 넘쳐요</span><button type="button" id="overflowSplit">다음 장으로 나누기</button>');
   document.querySelector(".page-nav").append(note);
   $("overflowSplit").onclick = runAutoSplit;
   let t = document.createElement("button");
   t.id = "previewToggle";
   t.type = "button";
-  t.textContent = "작게 보기";
+  t.textContent = T("작게 보기");
   t.onclick = () => {
     let on = document.querySelector(".shell").classList.toggle("preview-collapsed");
-    t.textContent = on ? "크게 보기" : "작게 보기";
+    t.textContent = on ? T("크게 보기") : T("작게 보기");
   };
   document.querySelector(".preview .sectionhead").append(t);
   checkOverflow();
@@ -488,7 +488,7 @@ try {
 const resizeHandles = [0, 1].map((i) => {
   let h = document.createElement("div");
   h.className = "panel-resizer";
-  h.title = "패널 너비 조절";
+  h.title = T("패널 너비 조절");
   shellResize.append(h);
   h.onpointerdown = (e) => {
     e.preventDefault();

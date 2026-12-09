@@ -11,7 +11,7 @@ async def main():
         from PIL import Image as _I
         _I.new("RGB", (120, 80), (200, 60, 60)).save("out/red.png")
         b = await launch(p)
-        ctx = await b.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        ctx = await b.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True, locale="ko-KR")
         await ctx.route("**/*", route)
         await ctx.add_init_script("try{localStorage.setItem('excerpt-guide-v1','seen')}catch(e){}")
         pg = await ctx.new_page(); errors = []
@@ -73,7 +73,7 @@ async def main():
         check("no JS errors", not errs, errs)
         await ctx.close()
         # 빈 브라우저에 백업 가져오기
-        ctx = await b.new_context(viewport={"width": 1440, "height": 900})
+        ctx = await b.new_context(viewport={"width": 1440, "height": 900}, locale="ko-KR")
         await ctx.route("**/*", route)
         await ctx.add_init_script("try{localStorage.setItem('excerpt-guide-v1','seen')}catch(e){}")
         pg = await ctx.new_page(); errors = []

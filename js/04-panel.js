@@ -16,7 +16,7 @@ function render() {
   layoutPreview();
   updatePages();
   let n = state.text ? paraTotal() : 0;
-  $("count").textContent = `${state.text.length.toLocaleString()}자 · ${n}문단`;
+  $("count").textContent = T`${state.text.length.toLocaleString()}자 · ${n}문단`;
   $("dimensions").textContent = pageHeight() ? `${p.offsetWidth} × ${pageHeight()} PX` : `${p.offsetWidth} PX / AUTO`;
   checkOverflow();
   if ($("navstat")) $("navstat").textContent = `CHARS ${state.text.length}\nPARA ${n}`;
@@ -33,7 +33,7 @@ function range(k, label, min, max, step) {
   let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePt" || k === "speakerPt" ? Math.round(textPt(k) * 2) / 2 : 0);
   return field(
     label,
-    `<div class="range"><div class="range-top"><input aria-label="${plain(label)}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input aria-label="${plain(label)} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>${jumpButtons(k, label, min, max, step)}</div>`,
+    T`<div class="range"><div class="range-top"><input aria-label="${plain(label)}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input aria-label="${plain(label)} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>${jumpButtons(k, label, min, max, step)}</div>`,
   );
 }
 // 한 칸·5칸·10칸씩 움직이는 버튼 (범위가 좁으면 큰 단위는 뺀다). 숫자는 실제로 바뀌는 양
@@ -59,7 +59,7 @@ function color(k, label, fallback, resettable) {
     own = !!state.style[k];
   return field(
     label,
-    `<div class="color-row"><input aria-label="${plain(label)}" type="color" data-key="${k}" value="${v}"><span class="mono" data-color-label="${k}">${resettable && !own ? "본문과 같게" : v}</span>${resettable && own ? `<button type="button" data-color-reset="${k}">기본으로</button>` : ""}</div>` +
+    `<div class="color-row"><input aria-label="${plain(label)}" type="color" data-key="${k}" value="${v}"><span class="mono" data-color-label="${k}">${resettable && !own ? T("본문과 같게") : v}</span>${resettable && own ? T`<button type="button" data-color-reset="${k}">기본으로</button>` : ""}</div>` +
       swatches(k),
   );
 }
@@ -73,7 +73,7 @@ function docColors() {
 }
 function swatches(target) {
   return (
-    `<div class="swatches" role="group" aria-label="문서 색 견본">` +
+    T`<div class="swatches" role="group" aria-label="문서 색 견본">` +
     docColors()
       .map((c) => `<button type="button" class="swatch" data-swatch="${c}" data-for="${target}" style="background:${c}" aria-label="${c}"></button>`)
       .join("") +
@@ -112,7 +112,7 @@ document.addEventListener("focusin", (e) => e.target.matches?.(".help") && showH
 document.addEventListener("focusout", (e) => e.target.matches?.(".help") && hideHelpTip());
 document.addEventListener("scroll", hideHelpTip, true);
 function help(text) {
-  return `<span class="help" tabindex="0" role="button" aria-label="도움말: ${esc(text)}" data-help="${esc(text)}">!</span>`;
+  return T`<span class="help" tabindex="0" role="button" aria-label="도움말: ${esc(text)}" data-help="${esc(text)}">!</span>`;
 }
 function inactive(off, html) {
   return off ? `<div class="inactive">${html}</div>` : html;
@@ -171,7 +171,7 @@ document.addEventListener(
     selection = null;
     document.querySelectorAll(".font-picked").forEach((x) => x.classList.remove("font-picked"));
     let hint = document.getElementById("fontScope");
-    if (hint) hint.textContent = "본문 전체 글꼴";
+    if (hint) hint.textContent = T("본문 전체 글꼴");
     let reset = document.getElementById("resetPartialFont");
     if (reset) reset.hidden = true;
   },
@@ -181,17 +181,17 @@ function dividerPanel() {
   let n = paraTotal(),
     opts = (list, v) => list.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? "selected" : ""}>${l}</option>`).join("");
   return (
-    '<div class="group divider-group"><h3>구분선</h3>' +
-    (dividerList().length ? "" : '<p class="hint">아직 구분선이 없어요.</p>') +
+    T('<div class="group divider-group"><h3>구분선</h3>') +
+    (dividerList().length ? "" : T('<p class="hint">아직 구분선이 없어요.</p>')) +
     dividerList()
       .map(
         (d, i) =>
-          `<div class="divider-row${selectedDivider === d.id ? " active" : ""}"><span class="mono">${i + 1}</span><select data-divider-kind="${esc(d.id)}" aria-label="구분선 ${i + 1} 모양">${opts(dividerKinds, DIVIDER_SHAPES[d.kind] ? d.kind : "solid")}</select><span class="divider-where">${d.at < 0 || d.at >= n ? "맨 아래" : d.at + 1 + "번째 문단 앞"}</span><button data-divider-remove="${esc(d.id)}" aria-label="구분선 ${i + 1} 삭제">×</button><label class="divider-gap">위아래 여백<input type="range" min="0" max="80" step="1" value="${d.gap ?? 12}" data-divider-gap="${esc(d.id)}" aria-label="구분선 ${i + 1} 위아래 여백"><output>${d.gap ?? 12}px</output></label></div>`,
+          T`<div class="divider-row${selectedDivider === d.id ? " active" : ""}"><span class="mono">${i + 1}</span><select data-divider-kind="${esc(d.id)}" aria-label="구분선 ${i + 1} 모양">${opts(dividerKinds, DIVIDER_SHAPES[d.kind] ? d.kind : "solid")}</select><span class="divider-where">${d.at < 0 || d.at >= n ? T("맨 아래") : T`${d.at + 1}번째 문단 앞`}</span><button data-divider-remove="${esc(d.id)}" aria-label="구분선 ${i + 1} 삭제">×</button><label class="divider-gap">위아래 여백<input type="range" min="0" max="80" step="1" value="${d.gap ?? 12}" data-divider-gap="${esc(d.id)}" aria-label="구분선 ${i + 1} 위아래 여백"><output>${d.gap ?? 12}px</output></label></div>`,
       )
       .join("") +
-    '<button id="addDivider" class="divider-add">＋ 구분선 추가</button>' +
-    field("새 구분선", `<select aria-label="새 구분선 기본 모양" data-key="ornament">${opts(dividerKinds, defaultDividerKind())}</select>`) +
-    '<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 위치는 미리보기에서 구분선을 끌어서 옮겨요(휴대폰은 길게 누른 뒤 움직이기).</p></div>'
+    T('<button id="addDivider" class="divider-add">＋ 구분선 추가</button>') +
+    field(T("새 구분선"), T`<select aria-label="새 구분선 기본 모양" data-key="ornament">${opts(dividerKinds, defaultDividerKind())}</select>`) +
+    T('<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 위치는 미리보기에서 구분선을 끌어서 옮겨요(휴대폰은 길게 누른 뒤 움직이기).</p></div>')
   );
 }
 // 글꼴 고르기: 한국어(본문)·영어·일본어를 각각 기억한다
@@ -199,24 +199,24 @@ function fontPicker() {
   let lf = langFonts(state.style),
     lang = fontTab === "en" || fontTab === "jp" ? fontTab : null,
     cur = lang ? lf[lang] : lf.base,
-    list = lang ? [["", "쓰지 않음 (한국어 글꼴 그대로)"], ...foreignFonts[lang].map((n) => [n, n])] : fontTab === "local" ? customFonts : fontOptions,
+    list = lang ? [["", T("쓰지 않음 (한국어 글꼴 그대로)")], ...foreignFonts[lang].map((n) => [n, n])] : fontTab === "local" ? customFonts : fontOptions,
     opt = ([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(n)}</option>`,
     // 영어·일본어는 쓰임새별 묶음, 예전에 고른 뒤 목록에서 빠진 글꼴은 맨 아래 따로
     grouped = lang
-      ? opt(["", "쓰지 않음 (한국어 글꼴 그대로)"]) +
+      ? opt(["", T("쓰지 않음 (한국어 글꼴 그대로)")]) +
         FOREIGN_GROUPS[lang].map(([g, names]) => `<optgroup label="${esc(g)}">${names.map((n) => opt([n, n])).join("")}</optgroup>`).join("") +
-        (cur && !FOREIGN_GROUPS[lang].some(([, l]) => l.includes(cur)) ? `<optgroup label="예전에 고른 글꼴">${opt([cur, cur])}</optgroup>` : "")
+        (cur && !FOREIGN_GROUPS[lang].some(([, l]) => l.includes(cur)) ? T`<optgroup label="예전에 고른 글꼴">${opt([cur, cur])}</optgroup>` : "")
       : fontTab === "ko"
         ? (list.some(([v]) => String(v) === String(cur)) ? "" : `<option value="" selected hidden>—</option>`) +
           KOREAN_GROUPS.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(opt).join("")}</optgroup>`).join("")
         : null,
     tip = {
-      ko: "한글과 숫자·기호(따옴표, 괄호, 말줄임표 등)는 늘 이 글꼴로 써요. 영어·일본어 글꼴을 고르지 않으면 영문·일본어도 이 글꼴이에요.",
-      en: "영문자(A–Z, é·ü 같은 악센트 글자)에만 적용돼요. 한글·숫자·따옴표 같은 기호는 한국어 글꼴 그대로예요.",
-      jp: "히라가나·가타카나·한자에만 적용돼요. 한글·영문·숫자·기호는 각각 한국어·영어 글꼴 그대로예요. 글 속 한자(漢字)도 일본어 글꼴로 바뀌어요.",
-      local: "올린 폰트는 한국어 글꼴 자리에 쓰여요(한글·숫자·기호, 영어·일본어 글꼴을 고르지 않은 글자).",
+      ko: T("한글과 숫자·기호(따옴표, 괄호, 말줄임표 등)는 늘 이 글꼴로 써요. 영어·일본어 글꼴을 고르지 않으면 영문·일본어도 이 글꼴이에요."),
+      en: T("영문자(A–Z, é·ü 같은 악센트 글자)에만 적용돼요. 한글·숫자·따옴표 같은 기호는 한국어 글꼴 그대로예요."),
+      jp: T("히라가나·가타카나·한자에만 적용돼요. 한글·영문·숫자·기호는 각각 한국어·영어 글꼴 그대로예요. 글 속 한자(漢字)도 일본어 글꼴로 바뀌어요."),
+      local: T("올린 폰트는 한국어 글꼴 자리에 쓰여요(한글·숫자·기호, 영어·일본어 글꼴을 고르지 않은 글자)."),
     }[fontTab],
-    label = (lang === "en" ? "영어 글꼴" : lang === "jp" ? "일본어 글꼴" : "글꼴") + help(tip),
+    label = (lang === "en" ? T("영어 글꼴") : lang === "jp" ? T("일본어 글꼴") : T("글꼴")) + help(tip),
     known = list.some(([v]) => String(v) === String(cur));
   return field(
     label,
@@ -225,21 +225,21 @@ function fontPicker() {
 }
 // 대사 디자인: 이름만 늘어놓는 대신 작은 모양 그림으로 고르기
 const SPEAKER_MODES = [
-  ["color", "대사만", '<span class="sm-q">“그냥.”</span>'],
-  ["inline", "이름 + 대사", '<b class="sm-n">민호</b> · <span class="sm-q">“그냥.”</span>'],
-  ["stack", "이름 위 / 대사 아래", '<b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span>'],
-  ["line", "세로선", '<span class="sm-line"><b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span></span>'],
-  ["box", "테두리 박스", '<span class="sm-box"><b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span></span>'],
-  ["bubble", "메신저 말풍선", '<b class="sm-n sm-block">민호</b><span class="sm-bubble">“그냥.”</span>'],
-  ["tag", "이름표", '<b class="sm-tag">민호</b><span class="sm-q">“그냥.”</span>'],
-  ["script", "대본", '<span class="sm-script"><b class="sm-n">민호</b><span class="sm-q">“그냥.”</span></span>'],
+  ["color", T("대사만"), T('<span class="sm-q">“그냥.”</span>')],
+  ["inline", T("이름 + 대사"), T('<b class="sm-n">민호</b> · <span class="sm-q">“그냥.”</span>')],
+  ["stack", T("이름 위 / 대사 아래"), T('<b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span>')],
+  ["line", T("세로선"), T('<span class="sm-line"><b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span></span>')],
+  ["box", T("테두리 박스"), T('<span class="sm-box"><b class="sm-n sm-block">민호</b><span class="sm-q">“그냥.”</span></span>')],
+  ["bubble", T("메신저 말풍선"), T('<b class="sm-n sm-block">민호</b><span class="sm-bubble">“그냥.”</span>')],
+  ["tag", T("이름표"), T('<b class="sm-tag">민호</b><span class="sm-q">“그냥.”</span>')],
+  ["script", T("대본"), T('<span class="sm-script"><b class="sm-n">민호</b><span class="sm-q">“그냥.”</span></span>')],
 ];
 function speakerModePicker() {
   let cur = state.style.speakerMode || "inline";
   return (
-    '<div class="field field-wide"><label>대사 디자인' +
-    help("이름(화자)과 대사를 어떤 모양으로 보여줄지 골라요. 원문에 ‘이름 | “대사”’로 쓴 줄에 적용돼요.") +
-    '</label><div class="speaker-modes" role="radiogroup" aria-label="대사 디자인">' +
+    T('<div class="field field-wide"><label>대사 디자인') +
+    help(T("이름(화자)과 대사를 어떤 모양으로 보여줄지 골라요. 원문에 ‘이름 | “대사”’로 쓴 줄에 적용돼요.")) +
+    T('</label><div class="speaker-modes" role="radiogroup" aria-label="대사 디자인">') +
     SPEAKER_MODES.map(
       ([k, n, demo]) =>
         `<button type="button" role="radio" aria-checked="${cur === k}" data-speaker-mode="${k}" class="${cur === k ? "active" : ""}"><span class="sm-demo" aria-hidden="true">${demo}</span><span class="sm-name">${n}</span></button>`,
@@ -253,44 +253,44 @@ function sectionHTML(t) {
   if (t === "type") {
     html =
       '<div class="font-scope"><span id="fontScope">' +
-      (selection ? "선택한 글자만 변경" : "본문 전체 글꼴") +
+      (selection ? T("선택한 글자만 변경") : T("본문 전체 글꼴")) +
       '</span><button id="resetPartialFont" ' +
       (selection ? "" : "hidden") +
-      '>부분 글꼴 초기화</button></div><div class="font-tabs">' +
+      T('>부분 글꼴 초기화</button></div><div class="font-tabs">') +
       [
-        ["ko", "한국어"],
-        ["en", "영어"],
-        ["jp", "일본어"],
-        ["local", "내 폰트"],
+        ["ko", T("한국어")],
+        ["en", T("영어")],
+        ["jp", T("일본어")],
+        ["local", T("내 폰트")],
       ]
         .map(([k, n]) => '<button data-font-tab="' + k + '" class="' + (fontTab === k ? "active" : "") + '">' + n + "</button>")
         .join("") +
       "</div>" +
       fontPicker() +
-      (fontTab === "local" ? '<label>내 폰트 추가 <input id=fontUpload type=file accept=".ttf,.otf,.woff,.woff2"></label>' : "") +
-      range("size", "크기", 10, 64, 1) +
-      range("spacing", "자간", -5, 10, 0.1) +
-      range("line", "행간", 1, 3, 0.05) +
-      range("widthScale", "장평" + help("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게."), 70, 130, 1) +
-      toggle("bold", "굵게") +
-      toggle("italic", "기울임") +
-      '<div class="group"><h3>괄호 ( ) 안 글자' +
-      help("번역 병기나 속마음처럼 괄호로 묶인 부분만 색과 크기를 따로 정해요.") +
+      (fontTab === "local" ? T('<label>내 폰트 추가 <input id=fontUpload type=file accept=".ttf,.otf,.woff,.woff2"></label>') : "") +
+      range("size", T("크기"), 10, 64, 1) +
+      range("spacing", T("자간"), -5, 10, 0.1) +
+      range("line", T("행간"), 1, 3, 0.05) +
+      range("widthScale", T("장평") + help(T("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게.")), 70, 130, 1) +
+      toggle("bold", T("굵게")) +
+      toggle("italic", T("기울임")) +
+      T('<div class="group"><h3>괄호 ( ) 안 글자') +
+      help(T("번역 병기나 속마음처럼 괄호로 묶인 부분만 색과 크기를 따로 정해요.")) +
       "</h3>" +
-      range("parenSize", "크기 (%)", 50, 150, 1) +
-      '<p class="hint">글자색은 위의 「색」 탭에서 바꿔요.</p>' +
+      range("parenSize", T("크기 (%)"), 50, 150, 1) +
+      T('<p class="hint">글자색은 위의 「색」 탭에서 바꿔요.</p>') +
       "</div>" +
-      `<details class="group" ${advancedOpen ? "open" : ""}><summary>고급 설정</summary>${range("word", "어간" + help("단어와 단어 사이 간격이에요."), -5, 20, 0.5)}</details>`;
+      T`<details class="group" ${advancedOpen ? "open" : ""}><summary>고급 설정</summary>${range("word", T("어간") + help(T("단어와 단어 사이 간격이에요.")), -5, 20, 0.5)}</details>`;
   }
   if (t === "images") {
     let x = photoList().find((x) => x.id === selectedPhoto);
     html =
-      '<label>사진 추가 <input id="photoUpload" type="file" accept="image/*" multiple></label><div class="photo-list">' +
+      T('<label>사진 추가 <input id="photoUpload" type="file" accept="image/*" multiple></label><div class="photo-list">') +
       photoList()
-        .map((p, i) => '<button data-photo-select="' + p.id + '" class="' + (p.id === selectedPhoto ? "active" : "") + '">사진 ' + (i + 1) + "</button>")
+        .map((p, i) => '<button data-photo-select="' + p.id + '" class="' + (p.id === selectedPhoto ? "active" : "") + '">' + T`사진 ${i + 1}` + "</button>")
         .join("") +
       "</div>" +
-      (photoList().length && !x ? '<p class="hint">설정할 사진을 고르거나 미리보기에서 사진을 누르세요.</p>' : "");
+      (photoList().length && !x ? T('<p class="hint">설정할 사진을 고르거나 미리보기에서 사진을 누르세요.</p>') : "");
     if (x) {
       let opt = (k, label, values) =>
         '<label class="photo-field">' +
@@ -315,71 +315,71 @@ function sectionHTML(t) {
         x[k] +
         '"></label>';
       let n = paraTotal(),
-        where = x.at < 0 || x.at >= n ? "본문 맨 아래" : x.at + 1 + "번째 문단 앞";
+        where = x.at < 0 || x.at >= n ? T("본문 맨 아래") : T`${x.at + 1}번째 문단 앞`;
       html +=
-        '<div class="photo-move"><span>위치: ' +
+        T('<div class="photo-move"><span>위치: ') +
         where +
-        '</span><button data-photo-move="-1" aria-label="사진을 한 문단 위로">▲ 위로</button><button data-photo-move="1" aria-label="사진을 한 문단 아래로">▼ 아래로</button></div>' +
-        `<p class="hint">정렬: <b>${{ left: "왼쪽", center: "가운데", right: "오른쪽", "wrap-left": "왼쪽 · 글 감싸기", "wrap-right": "오른쪽 · 글 감싸기" }[x.align] || "가운데"}</b><br>미리보기에서 사진을 끌어 <b>문단 사이</b>에 놓으면 놓은 가로 위치(왼쪽·가운데·오른쪽)로, <b>문단 한가운데</b>에 놓으면 그 문단을 감싸요(굵은 세로 막대로 표시). 휴대폰은 길게 누른 뒤 움직여요.</p>` +
-        `<label class="photo-field photo-size">크기 (%)<input type="range" data-photo-key="width" min="10" max="100" step="1" value="${Math.round(x.width)}" aria-label="사진 크기"><input type="number" data-photo-key="width" min="10" max="100" value="${Math.round(x.width)}" aria-label="사진 크기 수치"></label>` +
-        '<div class="photo-move"><span>삽화 칸으로</span><button data-photo-art="left">◧ 왼쪽 채우기</button><button data-photo-art="right">오른쪽 채우기 ◨</button></div>' +
-        '<p class="hint">크기는 사진 비율을 그대로 둔 채 바뀌어요. 미리보기에서 사진 오른쪽 아래 모서리를 끌어도 돼요. 위·아래·좌·우 핸들은 보이는 영역(비율)을 잘라요.</p>' +
-        '<button id="photoResetCrop">원본 비율 복원</button>' +
-        opt("line", "테두리", [
-          ["none", "없음"],
-          ["solid", "실선"],
-          ["dotted", "점선"],
-          ["double", "이중선"],
+        T('</span><button data-photo-move="-1" aria-label="사진을 한 문단 위로">▲ 위로</button><button data-photo-move="1" aria-label="사진을 한 문단 아래로">▼ 아래로</button></div>') +
+        T`<p class="hint">정렬: <b>${{ left: T("왼쪽"), center: T("가운데"), right: T("오른쪽"), "wrap-left": T("왼쪽 · 글 감싸기"), "wrap-right": T("오른쪽 · 글 감싸기") }[x.align] || T("가운데")}</b><br>미리보기에서 사진을 끌어 <b>문단 사이</b>에 놓으면 놓은 가로 위치(왼쪽·가운데·오른쪽)로, <b>문단 한가운데</b>에 놓으면 그 문단을 감싸요(굵은 세로 막대로 표시). 휴대폰은 길게 누른 뒤 움직여요.</p>` +
+        T`<label class="photo-field photo-size">크기 (%)<input type="range" data-photo-key="width" min="10" max="100" step="1" value="${Math.round(x.width)}" aria-label="사진 크기"><input type="number" data-photo-key="width" min="10" max="100" value="${Math.round(x.width)}" aria-label="사진 크기 수치"></label>` +
+        T('<div class="photo-move"><span>삽화 칸으로</span><button data-photo-art="left">◧ 왼쪽 채우기</button><button data-photo-art="right">오른쪽 채우기 ◨</button></div>') +
+        T('<p class="hint">크기는 사진 비율을 그대로 둔 채 바뀌어요. 미리보기에서 사진 오른쪽 아래 모서리를 끌어도 돼요. 위·아래·좌·우 핸들은 보이는 영역(비율)을 잘라요.</p>') +
+        T('<button id="photoResetCrop">원본 비율 복원</button>') +
+        opt("line", T("테두리"), [
+          ["none", T("없음")],
+          ["solid", T("실선")],
+          ["dotted", T("점선")],
+          ["double", T("이중선")],
         ]) +
-        num("border", "두께", 0, 20) +
-        num("radius", "모서리", 0, 100) +
-        num("gap", "여백", 0, 100) +
-        '<label class="photo-field">테두리 색<input type="color" data-photo-key="color" value="' +
+        num("border", T("두께"), 0, 20) +
+        num("radius", T("모서리"), 0, 100) +
+        num("gap", T("여백"), 0, 100) +
+        T('<label class="photo-field">테두리 색<input type="color" data-photo-key="color" value="') +
         x.color +
-        '"></label><label>사진 교체<input id="photoReplace" type="file" accept="image/*"></label><button id="photoDelete">사진 삭제</button>';
+        T('"></label><label>사진 교체<input id="photoReplace" type="file" accept="image/*"></label><button id="photoDelete">사진 삭제</button>');
     }
   }
   if (t === "source") {
-    html = "<p>왼쪽 원문 입력란에서 글을 편집하세요. 미리보기는 같은 위치에 유지됩니다.</p>";
+    html = T("<p>왼쪽 원문 입력란에서 글을 편집하세요. 미리보기는 같은 위치에 유지됩니다.</p>");
   }
   if (t === "marks") {
     html =
-      '<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 형광펜은 방금 칠했거나 미리보기에서 칠한 글자를 누르면, 모양·색·투명도를 바꾸는 즉시 바뀌어요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="clear">서식 해제</button></div>' +
-      '<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>' +
+      T('<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 형광펜은 방금 칠했거나 미리보기에서 칠한 글자를 누르면, 모양·색·투명도를 바꾸는 즉시 바뀌어요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="clear">서식 해제</button></div>') +
+      T('<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>') +
       swatches("textMarkColor") +
-      '<h4 class="sub">형광펜</h4><div class="mark-controls"><input type="color" id="markColor" aria-label="형광펜 색"><select id="markMode" aria-label="형광펜 모양"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div>' +
+      T('<h4 class="sub">형광펜</h4><div class="mark-controls"><input type="color" id="markColor" aria-label="형광펜 색"><select id="markMode" aria-label="형광펜 모양"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div>') +
       swatches("markColor") +
-      '<label class="mark-opacity">투명도 <input id="markOpacity" type="range" min="0.1" max="1" step="0.05"></label><button data-mark="highlight">형광펜 적용</button>' +
-      '<h3>선택 글자 가리기</h3><p class="hint">미리보기에서 글자를 선택한 후 적용하세요.</p><div class="mask-tools"><button data-mask="blur">블러</button><button data-mask="cover">불투명 가림</button><button data-mask="">가림 해제</button></div></div>';
+      T('<label class="mark-opacity">투명도 <input id="markOpacity" type="range" min="0.1" max="1" step="0.05"></label><button data-mark="highlight">형광펜 적용</button>') +
+      T('<h3>선택 글자 가리기</h3><p class="hint">미리보기에서 글자를 선택한 후 적용하세요.</p><div class="mask-tools"><button data-mask="blur">블러</button><button data-mask="cover">불투명 가림</button><button data-mask="">가림 해제</button></div></div>');
   }
   if (t === "paragraph") {
     html =
-      select("align", "정렬", [
-        ["left", "왼쪽"],
-        ["center", "가운데"],
-        ["right", "오른쪽"],
-        ["justify", "양쪽"],
+      select("align", T("정렬"), [
+        ["left", T("왼쪽")],
+        ["center", T("가운데")],
+        ["right", T("오른쪽")],
+        ["justify", T("양쪽")],
       ]) +
-      range("paragraph", "문단 간격", 0, 80, 1) +
-      range("indent", "들여쓰기" + help("문단 첫 줄만 안쪽으로 들여 써요. 말풍선 대사에는 적용되지 않아요."), 0, 64, 1) +
-      select("bodyMode", "첫 문단", [
-        ["normal", "기본"],
-        ["dropcap", "드롭캡"],
-        ["initial", "이니셜"],
-        ["first-emphasis", "첫 줄 강조"],
-        ["quote-block", "인용문"],
+      range("paragraph", T("문단 간격"), 0, 80, 1) +
+      range("indent", T("들여쓰기") + help(T("문단 첫 줄만 안쪽으로 들여 써요. 말풍선 대사에는 적용되지 않아요.")), 0, 64, 1) +
+      select("bodyMode", T("첫 문단"), [
+        ["normal", T("기본")],
+        ["dropcap", T("드롭캡")],
+        ["initial", T("이니셜")],
+        ["first-emphasis", T("첫 줄 강조")],
+        ["quote-block", T("인용문")],
       ]) +
-      select("columns", "단 구성", [
-        [1, "1단"],
-        [2, "2단"],
+      select("columns", T("단 구성"), [
+        [1, T("1단")],
+        [2, T("2단")],
       ]) +
-      inactive(+s.columns !== 2 || s.writing === "vertical", range("columnGap", "단 사이 여백" + help("가로쓰기 2단에서만 적용돼요."), 0, 120, 1)) +
-      select("writing", "쓰기 방향", [
-        ["horizontal", "가로쓰기"],
-        ["vertical", "세로쓰기"],
+      inactive(+s.columns !== 2 || s.writing === "vertical", range("columnGap", T("단 사이 여백") + help(T("가로쓰기 2단에서만 적용돼요.")), 0, 120, 1)) +
+      select("writing", T("쓰기 방향"), [
+        ["horizontal", T("가로쓰기")],
+        ["vertical", T("세로쓰기")],
       ]) +
-      inactive(s.writing !== "vertical", range("verticalHeight", "세로쓰기 높이" + help("세로쓰기에서만 적용돼요. 한 줄의 길이(세로 높이)예요."), 240, 1400, 10)) +
-      (s.writing === "vertical" ? toggle("tcy", "숫자 두세 자리 가로로 묶기") : "");
+      inactive(s.writing !== "vertical", range("verticalHeight", T("세로쓰기 높이") + help(T("세로쓰기에서만 적용돼요. 한 줄의 길이(세로 높이)예요.")), 240, 1400, 10)) +
+      (s.writing === "vertical" ? toggle("tcy", T("숫자 두세 자리 가로로 묶기")) : "");
   }
   if (t === "layout") {
     html =
@@ -390,53 +390,53 @@ function sectionHTML(t) {
         [1080, 1440, "3:4"],
         [1080, 1920, "9:16"],
         [1200, 675, "16:9"],
-        [720, 0, "자동"],
+        [720, 0, T("자동")],
       ]
-        .map(([w, h, n]) => `<button type="button" data-canvas="${w}x${h}"><b>${n}</b><span>${h ? w + "×" + h : w + " · 자동 높이"}</span></button>`)
+        .map(([w, h, n]) => `<button type="button" data-canvas="${w}x${h}"><b>${n}</b><span>${h ? w + "×" + h : w + T(" · 자동 높이")}</span></button>`)
         .join("") +
       "</div>" +
-      range("width", "캔버스 가로 (px)", 320, 2400, 10) +
-      range("padding", "좌우 여백", 0, 150, 1) +
-      range("top", "상단 여백", 0, 150, 1) +
-      range("bottom", "하단 여백", 0, 150, 1) +
-      select("ratio", "캔버스 비율", [
-        ["auto", "자동 (글 길이에 맞춤)"],
+      range("width", T("캔버스 가로 (px)"), 320, 2400, 10) +
+      range("padding", T("좌우 여백"), 0, 150, 1) +
+      range("top", T("상단 여백"), 0, 150, 1) +
+      range("bottom", T("하단 여백"), 0, 150, 1) +
+      select("ratio", T("캔버스 비율"), [
+        ["auto", T("자동 (글 길이에 맞춤)")],
         ["1:1", "1:1"],
         ["4:5", "4:5"],
         ["3:4", "3:4"],
         ["9:16", "9:16"],
         ["16:9", "16:9"],
-        ["custom", "직접 입력 (세로 px)"],
+        ["custom", T("직접 입력 (세로 px)")],
       ]) +
-      (s.ratio === "custom" ? range("canvasHeight", "캔버스 세로 (px)", 200, 4000, 10) : "") +
+      (s.ratio === "custom" ? range("canvasHeight", T("캔버스 세로 (px)"), 200, 4000, 10) : "") +
       (s.ratio && s.ratio !== "auto"
-        ? select("valign", "글 세로 위치" + help("캔버스가 글보다 클 때 글을 위·가운데·아래 중 어디에 둘지 정해요."), [
-            ["top", "위"],
-            ["center", "가운데"],
-            ["bottom", "아래"],
+        ? select("valign", T("글 세로 위치") + help(T("캔버스가 글보다 클 때 글을 위·가운데·아래 중 어디에 둘지 정해요.")), [
+            ["top", T("위")],
+            ["center", T("가운데")],
+            ["bottom", T("아래")],
           ]) +
-          toggle("autoFit", "글이 넘치면 글자 자동으로 줄이기") +
-          `<p class="hint">이미지 크기: ${s.width} × ${pageHeight()} px${s.autoFit && $("paper").dataset.autoFit ? ` · 지금 글자를 ${$("paper").dataset.autoFit}%로 줄였어요` : ""}</p>`
-        : '<p class="hint">높이는 원문 길이에 맞춰 자동 조절돼요.</p>') +
-      '<div class="group" id="splitGroup"><h3>페이지 자동 나누기</h3>' +
+          toggle("autoFit", T("글이 넘치면 글자 자동으로 줄이기")) +
+          T`<p class="hint">이미지 크기: ${s.width} × ${pageHeight()} px${s.autoFit && $("paper").dataset.autoFit ? T` · 지금 글자를 ${$("paper").dataset.autoFit}%로 줄였어요` : ""}</p>`
+        : T('<p class="hint">높이는 원문 길이에 맞춰 자동 조절돼요.</p>')) +
+      T('<div class="group" id="splitGroup"><h3>페이지 자동 나누기</h3>') +
       (s.ratio && s.ratio !== "auto"
-        ? '<p class="hint">캔버스 높이에 맞춰, 넘치는 문단을 다음 장으로 넘겨요.</p>'
+        ? T('<p class="hint">캔버스 높이에 맞춰, 넘치는 문단을 다음 장으로 넘겨요.</p>')
         : field(
-            "기준",
-            `<select id="splitMode" aria-label="나누는 기준"><option value="height" ${splitMode === "height" ? "selected" : ""}>페이지 높이 (px)</option><option value="chars" ${splitMode === "chars" ? "selected" : ""}>글자 수</option></select>`,
+            T("기준"),
+            T`<select id="splitMode" aria-label="나누는 기준"><option value="height" ${splitMode === "height" ? "selected" : ""}>페이지 높이 (px)</option><option value="chars" ${splitMode === "chars" ? "selected" : ""}>글자 수</option></select>`,
           ) +
-          field("값", `<input id="splitValue" type="number" inputmode="numeric" min="50" max="20000" value="${splitMode === "height" ? splitHeight : splitChars}" aria-label="나누는 기준 값">`)) +
-      '<button id="runSplit" class="divider-add">자동으로 나누기</button></div>';
+          field(T("값"), T`<input id="splitValue" type="number" inputmode="numeric" min="50" max="20000" value="${splitMode === "height" ? splitHeight : splitChars}" aria-label="나누는 기준 값">`)) +
+      T('<button id="runSplit" class="divider-add">자동으로 나누기</button></div>');
   }
   if (t === "design") {
     if (!["layout", "bg", "text", "decor"].includes(designTab)) designTab = { title: "text", credit: "text" }[designTab] || "layout";
     let menu =
       '<div class="design-tabs">' +
       [
-        ["layout", "배치"],
-        ["bg", "배경"],
-        ["text", "제목·출처"],
-        ["decor", "장식"],
+        ["layout", T("배치")],
+        ["bg", T("배경")],
+        ["text", T("제목·출처")],
+        ["decor", T("장식")],
       ]
         .map(([k, n]) => '<button data-design-tab="' + k + '" class="' + (designTab === k ? "active" : "") + '">' + n + "</button>")
         .join("") +
@@ -446,118 +446,118 @@ function sectionHTML(t) {
       (designTab === "layout"
           ? sectionHTML("layout")
           : designTab === "bg"
-            ? '<div class="group"><h3>배경색</h3>' + color("background", "배경색") + "</div>" + backgroundPanel()
+            ? T('<div class="group"><h3>배경색</h3>') + color("background", T("배경색")) + "</div>" + backgroundPanel()
           : designTab === "text"
-              ? '<div class="group"><h3>제목</h3>' +
-                textfield("title", "제목") +
-                textfield("subtitle", "부제목") +
-                select("titleMode", "스타일", [
-                  ["basic", "기본"],
-                  ["novel", "소설형"],
-                  ["line", "구분선"],
-                  ["label", "라벨"],
-                  ["chapter", "챕터"],
+              ? T('<div class="group"><h3>제목</h3>') +
+                textfield("title", T("제목")) +
+                textfield("subtitle", T("부제목")) +
+                select("titleMode", T("스타일"), [
+                  ["basic", T("기본")],
+                  ["novel", T("소설형")],
+                  ["line", T("구분선")],
+                  ["label", T("라벨")],
+                  ["chapter", T("챕터")],
                 ]) +
-                range("titleSize", "크기", 12, 80, 1) +
-                select("titleAlign", "정렬", [
-                  ["left", "왼쪽"],
-                  ["center", "중앙"],
-                  ["right", "오른쪽"],
+                range("titleSize", T("크기"), 12, 80, 1) +
+                select("titleAlign", T("정렬"), [
+                  ["left", T("왼쪽")],
+                  ["center", T("중앙")],
+                  ["right", T("오른쪽")],
                 ]) +
-                '</div><div class="group"><h3>출처</h3>' +
-                textfield("credit", "직접 입력") +
-                '<p class="hint">아래 책 정보를 채우면 직접 입력 대신 양식으로 표시돼요.</p>' +
-                textfield("creditBook", "책 제목") +
-                textfield("creditAuthor", "저자") +
-                textfield("creditPublisher", "출판사") +
-                textfield("creditPage", "쪽") +
-                select("creditFormat", "표기 방식", [
-                  ["book", "『제목』, 저자, 출판사, p.12"],
-                  ["author", "저자, 『제목』(출판사), 12쪽"],
-                  ["short", "— 저자, 『제목』"],
+                T('</div><div class="group"><h3>출처</h3>') +
+                textfield("credit", T("직접 입력")) +
+                T('<p class="hint">아래 책 정보를 채우면 직접 입력 대신 양식으로 표시돼요.</p>') +
+                textfield("creditBook", T("책 제목")) +
+                textfield("creditAuthor", T("저자")) +
+                textfield("creditPublisher", T("출판사")) +
+                textfield("creditPage", T("쪽")) +
+                select("creditFormat", T("표기 방식"), [
+                  ["book", T("『제목』, 저자, 출판사, p.12")],
+                  ["author", T("저자, 『제목』(출판사), 12쪽")],
+                  ["short", T("— 저자, 『제목』")],
                 ]) +
-                select("creditMode", "스타일", [
-                  ["basic", "기본"],
-                  ["quote", "인용형"],
-                  ["center", "중앙"],
-                  ["line", "구분선"],
-                  ["label", "라벨"],
+                select("creditMode", T("스타일"), [
+                  ["basic", T("기본")],
+                  ["quote", T("인용형")],
+                  ["center", T("중앙")],
+                  ["line", T("구분선")],
+                  ["label", T("라벨")],
                 ]) +
-                range("creditSize", "크기", 8, 40, 1) +
+                range("creditSize", T("크기"), 8, 40, 1) +
                 "</div>"
-              : '<div class="group"><h3>페이지 테두리</h3>' +
-                range("border", "테두리", 0, 10, 1) +
-                range("radius", "모서리", 0, 60, 1) +
-                '</div><div class="group"><h3>페이지 번호</h3>' +
-                textfield("pageLabel", "표시할 번호") +
-                select("pageAlign", "번호 정렬", [
-                  ["left", "왼쪽"],
-                  ["center", "가운데"],
-                  ["right", "오른쪽"],
+              : T('<div class="group"><h3>페이지 테두리</h3>') +
+                range("border", T("테두리"), 0, 10, 1) +
+                range("radius", T("모서리"), 0, 60, 1) +
+                T('</div><div class="group"><h3>페이지 번호</h3>') +
+                textfield("pageLabel", T("표시할 번호")) +
+                select("pageAlign", T("번호 정렬"), [
+                  ["left", T("왼쪽")],
+                  ["center", T("가운데")],
+                  ["right", T("오른쪽")],
                 ]) +
-                '</div><div class="group"><h3>서명 · 워터마크</h3>' +
-                textfield("watermark", "표시할 글") +
-                select("markPos", "위치", [
-                  ["left", "왼쪽 아래"],
-                  ["center", "가운데 아래"],
-                  ["right", "오른쪽 아래"],
+                T('</div><div class="group"><h3>서명 · 워터마크</h3>') +
+                textfield("watermark", T("표시할 글")) +
+                select("markPos", T("위치"), [
+                  ["left", T("왼쪽 아래")],
+                  ["center", T("가운데 아래")],
+                  ["right", T("오른쪽 아래")],
                 ]) +
-                '<p class="hint">SNS 아이디나 서명을 페이지 아래 구석에 작게 넣어요.</p></div>');
+                T('<p class="hint">SNS 아이디나 서명을 페이지 아래 구석에 작게 넣어요.</p></div>'));
   }
   if (t === "theme")
     html =
       colorThemesHTML() +
-      '<div class="group"><h3>완성형 조판' +
-      help("글꼴·문단·제목·출처 모양을 한 번에 바꿔요. 색은 그대로 두니, 색은 위의 색상 테마에서 골라요. 원문과 사진도 그대로예요.") +
+      T('<div class="group"><h3>완성형 조판') +
+      help(T("글꼴·문단·제목·출처 모양을 한 번에 바꿔요. 색은 그대로 두니, 색은 위의 색상 테마에서 골라요. 원문과 사진도 그대로예요.")) +
       '</h3><div class="theme-grid full-themes">' +
       [
-        ["Default", "초기 설정", "처음 모양으로"],
-        ["Literary", "Literary", "소설 · 첫 글자 크게, 들여쓰기"],
-        ["Editorial", "Editorial", "잡지 · 2단, 굵은 제목"],
-        ["Poem", "Poem", "시 · 가운데 정렬, 넉넉한 연 간격"],
-        ["Quote", "Quote Card", "인용 카드 · 정사각형, 글자 자동 맞춤"],
-        ["Archive", "Archive", "기록 · 고정폭, 라벨 제목"],
-        ["Minimal", "Minimal", "깔끔 · 산세리프, 장식 없음"],
-        ["Japanese", "Japanese", "일본어 · 세로쓰기"],
-        ["Dialogue", "Dialogue", "대화 · 이름 박스"],
+        ["Default", T("초기 설정"), T("처음 모양으로")],
+        ["Literary", "Literary", T("소설 · 첫 글자 크게, 들여쓰기")],
+        ["Editorial", "Editorial", T("잡지 · 2단, 굵은 제목")],
+        ["Poem", "Poem", T("시 · 가운데 정렬, 넉넉한 연 간격")],
+        ["Quote", "Quote Card", T("인용 카드 · 정사각형, 글자 자동 맞춤")],
+        ["Archive", "Archive", T("기록 · 고정폭, 라벨 제목")],
+        ["Minimal", "Minimal", T("깔끔 · 산세리프, 장식 없음")],
+        ["Japanese", "Japanese", T("일본어 · 세로쓰기")],
+        ["Dialogue", "Dialogue", T("대화 · 이름 박스")],
       ]
         .map(([k, n, d]) => `<button data-full-theme="${k}"><b>${n}</b><small>${d}</small></button>`)
         .join("") +
       "</div></div>";
   if (t === "dialogue") {
     html =
-      range("dialoguePt", "대사 크기 (pt)", 6, 72, 0.5) +
-      range("speakerPt", "이름 크기 (pt)", 6, 72, 0.5) +
-      select("bilingualMode", "병기 대사", [
-        ["both", "원문 + 한국어"],
-        ["original", "원문만"],
-        ["ko", "한국어만"],
+      range("dialoguePt", T("대사 크기 (pt)"), 6, 72, 0.5) +
+      range("speakerPt", T("이름 크기 (pt)"), 6, 72, 0.5) +
+      select("bilingualMode", T("병기 대사"), [
+        ["both", T("원문 + 한국어")],
+        ["original", T("원문만")],
+        ["ko", T("한국어만")],
       ]) +
-      toggle("hideQuotes", "따옴표 숨기기") +
-      toggle("hideParens", "괄호 숨기기") +
+      toggle("hideQuotes", T("따옴표 숨기기")) +
+      toggle("hideParens", T("괄호 숨기기")) +
       speakerModePicker() +
-      (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>' : "") +
-      (s.speakerMode === "script" ? '<p class="hint">이름은 왼쪽 칸에 왼쪽 정렬로, 대사는 그 오른쪽에 줄 맞춰 놓여요. 세로쓰기에서는 이름 위 / 대사 아래로 보여요.</p>' : "");
+      (s.speakerMode === "bubble" ? T('<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>') : "") +
+      (s.speakerMode === "script" ? T('<p class="hint">이름은 왼쪽 칸에 왼쪽 정렬로, 대사는 그 오른쪽에 줄 맞춰 놓여요. 세로쓰기에서는 이름 위 / 대사 아래로 보여요.</p>') : "");
   }
   if (t === "characters") {
     detectSpeakers();
     html =
-      "<p>문단을 선택해 화자를 지정하세요.</p>" +
+      T("<p>문단을 선택해 화자를 지정하세요.</p>") +
       s.characters
         .map(
           (c) =>
-            `<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
-              ["circle", "원형"],
-              ["square", "사각형"],
-              ["rounded", "둥근 사각형"],
+            T`<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
+              ["circle", T("원형")],
+              ["square", T("사각형")],
+              ["rounded", T("둥근 사각형")],
             ]
               .map(([v, n]) => `<option value="${v}" ${(c.avatarShape || "circle") === v ? "selected" : ""}>${n}</option>`)
               .join(
                 "",
-              )}</select></div><div class="char-shape"><span>말풍선 위치</span><select data-char-side="${esc(c.id)}"><option value="left" ${(c.side || "left") === "left" ? "selected" : ""}>왼쪽</option><option value="right" ${c.side === "right" ? "selected" : ""}>오른쪽</option></select></div>${c.avatar ? `<div class="char-actions"><button data-avatar-remove="${esc(c.id)}" aria-label="아이콘 삭제">사진 삭제</button><button data-avatar-hide="${esc(c.id)}" aria-pressed="${!!c.avatarHidden}">${c.avatarHidden ? "사진 표시" : "사진 숨기기"}</button></div>` : ""}</div>`,
+              )}</select></div><div class="char-shape"><span>말풍선 위치</span><select data-char-side="${esc(c.id)}"><option value="left" ${(c.side || "left") === "left" ? "selected" : ""}>왼쪽</option><option value="right" ${c.side === "right" ? "selected" : ""}>오른쪽</option></select></div>${c.avatar ? T`<div class="char-actions"><button data-avatar-remove="${esc(c.id)}" aria-label="아이콘 삭제">사진 삭제</button><button data-avatar-hide="${esc(c.id)}" aria-pressed="${!!c.avatarHidden}">${c.avatarHidden ? T("사진 표시") : T("사진 숨기기")}</button></div>` : ""}</div>`,
         )
         .join("") +
-      '<button id="addChar" style="width:100%">＋ 인물 추가</button>';
+      T('<button id="addChar" style="width:100%">＋ 인물 추가</button>');
   }
   return html;
 }
@@ -606,7 +606,7 @@ async function readPhoto(file, maxSide = 1000) {
     c.height = Math.max(1, Math.round(im.height * f));
     c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
     let blob = (await new Promise((r) => c.toBlob(r, "image/webp", 0.8))) || (await new Promise((r) => c.toBlob(r, "image/png")));
-    if (!blob) throw Error("사진 변환 실패");
+    if (!blob) throw Error(T("사진 변환 실패"));
     return { src: await storeMedia(blob), aspect: c.width / c.height };
   } finally {
     URL.revokeObjectURL(url);
@@ -668,7 +668,7 @@ $("controls").addEventListener("change", async (e) => {
       state.style.bgImage = ph.src;
       state.style.bgAspect = ph.aspect;
     } catch (err) {
-      notice("사진을 읽지 못했어요.");
+      notice(T("사진을 읽지 못했어요."));
       return;
     }
     render();
@@ -692,7 +692,7 @@ $("controls").addEventListener("change", async (e) => {
         let d = await readPhoto(el.files[0]);
         c.avatar = d.src;
       } catch (e) {
-        notice("사진을 읽을 수 없어요.");
+        notice(T("사진을 읽을 수 없어요."));
         return;
       }
     } else if (el.dataset.avatarShape) c.avatarShape = el.value;
@@ -728,9 +728,9 @@ $("controls").addEventListener("change", async (e) => {
       render();
       panel();
       commit();
-      notice("사진을 누르면 조절 핸들이 나타나요. 상하좌우로 드래그해 보이는 영역을 조절할 수 있어요.");
+      notice(T("사진을 누르면 조절 핸들이 나타나요. 상하좌우로 드래그해 보이는 영역을 조절할 수 있어요."));
     } catch (err) {
-      notice("사진을 읽지 못했어요.");
+      notice(T("사진을 읽지 못했어요."));
     }
     return;
   }
@@ -747,7 +747,7 @@ $("controls").addEventListener("change", async (e) => {
       let n = paraTotal();
       if (x.at < 0 || x.at >= n) {
         x.at = Math.max(0, n - 1);
-        notice("글 감싸기는 사진 뒤에 오는 문단이 옆으로 흘러요. 사진을 " + (x.at + 1) + "번째 문단 앞으로 옮겼어요. 위/아래 버튼이나 끌어서 위치를 바꿀 수 있어요.");
+        notice(T`글 감싸기는 사진 뒤에 오는 문단이 옆으로 흘러요. 사진을 ${x.at + 1}번째 문단 앞으로 옮겼어요. 위/아래 버튼이나 끌어서 위치를 바꿀 수 있어요.`);
       }
     }
     render();
@@ -768,7 +768,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice(COLOR_THEMES[+btn.dataset.colorTheme].name + " 색상 테마를 적용했어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T`${COLOR_THEMES[+btn.dataset.colorTheme].name} 색상 테마를 적용했어요. 실행 취소(↶)로 되돌릴 수 있어요.`);
     return;
   }
   if (btn?.dataset.canvas) {
@@ -788,7 +788,7 @@ $("controls").addEventListener("click", (e) => {
     return;
   }
   if (btn?.id === "addHtml") {
-    let b = { id: newId(), at: activePara >= 0 ? activePara : -1, html: '<div style="border:1px solid currentColor;padding:10px 14px;border-radius:6px">여기에 HTML을 쓰세요</div>' };
+    let b = { id: newId(), at: activePara >= 0 ? activePara : -1, html: T('<div style="border:1px solid currentColor;padding:10px 14px;border-radius:6px">여기에 HTML을 쓰세요</div>') };
     htmlList().push(b);
     selectedHtml = b.id;
     render();
@@ -801,7 +801,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice("HTML 블록을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T("HTML 블록을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."));
     return;
   }
   if (btn?.dataset.swatch) {
@@ -845,7 +845,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice("배경 사진·삽화를 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T("배경 사진·삽화를 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."));
     return;
   }
   if (btn?.id === "addDivider") {
@@ -853,7 +853,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice((d.at >= 0 ? d.at + 1 + "번째 문단 앞에" : "본문 맨 아래에") + " 구분선을 추가했어요.");
+    notice(d.at >= 0 ? T`${d.at + 1}번째 문단 앞에 구분선을 추가했어요.` : T("본문 맨 아래에 구분선을 추가했어요."));
     return;
   }
   if (btn?.dataset.dividerRemove) {
@@ -861,7 +861,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice("구분선을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T("구분선을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."));
     return;
   }
   if (btn?.dataset.photoArt) {
@@ -874,7 +874,7 @@ $("controls").addEventListener("click", (e) => {
     choose("art");
     render();
     commit();
-    notice("사진을 " + (btn.dataset.photoArt === "left" ? "왼쪽" : "오른쪽") + " 삽화로 옮겼어요. 글은 그대로 두고 사진 비율대로 옆에 붙였어요.");
+    notice(btn.dataset.photoArt === "left" ? T("사진을 왼쪽 삽화로 옮겼어요. 글은 그대로 두고 사진 비율대로 옆에 붙였어요.") : T("사진을 오른쪽 삽화로 옮겼어요. 글은 그대로 두고 사진 비율대로 옆에 붙였어요."));
     return;
   }
   if (btn?.dataset.photoMove) {
@@ -910,7 +910,7 @@ $("controls").addEventListener("click", (e) => {
     render();
     panel();
     commit();
-    notice("사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T("사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."));
   }
 });
 function choose(t) {
@@ -1046,9 +1046,9 @@ $("controls").addEventListener("change", async (e) => {
       if (db) db.transaction("fonts", "readwrite").objectStore("fonts").put(f);
       change("font", f.id);
       panel();
-      notice("폰트 추가됨");
+      notice(T("폰트 추가됨"));
     } catch (err) {
-      notice("폰트를 읽을 수 없습니다");
+      notice(T("폰트를 읽을 수 없습니다"));
     }
     return;
   }
@@ -1101,7 +1101,7 @@ $("controls").addEventListener("click", (e) => {
       panel();
       render();
       commit();
-      notice("초기 조판으로 돌아왔어요. 글꼴·크기와 색은 그대로 뒀어요.");
+      notice(T("초기 조판으로 돌아왔어요. 글꼴·크기와 색은 그대로 뒀어요."));
       return;
     }
     let themes = {
@@ -1125,7 +1125,7 @@ $("controls").addEventListener("click", (e) => {
     panel();
     render();
     commit();
-    notice("조판을 바꿨어요. 색은 그대로예요.");
+    notice(T("조판을 바꿨어요. 색은 그대로예요."));
     return;
   }
   if (b.dataset.subTab) {
@@ -1182,7 +1182,7 @@ $("controls").addEventListener("click", (e) => {
     return;
   }
   if (b.id === "addChar") {
-    state.style.characters.push({ id: Date.now().toString(36), name: "인물 " + (state.style.characters.length + 1), color: "#738969" });
+    state.style.characters.push({ id: Date.now().toString(36), name: T`인물 ${state.style.characters.length + 1}`, color: "#738969" });
     panel();
     commit();
   }
@@ -1194,7 +1194,7 @@ $("controls").addEventListener("click", (e) => {
     panel();
     render();
     commit();
-    notice("인물을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+    notice(T("인물을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."));
   }
 });
 
@@ -1249,7 +1249,7 @@ function setSpell(on, quiet) {
   try {
     t.setSelectionRange(a, b);
   } catch (e) {}
-  $("spell").textContent = "맞춤법 " + (on ? "ON" : "OFF");
+  $("spell").textContent = T`맞춤법 ${on ? "ON" : "OFF"}`;
   $("spell").classList.toggle("active", on);
   try {
     localStorage.setItem("excerpt-spell", on ? "1" : "0");
@@ -1258,8 +1258,8 @@ function setSpell(on, quiet) {
   t.focus({ preventScroll: true });
   notice(
     on
-      ? "브라우저 맞춤법 검사를 켰어요. 틀린 곳에 빨간 밑줄이 생기고, 누르거나 오른쪽 클릭하면 고칠 말이 나와요. 한국어 사전이 없는 브라우저(아이폰 등)에서는 밑줄이 안 나올 수 있어요 — 그럴 땐 '검사기 ↗'를 써 보세요."
-      : "맞춤법 검사를 껐어요.",
+      ? T("브라우저 맞춤법 검사를 켰어요. 틀린 곳에 빨간 밑줄이 생기고, 누르거나 오른쪽 클릭하면 고칠 말이 나와요. 한국어 사전이 없는 브라우저(아이폰 등)에서는 밑줄이 안 나올 수 있어요 — 그럴 땐 '검사기 ↗'를 써 보세요.")
+      : T("맞춤법 검사를 껐어요."),
   );
 }
 $("spell").onclick = () => setSpell(!$("text").spellcheck);
@@ -1271,17 +1271,17 @@ $("speller").onclick = async () => {
   let t = $("text"),
     picked = t.selectionEnd > t.selectionStart ? t.value.slice(t.selectionStart, t.selectionEnd) : t.value;
   if (!picked.trim()) {
-    notice("검사할 원문이 없어요.");
+    notice(T("검사할 원문이 없어요."));
     return;
   }
-  if (!confirm("원문" + (picked.length < t.value.length ? "에서 선택한 부분" : "") + "을 복사하고 나라 맞춤법 검사기를 새 창으로 열까요?\n붙여넣은 글은 그 사이트로 전송돼요.")) return;
+  if (!confirm(picked.length < t.value.length ? T("원문에서 선택한 부분을 복사하고 나라 맞춤법 검사기를 새 창으로 열까요?\n붙여넣은 글은 그 사이트로 전송돼요.") : T("원문을 복사하고 나라 맞춤법 검사기를 새 창으로 열까요?\n붙여넣은 글은 그 사이트로 전송돼요."))) return;
   let w = window.open("https://nara-speller.co.kr/speller/", "_blank", "noopener");
   try {
     await navigator.clipboard.writeText(picked);
-    notice("원문을 복사했어요. 열린 검사기 입력칸에 붙여넣으세요. 고친 글은 다시 이 원문 칸에 붙여넣으면 서식이 최대한 유지돼요.");
+    notice(T("원문을 복사했어요. 열린 검사기 입력칸에 붙여넣으세요. 고친 글은 다시 이 원문 칸에 붙여넣으면 서식이 최대한 유지돼요."));
   } catch (e) {
-    notice("복사가 막혀 있어요. 원문 칸에서 직접 복사해 붙여넣어 주세요.");
+    notice(T("복사가 막혀 있어요. 원문 칸에서 직접 복사해 붙여넣어 주세요."));
   }
-  if (!w) notice("팝업이 막혀서 새 창을 열지 못했어요. 브라우저에서 팝업을 허용해 주세요.");
+  if (!w) notice(T("팝업이 막혀서 새 창을 열지 못했어요. 브라우저에서 팝업을 허용해 주세요."));
 };
 $("text").value = state.text;

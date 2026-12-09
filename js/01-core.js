@@ -75,8 +75,8 @@ const defaults = {
   watermark: "",
   markPos: "right",
   characters: [
-    { id: "a", name: "인물 1", color: "#527b9e" },
-    { id: "b", name: "인물 2", color: "#8b659c" },
+    { id: "a", name: T("인물 1"), color: "#527b9e" },
+    { id: "b", name: T("인물 2"), color: "#8b659c" },
   ],
 };
 const sample =
@@ -102,19 +102,19 @@ if (!Array.isArray(state.dividers)) {
     state.dividers.push({ id: "d" + Date.now().toString(36), at: +state.style.ornamentAt >= 0 ? +state.style.ornamentAt : -1, kind: state.style.ornament });
 }
 const tabs = [
-  ["source", "원문", "▤"],
-  ["theme", "테마", "◐"],
-  ["type", "글자", "Aa"],
-  ["paragraph", "문단", "≡"],
-  ["dialogue", "대사", "“”"],
-  ["people", "인물", "♙"],
-  ["insert", "삽입", "▧"],
-  ["design", "디자인", "◇"],
+  ["source", T("원문"), "▤"],
+  ["theme", T("테마"), "◐"],
+  ["type", T("글자"), "Aa"],
+  ["paragraph", T("문단"), "≡"],
+  ["dialogue", T("대사"), "“”"],
+  ["people", T("인물"), "♙"],
+  ["insert", T("삽입"), "▧"],
+  ["design", T("디자인"), "◇"],
 ];
 /* 내용이 많은 탭은 위에 세부 탭을 두어 한 번에 한 묶음만 보여준다 (세로 스크롤을 짧게) */
 const subTabs = {
-  type: [["font", "글꼴·크기"], ["color", "색"], ["marks", "부분 서식"]],
-  insert: [["photo", "사진"], ["divider", "구분선"], ["html", "HTML"]],
+  type: [["font", T("글꼴·크기")], ["color", T("색")], ["marks", T("부분 서식")]],
+  insert: [["photo", T("사진")], ["divider", T("구분선")], ["html", "HTML"]],
 };
 let subTab = { type: "font", insert: "photo" };
 // 다른 곳에서 부르는 이름 → [탭, 세부 탭]
@@ -162,12 +162,12 @@ function persist() {
   try {
     localStorage.setItem("excerpt-workspace-v1", JSON.stringify(state));
     localStorage.setItem("excerpt-presets-v1", JSON.stringify(presets));
-    $("status").textContent = "브라우저에 자동 저장됨";
+    $("status").textContent = T("브라우저에 자동 저장됨");
     persist.warned = false;
     if (typeof archiveAutosave === "function") archiveAutosave();
   } catch (e) {
-    $("status").textContent = "저장 공간 부족 · 자동 저장 안 됨";
-    if (!persist.warned) notice("브라우저 저장 공간이 부족해 자동 저장이 멈췄어요. 보관함에서 백업 파일을 만들어 두고, 쓰지 않는 발췌를 지워 주세요.");
+    $("status").textContent = T("저장 공간 부족 · 자동 저장 안 됨");
+    if (!persist.warned) notice(T("브라우저 저장 공간이 부족해 자동 저장이 멈췄어요. 보관함에서 백업 파일을 만들어 두고, 쓰지 않는 발췌를 지워 주세요."));
     persist.warned = true;
   }
 }
@@ -254,33 +254,33 @@ function oldSegments() {
 // 한국어 글꼴: 명조 / 고딕 / 기기 기본·기타로 묶어 보여준다
 const KOREAN_GROUPS = [
   [
-    "명조 · 바탕",
+    T("명조 · 바탕"),
     [
-      ['"KoPubWorld Batang", serif', "KoPubWorld 바탕"],
+      ['"KoPubWorld Batang", serif', T("KoPubWorld 바탕")],
       ['"Noto Serif KR", serif', "Noto Serif KR"],
-      ['"Nanum Myeongjo", serif', "나눔명조"],
-      ['"Gowun Batang", serif', "고운바탕"],
+      ['"Nanum Myeongjo", serif', T("나눔명조")],
+      ['"Gowun Batang", serif', T("고운바탕")],
     ],
   ],
   [
-    "고딕 · 돋움",
+    T("고딕 · 돋움"),
     [
       ["Pretendard, sans-serif", "Pretendard"],
-      ['"KoPubWorld Dotum", sans-serif', "KoPubWorld 돋움"],
+      ['"KoPubWorld Dotum", sans-serif', T("KoPubWorld 돋움")],
       ['"Noto Sans KR", sans-serif', "Noto Sans KR"],
-      ['"Nanum Gothic", sans-serif', "나눔고딕"],
-      ['"Gowun Dodum", sans-serif', "고운돋움"],
-      ["Presentation, sans-serif", "프리젠테이션"],
+      ['"Nanum Gothic", sans-serif', T("나눔고딕")],
+      ['"Gowun Dodum", sans-serif', T("고운돋움")],
+      ["Presentation, sans-serif", T("프리젠테이션")],
     ],
   ],
   [
-    "기기 기본 · 기타",
+    T("기기 기본 · 기타"),
     [
-      ["serif", "기기 기본 명조"],
-      ["sans-serif", "기기 기본 고딕"],
-      ["monospace", "고정폭"],
-      ["Georgia, serif", "Georgia (영문용)"],
-      ["Arial, sans-serif", "Arial (영문용)"],
+      ["serif", T("기기 기본 명조")],
+      ["sans-serif", T("기기 기본 고딕")],
+      ["monospace", T("고정폭")],
+      ["Georgia, serif", T("Georgia (영문용)")],
+      ["Arial, sans-serif", T("Arial (영문용)")],
     ],
   ],
 ];
@@ -304,11 +304,11 @@ function toggleBreak(i) {
   state.pageBreaks = b.includes(i) ? b.filter((x) => x !== i) : [...b, i];
   render();
   commit();
-  notice((b.includes(i) ? "페이지를 합쳤어요." : "새 페이지를 나눴어요.") + " 총 " + pageRanges().length + "페이지");
+  notice((b.includes(i) ? T("페이지를 합쳤어요.") : T("새 페이지를 나눴어요.")) + T` 총 ${pageRanges().length}페이지`);
 }
 function deletePara(i) {
   movePara(i, -1);
-  notice("문단을 삭제했어요. 실행 취소로 복구할 수 있어요.");
+  notice(T("문단을 삭제했어요. 실행 취소로 복구할 수 있어요."));
 }
 function movePara(from, to) {
   let parts = state.text.split(/(\n\n+)/),
@@ -384,7 +384,7 @@ $("autoPages").onclick = () => {
   if (pageHeight()) return runAutoSplit();
   choose("layout");
   setTimeout(() => $("splitGroup")?.scrollIntoView({ block: "nearest", behavior: "smooth" }), 50);
-  notice("나누는 기준을 고른 뒤 '자동으로 나누기'를 눌러 주세요.");
+  notice(T("나누는 기준을 고른 뒤 '자동으로 나누기'를 눌러 주세요."));
 };
 $("undoBreak").onclick = () => {
   let ranges = pageRanges();
@@ -395,14 +395,14 @@ $("undoBreak").onclick = () => {
   currentPage = Math.max(0, i - 1);
   render();
   commit();
-  notice("페이지 구분을 취소했어요.");
+  notice(T("페이지 구분을 취소했어요."));
 };
 $("clearPages").onclick = () => {
   state.pageBreaks = [];
   currentPage = 0;
   render();
   commit();
-  notice("모든 페이지를 합쳤어요.");
+  notice(T("모든 페이지를 합쳤어요."));
 };
 let designTab = "layout";
 let fontTab = "ko",
@@ -410,15 +410,15 @@ let fontTab = "ko",
 // 영어·일본어 글꼴: 책 발췌에 어울리는 것 위주로, 쓰임새별로 묶어 보여준다
 const FOREIGN_GROUPS = {
   en: [
-    ["세리프 · 책 본문", ["EB Garamond", "Cormorant Garamond", "Libre Baskerville", "Lora", "Crimson Pro", "Source Serif 4", "Spectral"]],
-    ["세리프 · 제목용", ["Playfair Display"]],
-    ["산세리프", ["Inter", "DM Sans", "IBM Plex Sans", "Work Sans"]],
-    ["고정폭 · 손글씨", ["IBM Plex Mono", "Space Mono", "Caveat"]],
+    [T("세리프 · 책 본문"), ["EB Garamond", "Cormorant Garamond", "Libre Baskerville", "Lora", "Crimson Pro", "Source Serif 4", "Spectral"]],
+    [T("세리프 · 제목용"), ["Playfair Display"]],
+    [T("산세리프"), ["Inter", "DM Sans", "IBM Plex Sans", "Work Sans"]],
+    [T("고정폭 · 손글씨"), ["IBM Plex Mono", "Space Mono", "Caveat"]],
   ],
   jp: [
-    ["명조", ["Noto Serif JP", "Shippori Mincho", "Zen Old Mincho", "BIZ UDPMincho"]],
-    ["고딕", ["Noto Sans JP", "Zen Kaku Gothic New", "BIZ UDPGothic", "M PLUS 1p"]],
-    ["둥근 · 손글씨", ["Zen Maru Gothic", "M PLUS Rounded 1c", "Klee One", "Yomogi"]],
+    [T("명조"), ["Noto Serif JP", "Shippori Mincho", "Zen Old Mincho", "BIZ UDPMincho"]],
+    [T("고딕"), ["Noto Sans JP", "Zen Kaku Gothic New", "BIZ UDPGothic", "M PLUS 1p"]],
+    [T("둥근 · 손글씨"), ["Zen Maru Gothic", "M PLUS Rounded 1c", "Klee One", "Yomogi"]],
   ],
 };
 // 목록에서 뺀 글꼴(Cinzel)도 예전에 고른 작업에서는 계속 보이게 허용 목록에는 남긴다
@@ -771,7 +771,7 @@ function applyPartialFont(v) {
 function markSelection(kind, keep = false) {
   captureSelection();
   if (!selection) {
-    notice("미리보기에서 글자를 먼저 선택하세요");
+    notice(T("미리보기에서 글자를 먼저 선택하세요"));
     return;
   }
   let { start, end } = selection;
@@ -815,7 +815,7 @@ document.addEventListener("selectionchange", () => {
   captureSelection();
   let hint = document.getElementById("fontScope"),
     reset = document.getElementById("resetPartialFont");
-  if (hint) hint.textContent = selection ? "선택한 글자만 변경" : "본문 전체 글꼴";
+  if (hint) hint.textContent = selection ? T("선택한 글자만 변경") : T("본문 전체 글꼴");
   if (reset) reset.hidden = !selection;
   let pop = $("selectionPopup"),
     sel = window.getSelection();
@@ -840,13 +840,13 @@ $("selectionPopup").onclick = (e) => {
   }
   if (k === "blur") maskSelection(k);
   else markSelection(k);
-  if (k === "dot") notice("방점은 다시 선택해 '서식 해제'로 지울 수 있어요.");
+  if (k === "dot") notice(T("방점은 다시 선택해 '서식 해제'로 지울 수 있어요."));
   $("selectionPopup").classList.add("hidden");
 };
 function maskSelection(kind) {
   captureSelection();
   if (!selection) {
-    notice("미리보기에서 가릴 글자를 먼저 선택하세요");
+    notice(T("미리보기에서 가릴 글자를 먼저 선택하세요"));
     return;
   }
   let { start, end } = selection;

@@ -2650,7 +2650,10 @@ header .actions #export {
   display: flex;
   align-items: center;
   font-size: 12px;
-  flex: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
 }
 .source .bottom button {
   border: 0;
@@ -3453,4 +3456,70 @@ body.dark #paper .photo-hover-del:hover {
 #paper.ornament-dragging .photo-hover-del,
 #paper .ornament-dragging .photo-hover-del {
   display: none !important;
+}
+
+/* 화면 언어 고르기 (KO / EN / JA) — 상단 버튼 줄의 한 칸 */
+header .actions #uiLang {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 auto;
+  width: 56px;
+  min-height: 56px;
+  margin: 0;
+  padding: 0 !important;
+  background-image: none !important;
+  border: 0;
+  border-left: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 500 13px/1 "IBM Plex Mono", ui-monospace, monospace;
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-align-last: center;
+  cursor: pointer;
+}
+header .actions #uiLang:hover {
+  background: var(--soft);
+}
+header .actions #uiLang:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: -3px;
+}
+header .actions #uiLang option {
+  color: #111;
+  background: #fff;
+}
+@media (max-width: 760px) {
+  header .actions {
+    grid-template-columns: repeat(3, 42px) repeat(2, minmax(0, 1fr)) 40px 40px 42px minmax(0, 1.25fr);
+  }
+  header .actions #uiLang {
+    width: auto;
+    min-height: 44px;
+    font-size: 12px;
+  }
+}
+/* 일본어 화면: 가나·한자는 IBM Plex Sans JP로 */
+html.ui-ja body {
+  font-family: "IBM Plex Sans KR", "IBM Plex Sans JP", "Hiragino Sans", "Yu Gothic", Pretendard, system-ui, sans-serif;
+}
+.source .bottom button {
+  white-space: nowrap;
+}
+/* 영어·일본어 화면의 휴대폰 상단 줄: 글자가 긴 '보관함·프리셋' 칸에 자리를 더 준다 */
+@media (max-width: 760px) {
+  html.ui-en header .actions,
+  html.ui-ja header .actions {
+    grid-template-columns: repeat(3, 34px) repeat(2, minmax(0, 1fr)) 34px 34px 34px minmax(0, 1fr);
+  }
+  html.ui-en header .actions button,
+  html.ui-ja header .actions button {
+    padding: 0 2px;
+    font-size: 12px;
+    letter-spacing: -0.01em;
+  }
+  html.ui-ja header .actions button {
+    font-size: 11px;
+  }
 }

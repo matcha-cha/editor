@@ -48,13 +48,14 @@ async def route(r):
     return await r.fulfill(status=404, body="")
 
 
-async def open_page(p, width=2200, height=1300, mobile=False, storage=None, first_run=False):
+async def open_page(p, width=2200, height=1300, mobile=False, storage=None, first_run=False, locale="ko-KR"):
     b = await launch(p)
     ctx = await b.new_context(
         viewport={"width": width, "height": height},
         device_scale_factor=1,
         is_mobile=mobile,
         has_touch=mobile,
+        locale=locale,  # 화면 언어는 브라우저 언어를 따르므로, 기존 테스트는 한국어로
     )
     await ctx.route("**/*", route)
     if not first_run:

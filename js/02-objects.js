@@ -12,14 +12,14 @@ const DIVIDER_SHAPES = {
   center: '<path d="M0 9H88 M112 9H200"/><circle cx="100" cy="9" r="3" fill="currentColor"/>',
 };
 const dividerKinds = [
-  ["solid", "실선"],
-  ["dots", "점선"],
-  ["dash", "파선"],
-  ["double", "이중선"],
-  ["stars", "별표"],
-  ["diamond", "마름모"],
-  ["center", "중앙점"],
-  ["short", "짧은 선"],
+  ["solid", T("실선")],
+  ["dots", T("점선")],
+  ["dash", T("파선")],
+  ["double", T("이중선")],
+  ["stars", T("별표")],
+  ["diamond", T("마름모")],
+  ["center", T("중앙점")],
+  ["short", T("짧은 선")],
 ];
 let selectedDivider = null;
 function dividerList() {
@@ -56,7 +56,7 @@ function dividerNode(d, interactive) {
       "</g></svg>";
   if (interactive) {
     o.dataset.dividerId = d.id;
-    o.title = "끌어서 이동 · 누르면 설정";
+    o.title = T("끌어서 이동 · 누르면 설정");
     o.classList.add("is-movable");
     if (selectedDivider === d.id) {
       o.classList.add("divider-selected");
@@ -212,8 +212,8 @@ function photoNode(x, interactive) {
     del.type = "button";
     del.className = "photo-hover-del";
     del.textContent = "×";
-    del.title = "사진 삭제";
-    del.setAttribute("aria-label", "사진 삭제");
+    del.title = T("사진 삭제");
+    del.setAttribute("aria-label", T("사진 삭제"));
     del.onpointerdown = (e) => e.stopPropagation();
     del.onclick = (e) => {
       e.stopPropagation();
@@ -262,7 +262,7 @@ function deleteObject(kind, id) {
   render();
   panel();
   commit();
-  notice({ photo: "사진", html: "HTML 블록", divider: "구분선" }[kind] + "을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.");
+  notice({ photo: T("사진을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."), html: T("HTML 블록을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요."), divider: T("구분선을 지웠어요. 실행 취소(↶)로 되돌릴 수 있어요.") }[kind]);
 }
 function objectTools(kind, id) {
   let tools = document.createElement("span"),
@@ -285,16 +285,16 @@ function objectTools(kind, id) {
     };
   tools.className = "para-tools obj-tools";
   tools.dataset.kind = kind;
-  act("↑", "한 문단 위로", () => moveObject(kind, id, -1));
-  act("↓", "한 문단 아래로", () => moveObject(kind, id, 1));
+  act("↑", T("한 문단 위로"), () => moveObject(kind, id, -1));
+  act("↓", T("한 문단 아래로"), () => moveObject(kind, id, 1));
   if (kind !== "divider") {
     sep();
-    act("−", "작게", () => resizeObject(kind, id, -10));
-    act("+", "크게", () => resizeObject(kind, id, 10));
+    act("−", T("작게"), () => resizeObject(kind, id, -10));
+    act("+", T("크게"), () => resizeObject(kind, id, 10));
   }
   sep();
-  act("설정", "설정 열기", () => choose(kind === "photo" ? "images" : kind), "text-btn");
-  act("×", "삭제", () => deleteObject(kind, id), "danger");
+  act(T("설정"), T("설정 열기"), () => choose(kind === "photo" ? "images" : kind), "text-btn");
+  act("×", T("삭제"), () => deleteObject(kind, id), "danger");
   return tools;
 }
 
@@ -308,10 +308,10 @@ function syncMobilePara() {
   let tools, labelText;
   if (activePara >= 0) {
     tools = $("paper").querySelector('p[data-para-index="' + activePara + '"]')?.querySelector(".para-tools");
-    labelText = activePara + 1 + "번";
+    labelText = T`${activePara + 1}번`;
   } else {
     tools = $("paper").querySelector(".obj-tools");
-    labelText = { photo: "사진", html: "HTML", divider: "구분선" }[tools?.dataset.kind];
+    labelText = { photo: T("사진"), html: "HTML", divider: T("구분선") }[tools?.dataset.kind];
   }
   if (!tools) return;
   let row = document.createElement("div"),
@@ -335,7 +335,7 @@ function syncMobilePara() {
         el.onchange();
       };
     } else {
-      if (el.classList.contains("danger")) copy.textContent = "삭제";
+      if (el.classList.contains("danger")) copy.textContent = T("삭제");
       copy.onclick = (e) => el.onclick(e);
     }
     row.append(copy);
@@ -343,9 +343,9 @@ function syncMobilePara() {
   sep();
   let close = document.createElement("button");
   close.type = "button";
-  close.textContent = "닫기";
+  close.textContent = T("닫기");
   close.className = "close-btn";
-  close.setAttribute("aria-label", "문단 선택 해제");
+  close.setAttribute("aria-label", T("문단 선택 해제"));
   close.onclick = () => {
     activePara = -1;
     selectedPhoto = selectedHtml = selectedDivider = null;
@@ -508,16 +508,16 @@ document.addEventListener("pointerup", (e) => {
   if (d.kind === "photo") {
     let x = photoList().find((x) => x.id === d.id);
     if (x) {
-      let side = { left: "왼쪽", center: "가운데", right: "오른쪽" };
+      let side = { left: T("왼쪽"), center: T("가운데"), right: T("오른쪽") };
       if (d.drop.wrap) {
         x.at = d.drop.index;
         x.align = "wrap-" + d.drop.wrap;
         if (x.width > 60) x.width = 40;
-        notice(`사진을 ${d.drop.index + 1}번째 문단 ${side[d.drop.wrap]}에 두고 글이 옆으로 흐르게 했어요.`);
+        notice(T`사진을 ${d.drop.index + 1}번째 문단 ${side[d.drop.wrap]}에 두고 글이 옆으로 흐르게 했어요.`);
       } else {
         x.at = dest;
         x.align = d.drop.side;
-        notice("사진을 " + side[d.drop.side] + " 정렬로 옮겼어요.");
+        notice(T`사진을 ${side[d.drop.side]} 정렬로 옮겼어요.`);
       }
     }
   } else if (d.kind === "divider" || d.kind === "html") {

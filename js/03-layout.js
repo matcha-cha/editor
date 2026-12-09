@@ -186,7 +186,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     if (interactive && area !== "full") {
       let h = document.createElement("div");
       h.className = "art-handle " + (area === "left" || area === "right" ? "vertical" : "horizontal");
-      h.title = "끌어서 사진·글 비율 바꾸기";
+      h.title = T("끌어서 사진·글 비율 바꾸기");
       h.onpointerdown = (e) => startArtResize(e, root, area);
       root.append(h);
     }
@@ -406,64 +406,64 @@ function colorsPanel() {
   const s = state.style;
   detectSpeakers();
   return (
-    '<div class="group"><h3>글</h3>' +
-    color("color", "본문(지문)") +
-    color("quoteColor", "대사 기본" + help("인물을 지정하지 않은 따옴표 대사의 색이에요."), s.color, true) +
-    color("parenColor", "괄호 안" + help("괄호 ( ) 안 글자의 색이에요."), s.color, true) +
+    T('<div class="group"><h3>글</h3>') +
+    color("color", T("본문(지문)")) +
+    color("quoteColor", T("대사 기본") + help(T("인물을 지정하지 않은 따옴표 대사의 색이에요.")), s.color, true) +
+    color("parenColor", T("괄호 안") + help(T("괄호 ( ) 안 글자의 색이에요.")), s.color, true) +
     "</div>" +
-    '<p class="hint">배경색과 배경 사진은 디자인 → 배경에서 바꿔요.</p>' +
-    '<p class="hint">인물별 이름·대사 색은 인물 탭에서 바꿔요.</p>' +
-    '<p class="hint">형광펜·부분 글자색은 글자 탭의 부분 서식에 있어요. 거기서도 이 문서 색 견본을 쓸 수 있어요.</p>'
+    T('<p class="hint">배경색과 배경 사진은 디자인 → 배경에서 바꿔요.</p>') +
+    T('<p class="hint">인물별 이름·대사 색은 인물 탭에서 바꿔요.</p>') +
+    T('<p class="hint">형광펜·부분 글자색은 글자 탭의 부분 서식에 있어요. 거기서도 이 문서 색 견본을 쓸 수 있어요.</p>')
   );
 }
 function backgroundPanel() {
   const s = state.style,
     area = s.bgArea || "full";
   return (
-    '<div class="group"><h3>삽화 칸 · 배경 사진' +
-    help("소설 삽화처럼 페이지 한쪽을 사진으로 꽉 채우고 글을 반대쪽에 두거나, 페이지 전체 배경으로 깔아요.") +
+    T('<div class="group"><h3>삽화 칸 · 배경 사진') +
+    help(T("소설 삽화처럼 페이지 한쪽을 사진으로 꽉 채우고 글을 반대쪽에 두거나, 페이지 전체 배경으로 깔아요.")) +
     "</h3>" +
-    (s.bgImage ? `<div class="bg-thumb"><img src="${esc(mediaSrc(s.bgImage))}" alt=""></div>` : '<p class="hint">사진을 페이지 전체에 깔거나, 한쪽 칸에 두고 글을 옆에 놓을 수 있어요.</p>') +
-    '<label>사진 고르기 <input id="bgUpload" type="file" accept="image/*"></label>' +
+    (s.bgImage ? `<div class="bg-thumb"><img src="${esc(mediaSrc(s.bgImage))}" alt=""></div>` : T('<p class="hint">사진을 페이지 전체에 깔거나, 한쪽 칸에 두고 글을 옆에 놓을 수 있어요.</p>')) +
+    T('<label>사진 고르기 <input id="bgUpload" type="file" accept="image/*"></label>') +
     (s.bgImage
-      ? select("bgArea", "놓는 곳", [
-          ["left", "왼쪽 삽화 칸 · 글은 오른쪽"],
-          ["right", "오른쪽 삽화 칸 · 글은 왼쪽"],
-          ["top", "위쪽 띠 · 글은 아래"],
-          ["bottom", "아래쪽 띠 · 글은 위"],
-          ["full", "페이지 전체 배경 (글 아래)"],
+      ? select("bgArea", T("놓는 곳"), [
+          ["left", T("왼쪽 삽화 칸 · 글은 오른쪽")],
+          ["right", T("오른쪽 삽화 칸 · 글은 왼쪽")],
+          ["top", T("위쪽 띠 · 글은 아래")],
+          ["bottom", T("아래쪽 띠 · 글은 위")],
+          ["full", T("페이지 전체 배경 (글 아래)")],
         ]) +
 
         (area !== "full"
           ? field(
-              "칸 크기",
+              T("칸 크기"),
               (s.bgSizeMode || "auto") === "auto"
-                ? '<span class="art-mode">자동 · 사진 원래 비율</span>'
-                : `<span class="art-mode">직접 · ${area === "left" || area === "right" ? "사진 " + Math.round(s.bgSize ?? 45) + "%" : "띠 " + Math.round(s.bgHeight) + "px"}</span><button type="button" id="artAuto" class="mini-btn">자동으로 되돌리기</button>`,
+                ? T('<span class="art-mode">자동 · 사진 원래 비율</span>')
+                : T`<span class="art-mode">직접 · ${area === "left" || area === "right" ? T("사진 ") + Math.round(s.bgSize ?? 45) + "%" : T("띠 ") + Math.round(s.bgHeight) + "px"}</span><button type="button" id="artAuto" class="mini-btn">자동으로 되돌리기</button>`,
             ) +
-            `<p class="hint">미리보기에서 사진과 글 사이 <b>경계선을 ${area === "left" || area === "right" ? "좌우로" : "위아래로"} 끌면</b> 비율을 바꿀 수 있어요. 끌면 캔버스 폭은 그대로 두고 사진·글 칸 비율만 바뀌어요.</p>`
+            T`<p class="hint">미리보기에서 사진과 글 사이 <b>경계선을 ${area === "left" || area === "right" ? T("좌우로") : T("위아래로")} 끌면</b> 비율을 바꿀 수 있어요. 끌면 캔버스 폭은 그대로 두고 사진·글 칸 비율만 바뀌어요.</p>`
           : "") +
-        select("bgFit", "채우기", [
-          ["cover", "칸을 꽉 채우기 (넘치는 부분 잘림)"],
-          ["contain", "사진 전체 보이기"],
+        select("bgFit", T("채우기"), [
+          ["cover", T("칸을 꽉 채우기 (넘치는 부분 잘림)")],
+          ["contain", T("사진 전체 보이기")],
         ]) +
-        select("bgPos", "보이는 부분" + help("꽉 채우기에서 사진의 어느 부분을 중심으로 보여줄지 정해요."), [
-          ["center", "가운데"],
-          ["top", "위쪽"],
-          ["bottom", "아래쪽"],
-          ["left", "왼쪽"],
-          ["right", "오른쪽"],
+        select("bgPos", T("보이는 부분") + help(T("꽉 채우기에서 사진의 어느 부분을 중심으로 보여줄지 정해요.")), [
+          ["center", T("가운데")],
+          ["top", T("위쪽")],
+          ["bottom", T("아래쪽")],
+          ["left", T("왼쪽")],
+          ["right", T("오른쪽")],
         ]) +
         (area === "full"
-          ? select("bgDimColor", "덮는 색", [
-              ["", "배경색과 같게"],
-              ["#000000", "검은색"],
-              ["#ffffff", "흰색"],
+          ? select("bgDimColor", T("덮는 색"), [
+              ["", T("배경색과 같게")],
+              ["#000000", T("검은색")],
+              ["#ffffff", T("흰색")],
             ]) +
-            range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) +
-            `<p class="hint">진할수록 글이 잘 보여요.${s.bgDimColor === "#000000" ? " 검은색으로 덮을 땐 <b>글자색을 밝게</b> 바꿔 주세요 (색상 테마의 Midnight·Ink처럼)." : ""}</p>`
-          : '<p class="hint">글 칸의 배경은 위의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
-        '<button id="bgRemove" class="divider-add">사진 지우기</button>'
+            range("bgDim", T("덮는 색 진하기 (%)"), 0, 95, 1) +
+            T`<p class="hint">진할수록 글이 잘 보여요.${s.bgDimColor === "#000000" ? T(" 검은색으로 덮을 땐 <b>글자색을 밝게</b> 바꿔 주세요 (색상 테마의 Midnight·Ink처럼).") : ""}</p>`
+          : T('<p class="hint">글 칸의 배경은 위의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>')) +
+        T('<button id="bgRemove" class="divider-add">사진 지우기</button>')
       : "") +
     "</div>"
   );
@@ -487,8 +487,8 @@ const COLOR_THEMES = [
 ];
 function colorThemesHTML() {
   return (
-    '<div class="group"><h3>색상 테마' +
-    help("배경·본문·대사·괄호·인물·형광펜 색을 한 벌로 바꿔요. 바꾼 뒤 아래에서 하나씩 고칠 수 있어요.") +
+    T('<div class="group"><h3>색상 테마') +
+    help(T("배경·본문·대사·괄호·인물·형광펜 색을 한 벌로 바꿔요. 바꾼 뒤 아래에서 하나씩 고칠 수 있어요.")) +
     '</h3><div class="theme-grid color-themes">' +
     COLOR_THEMES.map(
       (t, i) =>
@@ -554,7 +554,7 @@ function htmlNode(b, interactive) {
       o.classList.add("divider-selected");
       o.append(objectTools("html", b.id));
     }
-    o.title = "끌어서 이동 · 누르면 편집";
+    o.title = T("끌어서 이동 · 누르면 편집");
     o.onpointerdown = (e) => armDrag(e, { kind: "html", id: b.id, el: o, longPress: true });
     o.onclick = (e) => {
       e.preventDefault();
@@ -570,19 +570,19 @@ function htmlNode(b, interactive) {
 }
 function htmlPanel() {
   let n = paraTotal(),
-    positions = [[-1, "본문 맨 아래"], ...Array.from({ length: n }, (_, i) => [i, i + 1 + "번째 문단 앞"])],
+    positions = [[-1, T("본문 맨 아래")], ...Array.from({ length: n }, (_, i) => [i, T`${i + 1}번째 문단 앞`])],
     opts = (v) => positions.map(([k, l]) => `<option value="${k}" ${String(k) === String(v) ? "selected" : ""}>${l}</option>`).join("");
   return (
-    '<div class="group"><h3>HTML 블록' +
-    help("표, 목록, 강조 상자, SVG 그림 등을 HTML로 직접 써서 본문 사이에 넣어요. 스크립트와 외부 연결은 지워져요.") +
+    T('<div class="group"><h3>HTML 블록') +
+    help(T("표, 목록, 강조 상자, SVG 그림 등을 HTML로 직접 써서 본문 사이에 넣어요. 스크립트와 외부 연결은 지워져요.")) +
     "</h3>" +
     htmlList()
       .map(
         (b, i) =>
-          `<div class="html-row${selectedHtml === b.id ? " active" : ""}" data-html-id="${esc(b.id)}"><div class="html-row-head"><span class="mono">${i + 1}</span><select data-html-at="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 위치">${opts(b.at >= n ? -1 : b.at)}</select><button type="button" data-html-remove="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 삭제">×</button></div><textarea data-html-edit="${esc(b.id)}" spellcheck="false" rows="4" aria-label="HTML 블록 ${i + 1} 내용">${esc(b.html)}</textarea><div class="html-size"><span>크기</span><input type="range" min="10" max="100" step="1" value="${b.width ?? 100}" data-html-width="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 크기"><output>${b.width ?? 100}%</output><select data-html-align="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 정렬">${[["center", "가운데"], ["left", "왼쪽"], ["right", "오른쪽"]].map(([v, n]) => `<option value="${v}" ${(b.align || "center") === v ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>`,
+          T`<div class="html-row${selectedHtml === b.id ? " active" : ""}" data-html-id="${esc(b.id)}"><div class="html-row-head"><span class="mono">${i + 1}</span><select data-html-at="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 위치">${opts(b.at >= n ? -1 : b.at)}</select><button type="button" data-html-remove="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 삭제">×</button></div><textarea data-html-edit="${esc(b.id)}" spellcheck="false" rows="4" aria-label="HTML 블록 ${i + 1} 내용">${esc(b.html)}</textarea><div class="html-size"><span>크기</span><input type="range" min="10" max="100" step="1" value="${b.width ?? 100}" data-html-width="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 크기"><output>${b.width ?? 100}%</output><select data-html-align="${esc(b.id)}" aria-label="HTML 블록 ${i + 1} 정렬">${[["center", T("가운데")], ["left", T("왼쪽")], ["right", T("오른쪽")]].map(([v, n]) => `<option value="${v}" ${(b.align || "center") === v ? "selected" : ""}>${n}</option>`).join("")}</select></div></div>`,
       )
       .join("") +
-    '<button id="addHtml" class="divider-add">＋ HTML 블록 추가</button><p class="hint">예) &lt;div style="border:1px solid; padding:8px"&gt;메모&lt;/div&gt; · 다른 사이트의 그림 주소는 저장 이미지에 안 나올 수 있어요.</p></div>'
+    T('<button id="addHtml" class="divider-add">＋ HTML 블록 추가</button><p class="hint">예) &lt;div style="border:1px solid; padding:8px"&gt;메모&lt;/div&gt; · 다른 사이트의 그림 주소는 저장 이미지에 안 나올 수 있어요.</p></div>')
   );
 }
 /* 실제 조판 높이로 페이지를 나눈다: 화면 밖에서 전체 글을 한 장으로 조판해 문단 위치를 잰 뒤,
@@ -604,7 +604,7 @@ function splitByHeight(pageH) {
       body.style.width = `calc((100% - ${parseFloat(body.style.columnGap) || 0}px) / 2)`;
     }
     let avail = (pageH - (root.offsetHeight - body.offsetHeight)) * cols;
-    if (avail < 40) throw Error("페이지 높이가 너무 작아요. 여백이나 제목 크기를 줄여 주세요.");
+    if (avail < 40) throw Error(T("페이지 높이가 너무 작아요. 여백이나 제목 크기를 줄여 주세요."));
     let bodyTop = body.getBoundingClientRect().top,
       blocks = [],
       pendingTop = null,
@@ -692,11 +692,10 @@ function runAutoSplit() {
       .filter(pageOverflows);
     if (over.length)
       notice(
-        over.map((i) => i + 1).join(", ") +
-          "쪽은 여전히 넘쳐요. 한 장보다 긴 문단이나 큰 사진·HTML 블록이 있어서예요. 크기를 줄이거나, 미리보기에서 새 장을 시작할 문단을 누른 뒤 나타나는 막대의 '새 장'을 눌러 직접 나눠 주세요.",
+        T`${over.map((i) => i + 1).join(", ")}쪽은 여전히 넘쳐요. 한 장보다 긴 문단이나 큰 사진·HTML 블록이 있어서예요. 크기를 줄이거나, 미리보기에서 새 장을 시작할 문단을 누른 뒤 나타나는 막대의 '새 장'을 눌러 직접 나눠 주세요.`,
       );
-    else if (JSON.stringify(state.pageBreaks) === before) notice("이미 알맞게 나뉘어 있어요.");
-    else notice("총 " + pageRanges().length + "페이지로 나눴어요. 마음에 안 들면 실행 취소(↶)로 되돌릴 수 있어요.");
+    else if (JSON.stringify(state.pageBreaks) === before) notice(T("이미 알맞게 나뉘어 있어요."));
+    else notice(T`총 ${pageRanges().length}페이지로 나눴어요. 마음에 안 들면 실행 취소(↶)로 되돌릴 수 있어요.`);
   } catch (e) {
     notice(e.message);
   }
@@ -852,8 +851,8 @@ function addParaTools(para, idx) {
   let tools = document.createElement("span");
   tools.className = "para-tools";
   let sel = document.createElement("select");
-  sel.setAttribute("aria-label", "문단 화자");
-  for (let [id, name] of [["", "자동"], ["narration", "지문"], ...s.characters.map((c) => [c.id, c.name])]) sel.add(new Option(name, id));
+  sel.setAttribute("aria-label", T("문단 화자"));
+  for (let [id, name] of [["", T("자동")], ["narration", T("지문")], ...s.characters.map((c) => [c.id, c.name])]) sel.add(new Option(name, id));
   sel.value = (state.paraAssign || {})[idx] || "";
   sel.onchange = () => {
     (state.paraAssign ||= {})[idx] = sel.value;
@@ -871,8 +870,8 @@ function addParaTools(para, idx) {
   let grip = document.createElement("button");
   grip.type = "button";
   grip.textContent = "⠿";
-  grip.title = "끌어서 문단 이동";
-  grip.setAttribute("aria-label", "끌어서 문단 이동");
+  grip.title = T("끌어서 문단 이동");
+  grip.setAttribute("aria-label", T("끌어서 문단 이동"));
   grip.className = "grip grip-out";
   grip.onpointerdown = (e) => {
     e.stopPropagation();
@@ -881,11 +880,11 @@ function addParaTools(para, idx) {
   tools.prepend(grip);
   sep();
   for (let item of [
-    ["↑", "위로", () => movePara(idx, idx - 1)],
-    ["↓", "아래로", () => movePara(idx, idx + 1)],
+    ["↑", T("위로"), () => movePara(idx, idx - 1)],
+    ["↓", T("아래로"), () => movePara(idx, idx + 1)],
     null,
-    [broken ? "장 합치기" : "새 장", broken ? "장 합치기" : "여기서 새 장", () => toggleBreak(idx), "text-btn"],
-    ["×", "문단 삭제", () => deletePara(idx), "danger"],
+    [broken ? T("장 합치기") : T("새 장"), broken ? T("장 합치기") : T("여기서 새 장"), () => toggleBreak(idx), "text-btn"],
+    ["×", T("문단 삭제"), () => deletePara(idx), "danger"],
   ]) {
     if (!item) {
       sep();
@@ -926,7 +925,7 @@ function addParaTools(para, idx) {
         if ($("markColor")) $("markColor").value = markColor;
         if ($("markMode")) $("markMode").value = markMode;
         if ($("markOpacity")) $("markOpacity").value = markOpacity;
-        notice("이 형광펜을 골랐어요. 부분 서식에서 모양·색·투명도를 바꾸면 바로 바뀌어요.");
+        notice(T("이 형광펜을 골랐어요. 부분 서식에서 모양·색·투명도를 바꾸면 바로 바뀌어요."));
       }
     } else activeHighlight = null;
     activePara = idx;
