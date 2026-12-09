@@ -3739,3 +3739,9 @@ body.dark .help:focus-visible::after {
 .custom-select-group:first-child {
   border-top: 0;
 }
+@media (min-width: 761px) {
+  /* 세로 스크롤 막대가 생겨도 칸 너비가 바뀌지 않게 자리를 늘 비워 둔다 */
+  .column {
+    scrollbar-gutter: stable;
+  }
+}
