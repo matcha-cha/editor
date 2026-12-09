@@ -193,6 +193,37 @@
   -webkit-text-combine: horizontal;
   text-combine-upright: all;
 }
+.paper .speaker-label.tag {
+  display: inline-block;
+  padding: 0.08em 0.5em 0.1em;
+  margin-right: 0.5em;
+  border-radius: 0.3em;
+  line-height: 1.35;
+  text-indent: 0;
+}
+.paper .speaker-label.tag .speaker-avatar {
+  width: 1.3em;
+  height: 1.3em;
+  margin: -0.1em 0.35em 0 -0.25em;
+}
+.paper p.dialogue-script {
+  position: relative;
+  padding-left: 5.4em;
+  text-indent: 0 !important;
+}
+.paper p.dialogue-script .speaker-label.script-name {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4.6em;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.paper p.dialogue-script .speaker-label.script-name .speaker-avatar {
+  display: none;
+}
 .paper p.dialogue-bubble {
   text-indent: 0 !important;
   display: flow-root;

@@ -465,8 +465,11 @@ function sectionHTML(t) {
         ["line", "세로선"],
         ["box", "테두리 박스"],
         ["bubble", "메신저 말풍선"],
+        ["tag", "이름표"],
+        ["script", "대본 (이름 왼쪽 칸)"],
       ]) +
-      (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>' : "");
+      (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>' : "") +
+      (s.speakerMode === "script" ? '<p class="hint">이름은 왼쪽 칸에, 대사는 이름 오른쪽에 줄 맞춰 놓여요. 세로쓰기에서는 이름 위 / 대사 아래로 보여요.</p>' : "");
   }
   if (t === "characters") {
     detectSpeakers();

@@ -89,6 +89,14 @@ function ensureLangFont(name, lang) {
     })
     .catch(() => langFontState.set(key, "failed"));
 }
+// 배경색 위에서 잘 읽히는 글자색 (흰색 또는 거의 검정)
+function readableOn(hex) {
+  let m = /^#?([0-9a-f]{6})/i.exec(hex || "");
+  if (!m) return "#fff";
+  let [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255).map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  let L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.06 ? "#fff" : "#161616";
+}
 function buildPage(root, { page = currentPage, interactive = false, natural = false } = {}) {
   const s = state.style,
     total = paraTotal(),
@@ -214,8 +222,10 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       return;
     }
     if (idx === bounds[0] && s.bodyMode !== "normal") para.classList.add(s.bodyMode);
-    let speaker = speakerAt(idx);
-    if (speaker && s.speakerMode === "bubble") {
+    let speaker = speakerAt(idx),
+      // 대본형은 가로쓰기에서만 (세로쓰기면 이름 위 / 대사 아래로)
+      mode = s.speakerMode === "script" && s.writing === "vertical" ? "stack" : s.speakerMode;
+    if (speaker && mode === "bubble") {
       // 메신저 말풍선: 대사 글자를 말풍선 안으로 옮기고 인물별로 왼쪽/오른쪽에 붙인다
       let bubble = document.createElement("span");
       bubble.className = "bubble";
@@ -225,10 +235,16 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       para.append(bubble);
       para.classList.add("dialogue-bubble", "side-" + (speaker.side === "right" ? "right" : "left"));
     }
-    if (speaker && s.speakerMode !== "color") {
+    if (speaker && mode !== "color") {
       let label = document.createElement("span");
-      label.className = "speaker-label" + (["stack", "line", "box", "bubble"].includes(s.speakerMode) ? " block" : "");
+      label.className = "speaker-label" + (["stack", "line", "box", "bubble"].includes(mode) ? " block" : "") + (mode === "tag" ? " tag" : mode === "script" ? " script-name" : "");
       label.style.color = speaker.nameColor || speaker.color;
+      if (mode === "tag") {
+        // 이름표: 인물 색으로 채운 작은 표, 글자는 잘 보이는 흰색/검정
+        let bg = speaker.nameColor || speaker.color;
+        label.style.background = bg;
+        label.style.color = readableOn(bg);
+      }
       label.style.fontSize = (textPt("speakerPt") * 4) / 3 + "px";
       if (speaker.avatar && !speaker.avatarHidden) {
         let im = document.createElement("img");
@@ -238,10 +254,11 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
         im.style.borderRadius = avatarRadius(speaker);
         label.append(im);
       }
-      label.append(document.createTextNode(speaker.name + (s.speakerMode === "inline" ? "  ·  " : "")));
+      label.append(document.createTextNode(speaker.name + (mode === "inline" ? "  ·  " : "")));
       para.prepend(label);
-      if (["line", "box"].includes(s.speakerMode)) {
-        para.classList.add("dialogue-" + s.speakerMode);
+      if (mode === "script") para.classList.add("dialogue-script");
+      if (["line", "box"].includes(mode)) {
+        para.classList.add("dialogue-" + mode);
         para.style.color = speaker.color;
       }
     }
