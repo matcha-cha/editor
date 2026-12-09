@@ -368,3 +368,75 @@ $("panelTitle")?.addEventListener("click", (e) => {
   let h = e.target.closest(".help");
   if (h) notice(h.dataset.help);
 });
+
+/* 7. 미리보기에서 더블클릭 → 원문 칸의 같은 자리로 가서 그 낱말을 골라 준다 */
+function sourceIndexAt(e) {
+  let node = null,
+    off = 0;
+  if (document.caretPositionFromPoint) {
+    let c = document.caretPositionFromPoint(e.clientX, e.clientY);
+    if (c) [node, off] = [c.offsetNode, c.offset];
+  } else if (document.caretRangeFromPoint) {
+    let r = document.caretRangeFromPoint(e.clientX, e.clientY);
+    if (r) [node, off] = [r.startContainer, r.startOffset];
+  }
+  let el = node && (node.nodeType === 3 ? node.parentElement : node);
+  let span = el?.closest?.("#paper [data-offset]");
+  if (span && span.contains(node)) {
+    // 글자 칸(span) 안에서 몇 번째 글자인지 (형광펜 등으로 안쪽이 나뉘어 있어도)
+    let r = document.createRange();
+    r.setStart(span, 0);
+    r.setEnd(node, off);
+    return Math.min(+span.dataset.offset + r.toString().length, state.text.length);
+  }
+  // 이름표처럼 원문 글자가 아닌 곳: 그 문단의 첫 글자로
+  let p = e.target.closest?.("#paper p[data-para-index]");
+  let first = p?.querySelector("[data-offset]");
+  return first ? +first.dataset.offset : -1;
+}
+function scrollTextareaTo(t, idx) {
+  let cs = getComputedStyle(t),
+    m = document.createElement("div");
+  for (let k of ["fontFamily", "fontSize", "fontWeight", "lineHeight", "letterSpacing", "wordSpacing", "paddingTop", "paddingLeft", "paddingRight", "wordBreak", "overflowWrap", "tabSize"]) m.style[k] = cs[k];
+  Object.assign(m.style, { position: "absolute", left: "-9999px", top: "0", visibility: "hidden", whiteSpace: "pre-wrap", boxSizing: "border-box", width: t.clientWidth + "px" });
+  m.textContent = t.value.slice(0, idx);
+  let mark = document.createElement("span");
+  mark.textContent = "​";
+  m.append(mark);
+  document.body.append(m);
+  let y = mark.offsetTop;
+  m.remove();
+  t.scrollTop = Math.max(0, y - t.clientHeight / 3);
+}
+function goToSource(idx) {
+  let t = $("text"),
+    text = t.value;
+  if (idx < 0 || idx > text.length) return;
+  // 고른 자리의 낱말 (띄어쓰기·줄바꿈까지)
+  let a = idx,
+    b = idx;
+  while (a > 0 && idx - a < 30 && !/\s/.test(text[a - 1])) a--;
+  while (b < text.length && b - idx < 30 && !/\s/.test(text[b])) b++;
+  window.getSelection()?.removeAllRanges();
+  if (!t.offsetParent || innerWidth <= 760) choose("source");
+  t.focus({ preventScroll: true });
+  t.setSelectionRange(a, b);
+  scrollTextareaTo(t, a);
+  if (innerWidth <= 760) t.scrollIntoView({ block: "nearest" });
+}
+// 첫 번째 누름에서 자리를 기억해 둔다 (누르면 문단 막대가 생기며 화면이 밀릴 수 있어서)
+let firstTap = { idx: -1, at: 0 };
+$("paper").addEventListener(
+  "click",
+  (e) => {
+    if (e.detail === 1) firstTap = { idx: sourceIndexAt(e), at: Date.now() };
+  },
+  true,
+);
+$("paper").addEventListener("dblclick", (e) => {
+  if (e.target.closest("[data-pick]:not(.speaker-label), .photo-node, .ornament-node, .html-block, .para-tools, .obj-tools, select, button, input")) return;
+  let idx = Date.now() - firstTap.at < 700 && firstTap.idx >= 0 ? firstTap.idx : sourceIndexAt(e);
+  if (idx < 0) return;
+  e.preventDefault();
+  goToSource(idx);
+});
