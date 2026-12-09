@@ -332,6 +332,7 @@ function validStyle(o) {
   s.widthScale = Math.max(70, Math.min(130, s.widthScale));
   s.size = Math.max(10, Math.min(64, s.size));
   s.line = Math.max(1, Math.min(3, s.line));
+  s.weight = Math.max(100, Math.min(900, Math.round((+s.weight || 400) / 100) * 100));
   s.dialogueIndent = Math.max(0, Math.min(120, +s.dialogueIndent || 0));
   s.dialogueGap = Math.max(0, Math.min(60, +s.dialogueGap || 0));
   for (let k of ["padding", "top", "bottom"]) s[k] = Math.max(0, Math.min(150, s[k]));

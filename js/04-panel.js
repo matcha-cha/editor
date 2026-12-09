@@ -129,13 +129,25 @@ function inactive(off, html) {
 function textfield(k, label) {
   return field(label, `<input style="width:100%" aria-label="${plain(label)}" data-key="${k}" type="text" value="${esc(state.style[k])}">`);
 }
+// 본문 굵기: 고른 한국어 글꼴이 실제로 가진 굵기만 (영어·일본어 글꼴은 가장 가까운 굵기로)
+const WEIGHT_NAMES = { 100: T("아주 가늘게"), 200: T("더 가늘게"), 300: T("가늘게"), 400: T("보통"), 500: T("중간"), 600: T("조금 굵게"), 700: T("굵게"), 800: T("더 굵게"), 900: T("아주 굵게") };
+function weightPicker() {
+  let s = state.style,
+    cur = bodyWeight(s),
+    list = fontWeightsOf(langFonts(s).base);
+  if (!list.includes(cur)) list = [...list, cur].sort((a, b) => a - b);
+  return field(
+    T("굵기") + help(T("본문 전체 글자의 굵기예요. 글꼴마다 있는 굵기만 보여요. 일부 글자만 굵게 하려면 미리보기에서 고른 뒤 B를 눌러요.")),
+    `<select aria-label="${plain(T("굵기"))}" data-key="weight">${list.map((w) => `<option value="${w}" ${w === cur ? "selected" : ""}>${WEIGHT_NAMES[w]} · ${w}</option>`).join("")}</select>`,
+  );
+}
 function toggle(k, label) {
   return `<label class="toggle-chip"><input type="checkbox" data-key="${k}" ${state.style[k] ? "checked" : ""}><span>${label}</span></label>`;
 }
 // 글자 → 글꼴·크기 탭의 설정 (초기 설정 조판에서도 유지)
-const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "italic", "parenSize", "dialoguePt", "speakerPt"];
+const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "weight", "italic", "parenSize", "dialoguePt", "speakerPt"];
 const groups = {
-  type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "italic"],
+  type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "weight", "italic"],
   paragraph: ["paragraph", "indent", "align", "wordBreak", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
   layout: ["width", "padding", "top", "bottom", "ratio", "valign", "canvasHeight", "autoFit"],
   design: [
@@ -278,13 +290,13 @@ function sectionHTML(t) {
       fontPicker() +
       (fontTab === "local" ? T('<label>내 폰트 추가 <input id=fontUpload type=file accept=".ttf,.otf,.woff,.woff2"></label>') : "") +
       range("size", T("크기"), 10, 64, 1) +
+      weightPicker() +
       range("line", T("줄 간격") + oldName("행간"), 1, 3, 0.05) +
       color("color", T("본문 색")) +
-      `<details class="group more-group" data-more="type" ${advancedOpen ? "open" : ""}><summary>${T("더 보기")}<small>${T("글자 간격 · 글자 폭 · 단어 간격 · 굵게 · 기울임")}</small></summary>` +
+      `<details class="group more-group" data-more="type" ${advancedOpen ? "open" : ""}><summary>${T("더 보기")}<small>${T("글자 간격 · 글자 폭 · 단어 간격 · 기울임")}</small></summary>` +
       range("spacing", T("글자 간격") + oldName("자간"), -5, 10, 0.1) +
       range("widthScale", T("글자 폭") + oldName("장평") + help(T("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게.")), 70, 130, 1) +
       range("word", T("단어 간격") + oldName("어간") + help(T("단어와 단어 사이 간격이에요.")), -5, 20, 0.5) +
-      toggle("bold", T("굵게")) +
       toggle("italic", T("기울임")) +
       "</details>" +
       T('<div class="group"><h3>괄호 ( ) 안 글자') +
@@ -997,7 +1009,7 @@ $("controls").addEventListener("input", (e) => {
       if (a !== el) a.value = v;
     });
     // 다른 칸의 활성/표시 여부를 바꾸는 설정은 패널을 바로 다시 그린다 (흐림 표시가 남지 않게)
-    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign", "autoFit", "bgDimColor"].includes(k)) panel();
+    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign", "autoFit", "bgDimColor", "font"].includes(k)) panel();
     else if (typeof refreshChanged === "function") refreshChanged();
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;

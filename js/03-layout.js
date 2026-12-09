@@ -6,13 +6,73 @@
 function paraTotal() {
   return state.text.split(/\n\n+/).length;
 }
+/* 글꼴마다 실제로 있는 굵기 (없는 굵기를 고르면 브라우저가 가장 가까운 것을 쓴다) */
+const wRange = (a, b) => Array.from({ length: (b - a) / 100 + 1 }, (_, i) => a + i * 100);
+const FONT_WEIGHTS = {
+  "KoPubWorld Batang": [300, 400, 700],
+  "KoPubWorld Dotum": [300, 400, 700],
+  "Noto Serif KR": wRange(200, 900),
+  "Nanum Myeongjo": [400, 700, 800],
+  "Gowun Batang": [400, 700],
+  Pretendard: wRange(100, 900),
+  "Noto Sans KR": wRange(100, 900),
+  "Nanum Gothic": [400, 700, 800],
+  "Gowun Dodum": [400],
+  Presentation: [400, 700],
+  "BIZ UDPGothic": [400, 700],
+  "BIZ UDPMincho": [400, 700],
+  Caveat: wRange(400, 700),
+  Cinzel: wRange(400, 900),
+  "Cormorant Garamond": wRange(300, 700),
+  "Crimson Pro": wRange(200, 900),
+  "DM Sans": wRange(100, 900),
+  "EB Garamond": wRange(400, 800),
+  "IBM Plex Mono": wRange(100, 700),
+  "IBM Plex Sans": wRange(100, 700),
+  Inter: wRange(100, 900),
+  "Klee One": [400, 600],
+  "Libre Baskerville": wRange(400, 700),
+  Lora: wRange(400, 700),
+  "M PLUS 1p": [100, 300, 400, 500, 700, 800, 900],
+  "M PLUS Rounded 1c": [100, 300, 400, 500, 700, 800, 900],
+  "Noto Sans JP": wRange(100, 900),
+  "Noto Serif JP": wRange(200, 900),
+  "Playfair Display": wRange(400, 900),
+  "Shippori Mincho": wRange(400, 800),
+  "Source Serif 4": wRange(200, 900),
+  "Space Mono": [400, 700],
+  Spectral: wRange(200, 800),
+  "Work Sans": wRange(100, 900),
+  Yomogi: [400],
+  "Zen Kaku Gothic New": [300, 400, 500, 700, 900],
+  "Zen Maru Gothic": [300, 400, 500, 700, 900],
+  "Zen Old Mincho": [400, 500, 600, 700, 900],
+};
+function fontWeightsOf(stack) {
+  let name = String(stack || "")
+    .split(",")[0]
+    .trim()
+    .replace(/^["']|["']$/g, "");
+  return FONT_WEIGHTS[name] || [400, 700];
+}
+// 본문 굵기: 예전 '굵게' 켜기는 700으로 읽는다
+function bodyWeight(s) {
+  let w = Math.round((+s.weight || 400) / 100) * 100;
+  w = Math.max(100, Math.min(900, w));
+  return s.bold ? Math.max(700, w) : w;
+}
+function googleFontURL(name) {
+  let w = FONT_WEIGHTS[name],
+    fam = encodeURIComponent(name).replace(/%20/g, "+");
+  return "https://fonts.googleapis.com/css2?family=" + fam + (w && w.length > 1 ? ":wght@" + w.join(";") : "") + "&display=swap";
+}
 function ensureFontLink(v) {
   let name = String(v || "").split('"')[1];
   if (!name || !Object.values(foreignFonts).flat().includes(name) || document.getElementById("foreign-" + name)) return;
   let link = document.createElement("link");
   link.id = "foreign-" + name;
   link.rel = "stylesheet";
-  link.href = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(name).replace(/%20/g, "+") + "&display=swap";
+  link.href = googleFontURL(name);
   link.onload = () => document.fonts.ready.then(render);
   document.head.append(link);
 }
@@ -62,7 +122,7 @@ function ensureLangFont(name, lang) {
   let key = lang + ":" + name;
   if (!name || langFontState.has(key) || !foreignFonts[lang]?.includes(name)) return;
   langFontState.set(key, "loading");
-  let url = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(name).replace(/%20/g, "+") + "&display=swap";
+  let url = googleFontURL(name);
   fetch(url)
     .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
     .then((css) => {
@@ -137,7 +197,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     background: s.background,
     border: s.border ? `${s.border}px solid ${s.color}` : "0",
     borderRadius: s.radius + "px",
-    fontWeight: s.bold ? "bold" : "normal",
+    fontWeight: String(bodyWeight(s)),
     fontStyle: s.italic ? "italic" : "normal",
     textAlign: s.align,
     // 단어 단위: 한국어도 띄어쓰기에서만 줄을 바꾼다 (한 줄보다 긴 낱말은 그래도 잘림)
@@ -339,7 +399,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
             span.style.fontFamily = m.font;
             ensureFontLink(m.font);
           }
-          if (m.kind === "bold") span.style.fontWeight = "bold";
+          if (m.kind === "bold") span.style.fontWeight = String(Math.min(900, bodyWeight(s) + 300));
           if (m.kind === "italic") span.style.fontStyle = "italic";
           if (m.kind === "underline") span.style.textDecoration = "underline";
           if (m.kind === "strike") span.style.textDecoration = "line-through";

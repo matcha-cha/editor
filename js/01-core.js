@@ -45,6 +45,7 @@ const defaults = {
   border: 0,
   radius: 0,
   bold: false,
+  weight: 400,
   italic: false,
   title: "",
   credit: "",
@@ -235,7 +236,9 @@ function change(k, v) {
     if (lang) v = cur.base;
     state.style.baseFont = v;
   }
+  if (k === "weight") v = Number(v);
   state.style[k] = v;
+  if (k === "weight") state.style.bold = false; // 굵기를 고르면 예전 '굵게' 켜기는 끈다
   noteRecentSetting(k);
   render();
   commit();
@@ -266,6 +269,7 @@ function noteRecentSetting(k) {
 /* 기본값과 달라졌는지 (바뀐 설정 점 표시) */
 function settingChanged(k) {
   let s = state.style;
+  if (k === "weight") return bodyWeight(s) !== 400;
   if (k === "font") return (s.font || "") !== (defaults.font || "") || !!s.fontEn || !!s.fontJp;
   let a = s[k] ?? defaults[k] ?? null,
     b = defaults[k] ?? null;
@@ -274,6 +278,10 @@ function settingChanged(k) {
   return JSON.stringify(a) !== JSON.stringify(b);
 }
 function resetSetting(k) {
+  if (k === "weight") {
+    Object.assign(state.style, { weight: 400, bold: false });
+    return;
+  }
   if (k === "font") {
     Object.assign(state.style, { font: defaults.font, baseFont: defaults.baseFont ?? defaults.font, fontEn: "", fontJp: "" });
     return;
