@@ -92,7 +92,7 @@ function toggle(k, label) {
   return `<label class="toggle-chip"><input type="checkbox" data-key="${k}" ${state.style[k] ? "checked" : ""}><span>${label}</span></label>`;
 }
 // 글자 → 글꼴·크기 탭의 설정 (초기 설정 조판에서도 유지)
-const FONT_KEYS = ["font", "baseFont", "size", "spacing", "line", "widthScale", "word", "bold", "italic", "parenSize", "dialoguePt", "speakerPt"];
+const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "italic", "parenSize", "dialoguePt", "speakerPt"];
 const groups = {
   type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "italic"],
   paragraph: ["paragraph", "indent", "align", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
@@ -162,6 +162,27 @@ function dividerPanel() {
     '<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 위치는 미리보기에서 구분선을 끌어서 옮겨요(휴대폰은 길게 누른 뒤 움직이기).</p></div>'
   );
 }
+// 글꼴 고르기: 한국어(본문)·영어·일본어를 각각 기억한다
+function fontPicker() {
+  let lf = langFonts(state.style),
+    lang = fontTab === "en" || fontTab === "jp" ? fontTab : null,
+    cur = lang ? lf[lang] : lf.base,
+    list = lang ? [["", "쓰지 않음 (한국어 글꼴 그대로)"], ...foreignFonts[lang].map((n) => [n, n])] : fontTab === "local" ? customFonts : fontOptions,
+    tip = {
+      ko: "한글과 숫자·기호(따옴표, 괄호, 말줄임표 등)는 늘 이 글꼴로 써요. 영어·일본어 글꼴을 고르지 않으면 영문·일본어도 이 글꼴이에요.",
+      en: "영문자(A–Z, é·ü 같은 악센트 글자)에만 적용돼요. 한글·숫자·따옴표 같은 기호는 한국어 글꼴 그대로예요.",
+      jp: "히라가나·가타카나·한자에만 적용돼요. 한글·영문·숫자·기호는 각각 한국어·영어 글꼴 그대로예요. 글 속 한자(漢字)도 일본어 글꼴로 바뀌어요.",
+      local: "올린 폰트는 한국어 글꼴 자리에 쓰여요(한글·숫자·기호, 영어·일본어 글꼴을 고르지 않은 글자).",
+    }[fontTab],
+    label = (lang === "en" ? "영어 글꼴" : lang === "jp" ? "일본어 글꼴" : "글꼴") + help(tip),
+    known = list.some(([v]) => String(v) === String(cur));
+  return field(
+    label,
+    `<select aria-label="${plain(label)}" data-key="font">${known ? "" : `<option value="" selected hidden>—</option>`}${list
+      .map(([v, n]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? "selected" : ""}>${esc(n)}</option>`)
+      .join("")}</select>`,
+  );
+}
 function sectionHTML(t) {
   let s = state.style,
     html = "";
@@ -181,15 +202,7 @@ function sectionHTML(t) {
         .map(([k, n]) => '<button data-font-tab="' + k + '" class="' + (fontTab === k ? "active" : "") + '">' + n + "</button>")
         .join("") +
       "</div>" +
-      select(
-        "font",
-        "글꼴",
-        fontTab === "ko"
-          ? fontOptions
-          : fontTab === "local"
-            ? customFonts
-            : foreignFonts[fontTab].map((n) => ['"' + n + '", ' + (state.style.baseFont || "serif"), n]),
-      ) +
+      fontPicker() +
       (fontTab === "local" ? '<label>내 폰트 추가 <input id=fontUpload type=file accept=".ttf,.otf,.woff,.woff2"></label>' : "") +
       range("size", "크기", 10, 64, 1) +
       range("spacing", "자간", -5, 10, 0.1) +
@@ -1036,6 +1049,7 @@ $("controls").addEventListener("click", (e) => {
       state.style,
       { columns: 1, writing: "horizontal", bodyMode: "normal", titleMode: "basic", creditMode: "basic" },
       themes[b.dataset.fullTheme],
+      themes[b.dataset.fullTheme]?.font ? { fontEn: "", fontJp: "" } : {},
     );
     panel();
     render();

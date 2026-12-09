@@ -23,6 +23,8 @@ const defaults = {
   verticalHeight: 640,
   font: "serif",
   baseFont: "serif",
+  fontEn: "", // 영어 글꼴 (영문자에만)
+  fontJp: "", // 일본어 글꼴 (가나·한자에만)
   size: 22,
   spacing: 0,
   line: 1.8,
@@ -192,13 +194,19 @@ function restore(s) {
 }
 function change(k, v) {
   if (k === "font") {
+    let lang = fontTab === "en" || fontTab === "jp" ? fontTab : null,
+      cur = langFonts(state.style);
     captureSelection();
     if (selection) {
-      applyPartialFont(v);
+      // 고른 글자만 바꿀 때는 그 글자 전체를 고른 글꼴로
+      applyPartialFont(lang ? (v ? `"${v}", ${cur.base}` : null) : v);
       return;
     }
-    if (fontTab === "ko" || fontTab === "local") state.style.baseFont = v;
-    else ensureFontLink(v);
+    // 영어·일본어 글꼴은 따로 기억하고, 본문 글꼴(font)은 늘 한국어 글꼴
+    state.style.fontEn = lang === "en" ? v : cur.en;
+    state.style.fontJp = lang === "jp" ? v : cur.jp;
+    if (lang) v = cur.base;
+    state.style.baseFont = v;
   }
   state.style[k] = v;
   render();

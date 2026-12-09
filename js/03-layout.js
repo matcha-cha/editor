@@ -16,6 +16,79 @@ function ensureFontLink(v) {
   link.onload = () => document.fonts.ready.then(render);
   document.head.append(link);
 }
+/* ───────── 언어별 글꼴 ─────────
+   영어 글꼴은 영문자에만, 일본어 글꼴은 가나·한자에만 쓰고, 한글·숫자·기호는 한국어 글꼴로 그린다.
+   구글 글꼴의 @font-face를 '별칭 이름 + 그 언어 글자 범위'로 다시 선언해서, 미리보기와 저장 이미지가 똑같이 나뉘게 한다. */
+const LANG_RANGES = {
+  en: [[0x41, 0x5a], [0x61, 0x7a], [0xaa, 0xaa], [0xb5, 0xb5], [0xba, 0xba], [0xc0, 0xd6], [0xd8, 0xf6], [0xf8, 0x24f], [0x1e00, 0x1eff]],
+  jp: [[0x3005, 0x3006], [0x3041, 0x30ff], [0x31f0, 0x31ff], [0x3400, 0x4dbf], [0x4e00, 0x9fff], [0xf900, 0xfaff], [0xff66, 0xff9f]],
+};
+const langAlias = (name, lang) => `${name} ·${lang}`;
+// 예전 방식('"외국 글꼴", 한국어 글꼴' 한 줄)으로 저장된 설정도 그대로 읽는다
+function langFonts(s) {
+  let en = s.fontEn || "",
+    jp = s.fontJp || "",
+    base = s.font || "serif";
+  if (!en && !jp) {
+    let m = /^"([^"]+)",\s*(.+)$/.exec(base);
+    if (m && foreignFonts.en.includes(m[1])) (en = m[1]), (base = m[2]);
+    else if (m && foreignFonts.jp.includes(m[1]) && s.writing !== "vertical") (jp = m[1]), (base = m[2]);
+  }
+  return { en, jp, base };
+}
+function fontStack(s) {
+  let { en, jp, base } = langFonts(s);
+  ensureLangFont(en, "en");
+  ensureLangFont(jp, "jp");
+  return [en && `"${langAlias(en, "en")}"`, jp && `"${langAlias(jp, "jp")}"`, base].filter(Boolean).join(", ");
+}
+function parseUnicodeRange(text) {
+  if (!text) return [[0, 0x10ffff]];
+  return text.split(",").flatMap((part) => {
+    let m = /U\+([0-9a-f?]+)(?:-([0-9a-f]+))?/i.exec(part.trim());
+    if (!m) return [];
+    if (m[1].includes("?")) return [[parseInt(m[1].replace(/\?/g, "0"), 16), parseInt(m[1].replace(/\?/g, "f"), 16)]];
+    let a = parseInt(m[1], 16);
+    return [[a, m[2] ? parseInt(m[2], 16) : a]];
+  });
+}
+function intersectRanges(a, b) {
+  let out = [];
+  for (let [x1, x2] of a) for (let [y1, y2] of b) if (Math.max(x1, y1) <= Math.min(x2, y2)) out.push([Math.max(x1, y1), Math.min(x2, y2)]);
+  return out;
+}
+const langFontState = new Map();
+function ensureLangFont(name, lang) {
+  let key = lang + ":" + name;
+  if (!name || langFontState.has(key) || !foreignFonts[lang]?.includes(name)) return;
+  langFontState.set(key, "loading");
+  let url = "https://fonts.googleapis.com/css2?family=" + encodeURIComponent(name).replace(/%20/g, "+") + "&display=swap";
+  fetch(url)
+    .then((r) => (r.ok ? r.text() : Promise.reject(r.status)))
+    .then((css) => {
+      let rules = [];
+      for (let m of css.matchAll(/@font-face\s*\{([^}]*)\}/g)) {
+        let body = m[1],
+          range = /unicode-range\s*:\s*([^;]+)/i.exec(body)?.[1],
+          keep = intersectRanges(parseUnicodeRange(range), LANG_RANGES[lang]);
+        if (!keep.length) continue;
+        let ur = keep.map(([a, b]) => "U+" + a.toString(16) + (b > a ? "-" + b.toString(16) : "")).join(", ");
+        body = body.replace(/font-family\s*:[^;]+;?/i, "").replace(/unicode-range\s*:[^;]+;?/i, "");
+        rules.push(`@font-face{font-family:"${langAlias(name, lang)}";${body.trim()}${/;\s*$/.test(body.trim()) ? "" : ";"}unicode-range:${ur};}`);
+      }
+      let el = $("lang-fonts");
+      if (!el) {
+        el = document.createElement("style");
+        el.id = "lang-fonts";
+        document.head.append(el);
+      }
+      el.textContent += rules.join("\n") + "\n";
+      langFontState.set(key, "ready");
+      render();
+      document.fonts?.ready.then(render);
+    })
+    .catch(() => langFontState.set(key, "failed"));
+}
 function buildPage(root, { page = currentPage, interactive = false, natural = false } = {}) {
   const s = state.style,
     total = paraTotal(),
@@ -31,7 +104,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
   Object.assign(root.style, {
     width: s.width + "px",
     padding: `${s.top}px ${s.padding}px ${s.bottom}px`,
-    fontFamily: s.font,
+    fontFamily: fontStack(s),
     fontSize: s.size + "px",
     lineHeight: s.line,
     letterSpacing: s.spacing + "px",
