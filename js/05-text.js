@@ -181,7 +181,8 @@ $("reset").onclick = () => {
 $("theme").onclick = () => {
   state.dark = !state.dark;
   document.body.classList.toggle("dark", state.dark);
-  commit();
+  persist(); // 되돌리기 기록에는 남기지 않음
+
 };
 /* 설정 전체 초기화: 모든 글자·조판·색·장식 설정을 처음으로. 원문·사진·구분선·HTML·인물 목록은 남기고, 실행 취소 한 번으로 복구 */
 $("resetAll").onclick = () => {

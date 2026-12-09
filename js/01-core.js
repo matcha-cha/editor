@@ -172,8 +172,13 @@ function persist() {
 }
 // typing: 원문을 이어서 치는 중이면(1초 안) 되돌리기 한 칸으로 묶는다 (↶가 한 글자씩 되돌아가지 않게)
 let lastCommitTyping = 0;
+// 되돌리기 기록에는 화면 밝기(라이트/다크)를 넣지 않는다 — 문서가 아니라 화면 설정
+function snapshot() {
+  let { dark, ...rest } = state;
+  return JSON.stringify(rest);
+}
 function commit(typing = false) {
-  let s = JSON.stringify(state);
+  let s = snapshot();
   if (s !== lastSnapshot) {
     let now = Date.now(),
       merge = typing && now - lastCommitTyping < 1000 && history.length;
@@ -189,8 +194,11 @@ function commit(typing = false) {
   $("redo").disabled = !future.length;
 }
 function restore(s) {
+  let dark = state.dark;
   state = JSON.parse(s);
-  lastSnapshot = s;
+  if ("dark" in state) dark = state.dark;
+  state.dark = dark;
+  lastSnapshot = snapshot();
   $("text").value = state.text;
   document.body.classList.toggle("dark", state.dark);
   render();
@@ -559,7 +567,7 @@ async function initMedia() {
       }
     if (changed) {
       history = [];
-      lastSnapshot = JSON.stringify(state);
+      lastSnapshot = snapshot();
       persist();
     }
   } catch (e) {}
