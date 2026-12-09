@@ -725,6 +725,13 @@ function markSelection(kind, keep = false) {
       ? [m]
       : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
   );
+  // 서식 해제는 블러·가림까지 모두 지운다 (겹쳐 칠한 것도 고른 범위 안은 전부)
+  if (!key)
+    state.masks = (state.masks || []).flatMap((m) =>
+      m.end <= start || m.start >= end
+        ? [m]
+        : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
+    );
   if (key) state.marks.push({ start, end, kind: key, color: key === "color" ? textMarkColor : markColor, opacity: markOpacity, mode: markMode });
   if (key === "highlight") activeHighlight = { start, end };
   // keep: 색·모양을 계속 바꿔 보는 중이면 선택을 유지해 바로바로 다시 적용되게 한다
