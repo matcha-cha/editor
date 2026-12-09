@@ -3684,7 +3684,7 @@ body.dark .page-nav #overflowNote button {
   gap: 8px;
 }
 .sm-script .sm-n {
-  text-align: right;
+  text-align: left;
 }
 .sm-name {
   font-size: 12px;

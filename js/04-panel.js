@@ -520,7 +520,7 @@ function sectionHTML(t) {
       toggle("hideParens", "괄호 숨기기") +
       speakerModePicker() +
       (s.speakerMode === "bubble" ? '<p class="hint">인물마다 말풍선 위치(왼쪽/오른쪽)는 인물 탭에서 정해요.</p>' : "") +
-      (s.speakerMode === "script" ? '<p class="hint">이름은 왼쪽 칸에, 대사는 이름 오른쪽에 줄 맞춰 놓여요. 세로쓰기에서는 이름 위 / 대사 아래로 보여요.</p>' : "");
+      (s.speakerMode === "script" ? '<p class="hint">이름은 왼쪽 칸에 왼쪽 정렬로, 대사는 그 오른쪽에 줄 맞춰 놓여요. 세로쓰기에서는 이름 위 / 대사 아래로 보여요.</p>' : "");
   }
   if (t === "characters") {
     detectSpeakers();
