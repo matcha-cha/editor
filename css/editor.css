@@ -3391,3 +3391,17 @@ body.dark .help:focus-visible::after {
   background: var(--bg);
   box-shadow: 0 4px 12px #0002;
 }
+
+/* 구분선·HTML을 다른 블록 위/아래로 끌 때 안내선 */
+.paper .drop-obj-before {
+  box-shadow: 0 -5px 0 -1px #82947599;
+}
+.paper .drop-obj-after {
+  box-shadow: 0 5px 0 -1px #82947599;
+}
+#paper.vmode .drop-obj-before {
+  box-shadow: 5px 0 0 -1px #82947599;
+}
+#paper.vmode .drop-obj-after {
+  box-shadow: -5px 0 0 -1px #82947599;
+}

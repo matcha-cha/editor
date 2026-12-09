@@ -374,6 +374,41 @@ function endDrag() {
   clearOrnamentGuide();
   drag = null;
 }
+// 끄는 중인 것을 뺀 블록들 중, 문단 경계보다 더 가까운 블록 경계가 있으면 그 블록 앞/뒤를 고른다
+function objectDropTarget(clientX, clientY, paraTarget) {
+  let vertical = state.style.writing === "vertical",
+    best = null,
+    dist = Infinity;
+  if (paraTarget) {
+    let r = paraTarget.row.getBoundingClientRect();
+    dist = vertical ? Math.abs(clientX - (paraTarget.after ? r.left : r.right)) : Math.abs(clientY - (paraTarget.after ? r.bottom : r.top));
+  }
+  for (let el of $("paper").querySelectorAll(".ornament-node[data-divider-id], .html-block[data-html-id], .photo-node[data-photo-id]")) {
+    let kind = el.dataset.dividerId ? "divider" : el.dataset.htmlId ? "html" : "photo",
+      id = el.dataset.dividerId || el.dataset.htmlId || el.dataset.photoId,
+      o = objList(kind).find((x) => x.id === id);
+    if (!o || (kind === drag.kind && id === drag.id) || String(o.align || "").startsWith("wrap")) continue;
+    let r = el.getBoundingClientRect();
+    for (let after of [false, true]) {
+      let d = vertical
+        ? Math.abs(clientX - (after ? r.left : r.right)) + Math.max(0, r.top - clientY, clientY - r.bottom)
+        : Math.abs(clientY - (after ? r.bottom : r.top)) + Math.max(0, r.left - clientX, clientX - r.right);
+      if (d < dist - 2) {
+        dist = d;
+        best = { row: el, after, obj: { kind, id }, index: o.at };
+      }
+    }
+  }
+  return best || paraTarget;
+}
+// 같은 자리 묶음 안에서 x를 기준 블록(ref) 앞/뒤, 또는 묶음 맨 위/맨 아래로 넣고 순서를 0,1,2…로 다시 매긴다
+function placeInGroup(kind, x, at, ref, after, edge) {
+  x.at = at;
+  let group = objectsAt(at < 0 ? -1 : at).filter((g) => g.o !== x);
+  let i = ref ? group.findIndex((g) => g.kind === ref.kind && g.o.id === ref.id) + (after ? 1 : 0) : edge === "top" ? 0 : group.length;
+  group.splice(Math.max(0, i), 0, { kind, o: x });
+  group.forEach((g, n) => (g.o.order = n));
+}
 function dropTarget(clientX, clientY) {
   let rows = [...$("paper").querySelectorAll("p[data-para-index]")];
   if (!rows.length) return null;
@@ -418,9 +453,11 @@ document.addEventListener(
       }
     } else {
       let t = dropTarget(e.clientX, e.clientY);
-      if (t && (!drag.drop || drag.drop.index !== t.index || drag.drop.row !== t.row)) {
+      // 구분선·HTML은 다른 블록(구분선·사진·HTML) 바로 위나 아래에도 놓을 수 있다
+      if (t && drag.kind !== "para") t = objectDropTarget(e.clientX, e.clientY, t);
+      if (t && (!drag.drop || drag.drop.index !== t.index || drag.drop.row !== t.row || drag.drop.after !== t.after)) {
         clearOrnamentGuide();
-        t.row.classList.add(t.after ? "drop-after" : "drop-before");
+        t.row.classList.add(t.obj ? (t.after ? "drop-obj-after" : "drop-obj-before") : t.after ? "drop-after" : "drop-before");
         drag.drop = t;
       }
     }
@@ -467,12 +504,17 @@ document.addEventListener("pointerup", (e) => {
         notice("사진을 " + side[d.drop.side] + " 정렬로 옮겼어요.");
       }
     }
-  } else if (d.kind === "divider") {
-    let x = dividerList().find((x) => x.id === d.id);
-    if (x) x.at = dest;
-  } else if (d.kind === "html") {
-    let x = htmlList().find((x) => x.id === d.id);
-    if (x) x.at = dest;
+  } else if (d.kind === "divider" || d.kind === "html") {
+    let x = objList(d.kind).find((x) => x.id === d.id);
+    if (x) {
+      if (d.drop.obj) {
+        let ref = objList(d.drop.obj.kind).find((o) => o.id === d.drop.obj.id);
+        placeInGroup(d.kind, x, ref.at < 0 || ref.at >= total ? -1 : ref.at, d.drop.obj, d.drop.after);
+      } else {
+        // 문단 바로 뒤(=다음 문단 앞 묶음의 맨 위) 또는 문단 바로 앞(=묶음의 맨 아래)
+        placeInGroup(d.kind, x, dest, null, false, d.drop.after ? "top" : "bottom");
+      }
+    }
   }
   render();
   panel();

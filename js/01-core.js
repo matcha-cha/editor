@@ -836,7 +836,7 @@ function maskSelection(kind) {
   commit();
 }
 
-const GUIDE_CLASSES = ["drop-before", "drop-after", "guide-left", "guide-center", "guide-right", "drop-wrap-left", "drop-wrap-right"];
+const GUIDE_CLASSES = ["drop-before", "drop-after", "guide-left", "guide-center", "guide-right", "drop-wrap-left", "drop-wrap-right", "drop-obj-before", "drop-obj-after"];
 function clearOrnamentGuide() {
   document.querySelectorAll("." + GUIDE_CLASSES.join(",.")).forEach((x) => x.classList.remove(...GUIDE_CLASSES));
 }

@@ -97,6 +97,17 @@ function readableOn(hex) {
   let L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
   return 1.05 / (L + 0.05) >= (L + 0.05) / 0.06 ? "#fff" : "#161616";
 }
+/* 같은 자리(문단 앞 또는 맨 아래)에 놓인 구분선·사진·HTML의 순서: order가 있으면 그 순서, 없으면 구분선 → 사진 → HTML */
+function objectsAt(idx) {
+  let total = paraTotal(),
+    here = (at) => (idx < 0 ? at < 0 || at >= total : at === idx),
+    list = [
+      ...dividerList().map((o) => ({ kind: "divider", o, base: 0 })),
+      ...photoList().map((o) => ({ kind: "photo", o, base: 1 })),
+      ...htmlList().map((o) => ({ kind: "html", o, base: 2 })),
+    ].filter((x) => here(x.o.at));
+  return list.map((x, i) => ({ ...x, i })).sort((a, b) => (a.o.order ?? a.base) - (b.o.order ?? b.base) || a.base - b.base || a.i - b.i);
+}
 function buildPage(root, { page = currentPage, interactive = false, natural = false } = {}) {
   const s = state.style,
     total = paraTotal(),
@@ -268,13 +279,13 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     // 들여쓰기는 지문에만: 화자가 붙었거나 따옴표로 시작하는 대사 문단은 들여 쓰지 않는다
     let firstChar = (para.textContent || "").trimStart()[0] || "";
     para.style.textIndent = speaker || /^[“"「『‘'（(]/.test(firstChar) ? "0px" : s.indent + "px";
-    for (let d of dividerList().filter((d) => d.at === idx)) {
-      let prev = body.lastElementChild;
-      if (prev?.tagName === "P") prev.style.marginBottom = "0";
-      body.append(dividerNode(d, interactive));
+    for (let { kind, o } of objectsAt(idx)) {
+      if (kind === "divider") {
+        let prev = body.lastElementChild;
+        if (prev?.tagName === "P") prev.style.marginBottom = "0";
+        body.append(dividerNode(o, interactive));
+      } else body.append(kind === "photo" ? photoNode(o, interactive) : htmlNode(o, interactive));
     }
-    for (let x of photoAt(idx)) body.append(photoNode(x, interactive));
-    for (let h of htmlList().filter((h) => h.at === idx)) body.append(htmlNode(h, interactive));
     body.append(para);
     para = document.createElement("p");
   }
@@ -335,9 +346,11 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
   if (para.childNodes.length || !body.childNodes.length) addPara();
   if (body.lastElementChild) body.lastElementChild.style.marginBottom = "0";
   if (isLastPage) {
-    for (let x of photoAt(-1)) body.append(photoNode(x, interactive));
-    for (let h of htmlList().filter((h) => h.at < 0 || h.at >= total)) body.append(htmlNode(h, interactive));
-    for (let d of dividerList().filter((d) => d.at < 0 || d.at >= total)) wrapper.append(dividerNode(d, interactive));
+    // 맨 아래 묶음도 정한 순서대로 (2단이면 구분선은 단 밖 아래에)
+    for (let { kind, o } of objectsAt(-1)) {
+      if (kind === "divider") (s.columns > 1 ? wrapper : body).append(dividerNode(o, interactive));
+      else body.append(kind === "photo" ? photoNode(o, interactive) : htmlNode(o, interactive));
+    }
   }
   let credit = creditText();
   if (credit) {
