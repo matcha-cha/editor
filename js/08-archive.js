@@ -71,7 +71,7 @@ async function flushArchive() {
 }
 function loadDocState(st) {
   let base = { text: "", assign: {}, paraAssign: {}, marks: [], masks: [], pageBreaks: [], photos: [], dividers: [], htmlBlocks: [] };
-  let next = { ...base, ...clone(st), style: { ...defaults, ...clone(st.style || {}) }, dark: state.dark };
+  let next = { ...base, ...clone(st), style: withDefaults(clone(st.style || {})), dark: state.dark };
   if (typeof next.text !== "string") next.text = "";
   selection = null;
   activeHighlight = null;
@@ -302,7 +302,7 @@ async function importBackup(b) {
     let old = await archiveGet(d.id).catch(() => null);
     if (old && (old.updated || 0) >= (d.updated || 0)) continue;
     // 자기 백업 파일이므로 설정은 그대로 살린다 (HTML 블록은 그릴 때 늘 걸러짐)
-    let st = { ...d.state, style: { ...defaults, ...(d.state.style && typeof d.state.style === "object" ? d.state.style : {}) } };
+    let st = { ...d.state, style: withDefaults(d.state.style) };
     await archivePut({ id: d.id, name: String(d.name || autoName(st)).slice(0, 60), named: !!d.named, created: +d.created || Date.now(), updated: +d.updated || Date.now(), state: st });
     nDocs++;
   }

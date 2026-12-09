@@ -32,7 +32,7 @@ const defaults = {
   word: 0,
   paragraph: 16,
   indent: 0,
-  dialogueIndent: 0,
+  dialogueIndent: 24,
   dialogueGap: 0,
   align: "left",
   wordBreak: "char",
@@ -81,7 +81,15 @@ const defaults = {
     { id: "a", name: T("인물 1"), color: "#527b9e" },
     { id: "b", name: T("인물 2"), color: "#8b659c" },
   ],
-};
+};// 나중에 생긴 기본값 중, 그 전에 저장한 작업의 모양은 바꾸지 않도록 '그때의 값'으로 채우는 것들
+const LEGACY_STYLE = { dialogueIndent: 0 };
+function withDefaults(st) {
+  st = st && typeof st === "object" ? st : null;
+  let out = { ...defaults, ...(st || {}) };
+  if (st) for (let [k, v] of Object.entries(LEGACY_STYLE)) if (!(k in st)) out[k] = v;
+  return out;
+}
+
 const sample =
   "“……왜, 갑자기 그런 말을 해?”\n\n그는 느릿하게 눈을 깜빡였다.\n\n“그냥.”\n\n짧은 대답이었다. 하지만 이상하게도, 그 한마디가 오래도록 가슴에 남았다.";
 let state = { text: "", style: clone(defaults), assign: {}, dark: false },
@@ -94,7 +102,7 @@ let state = { text: "", style: clone(defaults), assign: {}, dark: false },
   saveTimer;
 try {
   let saved = JSON.parse(localStorage.getItem("excerpt-workspace-v1"));
-  if (saved) state = { ...state, ...saved, style: { ...defaults, ...saved.style } };
+  if (saved) state = { ...state, ...saved, style: withDefaults(saved.style) };
   if (state.text === sample) state.text = "";
   presets = JSON.parse(localStorage.getItem("excerpt-presets-v1")) || [];
 } catch (e) {}
