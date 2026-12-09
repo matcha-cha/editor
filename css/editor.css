@@ -3540,3 +3540,55 @@ body.dark .jumps button:active {
     white-space: nowrap;
   }
 }
+
+/* ───────── 어두운 화면 v2: 세이지 그레이 (시안 F3) ───────── */
+body.dark {
+  --bg: #1a1d1b;
+  --ink: #e2e6e1;
+  --line: #49524c;
+  --accent: #33403a;
+  --soft: #212523;
+  --sage: #9dbfa6;
+  --sage-ink: #141816;
+}
+body.dark .source textarea,
+body.dark .range-top input[type="number"],
+body.dark .range input[type="number"] {
+  background: #151816;
+}
+body.dark .previewarea {
+  background: var(--soft);
+}
+body.dark .range input[type="range"]::-webkit-slider-thumb {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+body.dark .range input[type="range"]::-moz-range-thumb {
+  background: var(--sage);
+  border-color: var(--sage);
+}
+body.dark nav#nav button.active .tab-ico,
+body.dark .mobiletabs button.active .tab-ico,
+body.dark .design-tabs button.active,
+body.dark .font-tabs button.active,
+body.dark .sub-tabs button.active,
+body.dark button.primary {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: var(--sage-ink);
+}
+body.dark .jumps button:active {
+  background: var(--sage);
+  color: var(--sage-ink);
+}
+body.dark #paper .para-tools,
+body.dark #paper .para-tools .grip-out,
+body.dark #mobileParaBar .mobile-para-actions,
+body.dark .help:hover::after,
+body.dark .help:focus-visible::after {
+  background: #e2e6e1;
+  color: var(--sage-ink);
+}
+body.dark .page-nav #overflowNote button {
+  color: var(--sage-ink);
+}
