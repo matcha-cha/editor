@@ -235,23 +235,40 @@ function oldSegments() {
   if (pos < state.text.length) out.push({ text: state.text.slice(pos), color: state.style.color });
   return out;
 }
-const fontOptions = [
-  ['"KoPubWorld Batang", serif', "KoPubWorld 바탕"],
-  ['"KoPubWorld Dotum", sans-serif', "KoPubWorld 돋움"],
-  ["Presentation, sans-serif", "프리젠테이션"],
-  ["Pretendard, sans-serif", "Pretendard"],
-  ["serif", "기기 기본 명조"],
-  ["sans-serif", "기기 기본 고딕"],
-  ["monospace", "고정폭"],
-  ["Georgia, serif", "Georgia"],
-  ["Arial, sans-serif", "Arial"],
-  ['"Noto Serif KR", serif', "Noto Serif KR"],
-  ['"Noto Sans KR", sans-serif', "Noto Sans KR"],
-  ['"Nanum Myeongjo", serif', "나눔명조"],
-  ['"Nanum Gothic", sans-serif', "나눔고딕"],
-  ['"Gowun Batang", serif', "고운바탕"],
-  ['"Gowun Dodum", sans-serif', "고운돋움"],
+// 한국어 글꼴: 명조 / 고딕 / 기기 기본·기타로 묶어 보여준다
+const KOREAN_GROUPS = [
+  [
+    "명조 · 바탕",
+    [
+      ['"KoPubWorld Batang", serif', "KoPubWorld 바탕"],
+      ['"Noto Serif KR", serif', "Noto Serif KR"],
+      ['"Nanum Myeongjo", serif', "나눔명조"],
+      ['"Gowun Batang", serif', "고운바탕"],
+    ],
+  ],
+  [
+    "고딕 · 돋움",
+    [
+      ["Pretendard, sans-serif", "Pretendard"],
+      ['"KoPubWorld Dotum", sans-serif', "KoPubWorld 돋움"],
+      ['"Noto Sans KR", sans-serif', "Noto Sans KR"],
+      ['"Nanum Gothic", sans-serif', "나눔고딕"],
+      ['"Gowun Dodum", sans-serif', "고운돋움"],
+      ["Presentation, sans-serif", "프리젠테이션"],
+    ],
+  ],
+  [
+    "기기 기본 · 기타",
+    [
+      ["serif", "기기 기본 명조"],
+      ["sans-serif", "기기 기본 고딕"],
+      ["monospace", "고정폭"],
+      ["Georgia, serif", "Georgia (영문용)"],
+      ["Arial, sans-serif", "Arial (영문용)"],
+    ],
+  ],
 ];
+const fontOptions = KOREAN_GROUPS.flatMap(([, l]) => l);
 let currentPage = 0,
   dragPara = -1,
   dragOrnament = false;

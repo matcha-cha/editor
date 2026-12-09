@@ -205,7 +205,10 @@ function fontPicker() {
       ? opt(["", "쓰지 않음 (한국어 글꼴 그대로)"]) +
         FOREIGN_GROUPS[lang].map(([g, names]) => `<optgroup label="${esc(g)}">${names.map((n) => opt([n, n])).join("")}</optgroup>`).join("") +
         (cur && !FOREIGN_GROUPS[lang].some(([, l]) => l.includes(cur)) ? `<optgroup label="예전에 고른 글꼴">${opt([cur, cur])}</optgroup>` : "")
-      : null,
+      : fontTab === "ko"
+        ? (list.some(([v]) => String(v) === String(cur)) ? "" : `<option value="" selected hidden>—</option>`) +
+          KOREAN_GROUPS.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(opt).join("")}</optgroup>`).join("")
+        : null,
     tip = {
       ko: "한글과 숫자·기호(따옴표, 괄호, 말줄임표 등)는 늘 이 글꼴로 써요. 영어·일본어 글꼴을 고르지 않으면 영문·일본어도 이 글꼴이에요.",
       en: "영문자(A–Z, é·ü 같은 악센트 글자)에만 적용돼요. 한글·숫자·따옴표 같은 기호는 한국어 글꼴 그대로예요.",
