@@ -174,10 +174,15 @@ async def desktop_tests(p):
 
     # ── 내보내기 대화상자 클릭 경로 ──
     await setup(pg)
+    got = []
+    pg.on("download", lambda d: got.append(d))
+    await pg.click("#export")
+    await pg.wait_for_function("() => $('exportInfo').textContent.includes('저장 준비됨')")
+    await pg.wait_for_timeout(300)
+    check("opening the dialog does not download yet", not got, len(got))
     async with pg.expect_download() as dl:
-        await pg.click("#export")
+        await pg.click("#download")
     d = await dl.value
-    await pg.wait_for_function("() => $('exportInfo').textContent.includes('×')")
     check("download button produces a file", d.suggested_filename.startswith("excerpt-"), d.suggested_filename)
     info = await pg.inner_text("#exportInfo")
     check("export info shows size", "×" in info, info)

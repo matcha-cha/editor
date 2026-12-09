@@ -343,10 +343,10 @@ for (let id of ["format", "resolution"])
       localStorage.setItem("excerpt-export-v1", JSON.stringify({ format: $("format").value, resolution: $("resolution").value }));
     } catch (e) {}
   });
+// 저장 버튼은 창만 연다: 미리 보기 이미지를 만들어 보여 주고, 실제 저장은 창 안의 버튼을 눌러야 한다
 $("export").onclick = () => {
-  $("exportResult").innerHTML = "";
   $("exportDialog").showModal();
-  $("download").click();
+  prepareExport();
 };
 $("closeExport").onclick = () => $("exportDialog").close();
 document.querySelectorAll("dialog").forEach((d) => {
@@ -363,56 +363,75 @@ document.querySelectorAll("dialog").forEach((d) => {
     outside = false;
   });
 });
-$("download").onclick = async () => {
-  let btn = $("download");
-  try {
+let prepared = null, // { key, blob, file, canvas }
+  preparing = null;
+const exportKey = () => [currentPage, $("format").value, $("resolution").value, lastSnapshot].join("|");
+async function prepareExport() {
+  let key = exportKey();
+  if (prepared?.key === key) return prepared;
+  if (preparing?.key === key) return preparing.promise;
+  let result = $("exportResult"),
+    btn = $("download");
+  let promise = (async () => {
     btn.disabled = true;
-    $("exportInfo").textContent = "이미지를 만드는 중…";
-    let format = $("format").value,
-      { canvas, failed } = await makePageImage(currentPage, Number($("resolution").value), format),
-      blob = await canvasBlob(canvas, format);
-    if (objectURL) URL.revokeObjectURL(objectURL);
-    objectURL = URL.createObjectURL(blob);
-    let file = new File([blob], `excerpt-${String(currentPage + 1).padStart(2, "0")}.${format === "jpeg" ? "jpg" : "png"}`, {
-      type: blob.type,
-    });
-    let result = $("exportResult");
     result.innerHTML = "";
-    let a = document.createElement("a");
-    a.href = objectURL;
-    a.download = file.name;
-    a.textContent = "이미지 다운로드";
-    a.style.display = "block";
-    a.style.color = "inherit";
-    result.append(a);
-    a.click();
-    notice("이미지를 생성했어요. 다운로드를 확인해 주세요.");
-    fontWarning(failed);
-    let open = document.createElement("a");
-    open.href = objectURL;
-    open.target = "_blank";
-    open.rel = "noopener";
-    open.textContent = "이미지 열기 (Safari에서 길게 눌러 저장)";
-    open.style.cssText = "display:block;color:inherit;margin-top:12px";
-    result.append(open);
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      let b = document.createElement("button");
-      b.textContent = "iOS 공유 / 사진 저장";
-      b.style.marginTop = "10px";
-      b.onclick = () => navigator.share({ files: [file] }).catch(() => {});
-      result.append(b);
+    $("exportInfo").textContent = "미리 보기 이미지를 만드는 중…";
+    try {
+      let format = $("format").value,
+        { canvas, failed } = await makePageImage(currentPage, Number($("resolution").value), format),
+        blob = await canvasBlob(canvas, format);
+      if (exportKey() !== key) return null; // 그사이 설정이 바뀌면 새로 만든 쪽을 쓴다
+      if (objectURL) URL.revokeObjectURL(objectURL);
+      objectURL = URL.createObjectURL(blob);
+      let file = new File([blob], `excerpt-${String(currentPage + 1).padStart(2, "0")}.${format === "jpeg" ? "jpg" : "png"}`, { type: blob.type });
+      prepared = { key, blob, file, canvas };
+      let img = document.createElement("img");
+      img.src = objectURL;
+      img.alt = "저장될 이미지 미리 보기";
+      img.style.cssText = "display:block;max-width:100%;max-height:220px;object-fit:contain;margin:4px auto 12px";
+      result.append(img);
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        let b = document.createElement("button");
+        b.textContent = "공유 / 사진 앱에 저장";
+        b.onclick = () => navigator.share({ files: [file] }).catch(() => {});
+        result.append(b);
+      }
+      let open = document.createElement("a");
+      open.href = objectURL;
+      open.target = "_blank";
+      open.rel = "noopener";
+      open.textContent = "새 창에서 이미지 열기 (Safari에서 길게 눌러 저장)";
+      open.style.cssText = "display:block;color:inherit;margin-top:10px;font-size:13px";
+      result.append(open);
+      let pages = pageRanges().length;
+      $("downloadAll").hidden = pages < 2;
+      $("downloadAll").textContent = `전체 ${pages}장 저장`;
+      $("exportInfo").textContent = `${canvas.width} × ${canvas.height} px${pages > 1 ? ` · ${currentPage + 1} / ${pages}장` : ""} · 저장 준비됨`;
+      fontWarning(failed);
+      return prepared;
+    } catch (e) {
+      notice(e.message);
+      $("exportInfo").textContent = "";
+      return null;
+    } finally {
+      if (preparing?.key === key) preparing = null;
+      btn.disabled = false;
     }
-    let img = document.createElement("img");
-    img.src = objectURL;
-    img.style.cssText = "display:block;max-width:100%;max-height:200px;object-fit:contain;margin:12px auto";
-    result.append(img);
-    $("exportInfo").textContent = `${canvas.width} × ${canvas.height} px · 이미지 생성 완료`;
-  } catch (e) {
-    notice(e.message);
-    $("exportInfo").textContent = "";
-  } finally {
-    btn.disabled = false;
-  }
+  })();
+  preparing = { key, promise };
+  return promise;
+}
+for (let id of ["format", "resolution"]) $(id).addEventListener("change", () => $("exportDialog").open && prepareExport());
+$("download").onclick = async () => {
+  let r = prepared?.key === exportKey() ? prepared : await prepareExport();
+  if (!r) return;
+  let a = document.createElement("a");
+  a.href = objectURL;
+  a.download = r.file.name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  notice("이미지를 저장했어요. 다운로드를 확인해 주세요.");
 };
 // Ensure local storage is flushed when Safari backgrounds the tab.
 window.addEventListener("pagehide", persist);
