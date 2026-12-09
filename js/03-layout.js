@@ -431,20 +431,20 @@ function backgroundPanel() {
   );
 }
 /* ───────── 색상 테마: 배경만이 아니라 글·대사·괄호·인물·형광펜 색을 한 벌로 ───────── */
+// 색상 테마: 밝은 것은 색상환 순서(무채색 → 노랑·갈색 → 분홍 → 보라 → 파랑 → 민트 → 초록), 어두운 것은 끝에
 const COLOR_THEMES = [
-  { name: "Paper", bg: "#f7f4ec", text: "#34312b", quote: "#7a4b2a", paren: "#8b8579", chars: ["#2f5d7c", "#9a4f5c", "#5d7a3e", "#7b5ea7"], mark: "#f2d76b" },
-  { name: "Matcha", bg: "#e7eddf", text: "#2f3a2c", quote: "#4d6b33", paren: "#7d8a73", chars: ["#3d6e5a", "#8a5a3c", "#5b6aa0", "#a0527a"], mark: "#cfe39a" },
-  { name: "Mist", bg: "#e6edf3", text: "#2d3a48", quote: "#2f6a96", paren: "#7a8896", chars: ["#2f6a96", "#8a4f7d", "#3f7f6a", "#a3642f"], mark: "#bfe0f5" },
-  // 에덴(#1CBC9C)·로나(#BDB1CB) 상징색 테마: 상징색은 형광펜에 그대로, 글자용 색은 같은 색조로 진하게(가독성)
-  // Wind = Ocean + 에덴(#1CBC9C), Lavender = Mauve + 로나(#BDB1CB): 메인 색(형광펜)은 상징색 그대로
-  { name: "Wind", bg: "#e9f5f3", text: "#1d3a3c", quote: "#077b72", paren: "#6f9090", chars: ["#077b72", "#b25c3c", "#3b64a1", "#7a6895"], mark: "#1cbc9c" },
-  { name: "Lavender", bg: "#f0ebf3", text: "#3f3548", quote: "#76568c", paren: "#8d8297", chars: ["#76568c", "#3f6f8f", "#a6525f", "#5f7a45"], mark: "#bdb1cb" },
-  { name: "Sepia", bg: "#f3e9d8", text: "#4a3727", quote: "#8a4b22", paren: "#9a8670", chars: ["#8a4b22", "#3f5f6e", "#7a3e48", "#5c6b3a"], mark: "#f0cf8a" },
-  { name: "Rose", bg: "#fbeff0", text: "#4a2f35", quote: "#c0506a", paren: "#a08a8e", chars: ["#c0506a", "#4f6fa8", "#b07a2f", "#5e8a6a"], mark: "#ffc2cf" },
-  { name: "Kraft", bg: "#d9c4a3", text: "#3a2c1e", quote: "#7a2f1e", paren: "#6f5c45", chars: ["#7a2f1e", "#2f4a5a", "#5a3a6a", "#3f5a2a"], mark: "#f5e2a8" },
   { name: "Mono", bg: "#ffffff", text: "#111111", quote: "#111111", paren: "#777777", chars: ["#111111", "#555555", "#333333", "#888888"], mark: "#dddddd" },
-  { name: "Midnight", bg: "#202b3b", text: "#e3e8ef", quote: "#9cc3ef", paren: "#8b97a8", chars: ["#9cc3ef", "#e6a6c3", "#a8d8a0", "#f0c987"], mark: "#5b6f9a" },
+  { name: "Paper", bg: "#f7f4ec", text: "#34312b", quote: "#7a4b2a", paren: "#8b8579", chars: ["#2f5d7c", "#9a4f5c", "#5d7a3e", "#7b5ea7"], mark: "#f2d76b" },
+  { name: "Sepia", bg: "#f3e9d8", text: "#4a3727", quote: "#8a4b22", paren: "#9a8670", chars: ["#8a4b22", "#3f5f6e", "#7a3e48", "#5c6b3a"], mark: "#f0cf8a" },
+  { name: "Kraft", bg: "#d9c4a3", text: "#3a2c1e", quote: "#7a2f1e", paren: "#6f5c45", chars: ["#7a2f1e", "#2f4a5a", "#5a3a6a", "#3f5a2a"], mark: "#f5e2a8" },
+  { name: "Rose", bg: "#fbeff0", text: "#4a2f35", quote: "#c0506a", paren: "#a08a8e", chars: ["#c0506a", "#4f6fa8", "#b07a2f", "#5e8a6a"], mark: "#ffc2cf" },
+  // Lavender(로나 계열)·Wind(에덴 계열): 바탕은 연한 라벤더·민트, 글자는 같은 색조로 진하게, 형광펜은 글자가 잘 읽히게 옅게
+  { name: "Lavender", bg: "#ece6f5", text: "#2b2336", quote: "#5a4282", paren: "#6c6080", chars: ["#5a4282", "#2d6283", "#963f53", "#4b6837"], mark: "#cdbfe6" },
+  { name: "Mist", bg: "#e6edf3", text: "#2d3a48", quote: "#2f6a96", paren: "#7a8896", chars: ["#2f6a96", "#8a4f7d", "#3f7f6a", "#a3642f"], mark: "#bfe0f5" },
+  { name: "Wind", bg: "#e2f3ee", text: "#15302c", quote: "#0a6a5e", paren: "#4f6e69", chars: ["#0a6a5e", "#a14f2c", "#2c5c99", "#6a558f"], mark: "#8fdcc5" },
+  { name: "Matcha", bg: "#e7eddf", text: "#2f3a2c", quote: "#4d6b33", paren: "#7d8a73", chars: ["#3d6e5a", "#8a5a3c", "#5b6aa0", "#a0527a"], mark: "#cfe39a" },
   { name: "Forest", bg: "#1f2a24", text: "#e4ece4", quote: "#a6d49f", paren: "#8a9a8c", chars: ["#a6d49f", "#e8b98a", "#9ec3e8", "#e0a3b8"], mark: "#4f6b4a" },
+  { name: "Midnight", bg: "#202b3b", text: "#e3e8ef", quote: "#9cc3ef", paren: "#8b97a8", chars: ["#9cc3ef", "#e6a6c3", "#a8d8a0", "#f0c987"], mark: "#5b6f9a" },
   { name: "Ink", bg: "#111214", text: "#ecebe6", quote: "#f0d58a", paren: "#8e8d88", chars: ["#f0d58a", "#9fc8f0", "#f0a39a", "#b6e0a8"], mark: "#5a5040" },
 ];
 function colorThemesHTML() {
