@@ -336,7 +336,7 @@ function validStyle(o) {
   s.dialogueIndent = Math.max(0, Math.min(120, +s.dialogueIndent || 0));
   s.dialogueGap = Math.max(0, Math.min(60, +s.dialogueGap || 0));
   for (let k of ["padding", "top", "bottom"]) s[k] = Math.max(0, Math.min(150, s[k]));
-  for (let k of ["color", "background"]) if (!/^#[0-9a-f]{6}$/i.test(s[k])) s[k] = defaults[k];
+  for (let k of ["color", "background", "accentColor"]) if (!/^#[0-9a-f]{6}$/i.test(s[k] || "")) s[k] = defaults[k];
   s.bgImage = "";
   if (!["char", "word"].includes(s.wordBreak)) s.wordBreak = "char";
   if (s.bgDimColor && !/^#[0-9a-f]{6}$/i.test(s.bgDimColor)) s.bgDimColor = "";

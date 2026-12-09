@@ -405,6 +405,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
           if (m.kind === "strike") span.style.textDecoration = "line-through";
           if (m.kind === "dot") span.classList.add("mark-dot");
           if (m.kind === "color") span.style.color = m.color;
+          if (m.kind === "accent") span.style.color = s.accentColor || defaults.accentColor;
           if (m.kind === "highlight") {
             span.classList.add("highlight-" + m.mode);
             span.style.setProperty(
@@ -586,7 +587,7 @@ function colorThemesHTML() {
 }
 function applyColorTheme(t) {
   const s = state.style;
-  Object.assign(s, { background: t.bg, color: t.text, quoteColor: t.quote, parenColor: t.paren });
+  Object.assign(s, { background: t.bg, color: t.text, quoteColor: t.quote, parenColor: t.paren, accentColor: t.accent || t.chars[1] || t.quote });
   detectSpeakers();
   s.characters.forEach((c, i) => {
     c.color = t.chars[i % t.chars.length];

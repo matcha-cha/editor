@@ -75,7 +75,7 @@ function color(k, label, fallback, resettable) {
 /* 이 문서에서 쓰는 색 견본: 어느 색 칸에서든 눌러서 같은 색을 고를 수 있게 */
 function docColors() {
   const s = state.style;
-  let list = [s.color, s.background, s.quoteColor, s.parenColor, textMarkColor, markColor];
+  let list = [s.color, s.background, s.quoteColor, s.parenColor, s.accentColor, textMarkColor, markColor];
   for (let c of s.characters) list.push(c.color, c.nameColor);
   for (let m of state.marks || []) if (m.color) list.push(m.color);
   return [...new Set(list.filter((c) => /^#[0-9a-f]{6}$/i.test(c || "")).map((c) => c.toLowerCase()))].slice(0, 14);
@@ -147,7 +147,7 @@ function toggle(k, label) {
 // 글자 → 글꼴·크기 탭의 설정 (초기 설정 조판에서도 유지)
 const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "weight", "italic", "parenSize", "dialoguePt", "speakerPt"];
 const groups = {
-  type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "weight", "italic"],
+  type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "accentColor", "bold", "weight", "italic"],
   paragraph: ["paragraph", "indent", "align", "wordBreak", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
   layout: ["width", "padding", "top", "bottom", "ratio", "valign", "canvasHeight", "autoFit"],
   design: [
@@ -293,6 +293,7 @@ function sectionHTML(t) {
       weightPicker() +
       range("line", T("줄 간격") + oldName("행간"), 1, 3, 0.05) +
       color("color", T("본문 색")) +
+      color("accentColor", T("보조 글자색") + help(T("미리보기에서 글자를 고른 뒤 '보조색'을 누르면 이 색으로 칠해져요. 여기서 색을 바꾸면 칠한 곳이 모두 함께 바뀌어요."))) +
       `<details class="group more-group" data-more="type" ${advancedOpen ? "open" : ""}><summary>${T("더 보기")}<small>${T("글자 간격 · 글자 폭 · 단어 간격 · 기울임")}</small></summary>` +
       range("spacing", T("글자 간격") + oldName("자간"), -5, 10, 0.1) +
       range("widthScale", T("글자 폭") + oldName("장평") + help(T("글자의 가로 폭 비율이에요. 100보다 작으면 홀쭉하게, 크면 넓게.")), 70, 130, 1) +
@@ -368,7 +369,7 @@ function sectionHTML(t) {
   }
   if (t === "marks") {
     html =
-      T('<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 형광펜은 방금 칠했거나 미리보기에서 칠한 글자를 누르면, 모양·색·투명도를 바꾸는 즉시 바뀌어요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="clear">서식 해제</button></div>') +
+      T('<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 형광펜은 방금 칠했거나 미리보기에서 칠한 글자를 누르면, 모양·색·투명도를 바꾸는 즉시 바뀌어요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="accent">보조색</button><button data-mark="clear">서식 해제</button></div>') +
       T('<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>') +
       swatches("textMarkColor") +
       T('<h4 class="sub">형광펜</h4><div class="mark-controls"><input type="color" id="markColor" aria-label="형광펜 색"><select id="markMode" aria-label="형광펜 모양"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div>') +
@@ -1128,7 +1129,7 @@ $("controls").addEventListener("click", (e) => {
   if (b.dataset.fullTheme) {
     if (b.dataset.fullTheme === "Default") {
       // 초기 설정 조판: 조판·색·장식만 처음으로. 글꼴·크기 탭 설정, 글 내용(제목·출처), 인물, 삽화 사진은 그대로
-      let keep = new Set([...FONT_KEYS, "color", "background", "quoteColor", "parenColor", "title", "subtitle", "credit", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "pageLabel", "watermark", "characters", "bgImage", "bgAspect", "bgArea", "bgSizeMode", "bgSize", "bgHeight", "bgFit", "bgPos", "bgDim", "bgDimColor", "bgAutoWidth"]);
+      let keep = new Set([...FONT_KEYS, "color", "accentColor", "background", "quoteColor", "parenColor", "title", "subtitle", "credit", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "pageLabel", "watermark", "characters", "bgImage", "bgAspect", "bgArea", "bgSizeMode", "bgSize", "bgHeight", "bgFit", "bgPos", "bgDim", "bgDimColor", "bgAutoWidth"]);
       for (let k of Object.keys(defaults)) if (!keep.has(k)) state.style[k] = clone(defaults[k]);
       panel();
       render();

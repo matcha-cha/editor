@@ -46,6 +46,7 @@ const defaults = {
   radius: 0,
   bold: false,
   weight: 400,
+  accentColor: "#b5543a",
   italic: false,
   title: "",
   credit: "",
@@ -838,8 +839,17 @@ function markSelection(kind, keep = false) {
   let { start, end } = selection;
   let marks = state.marks || [];
   let key = kind === "clear" ? null : kind;
+  // 보조색: 고른 곳이 이미 전부 보조색이면 다시 누를 때 지운다
+  let undoAccent =
+    key === "accent" &&
+    (() => {
+      for (let i = start; i < end; i++) if (!marks.some((m) => m.kind === "accent" && m.start <= i && m.end > i)) return false;
+      return true;
+    })();
+  // 보조색과 직접 고른 글자색은 서로 바꿔 칠한다
+  let same = (m) => m.kind === key || (["accent", "color"].includes(key) && ["accent", "color"].includes(m.kind));
   state.marks = marks.flatMap((m) =>
-    (key && m.kind !== key) || m.end <= start || m.start >= end
+    (key && !same(m)) || m.end <= start || m.start >= end
       ? [m]
       : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
   );
@@ -850,7 +860,9 @@ function markSelection(kind, keep = false) {
         ? [m]
         : [...(m.start < start ? [{ ...m, end: start }] : []), ...(m.end > end ? [{ ...m, start: end }] : [])],
     );
-  if (key) state.marks.push({ start, end, kind: key, color: key === "color" ? textMarkColor : markColor, opacity: markOpacity, mode: markMode });
+  if (key === "accent") {
+    if (!undoAccent) state.marks.push({ start, end, kind: "accent" });
+  } else if (key) state.marks.push({ start, end, kind: key, color: key === "color" ? textMarkColor : markColor, opacity: markOpacity, mode: markMode });
   if (key === "highlight") activeHighlight = { start, end };
   // keep: 색·모양을 계속 바꿔 보는 중이면 선택을 유지해 바로바로 다시 적용되게 한다
   if (!keep) selection = null;
@@ -887,6 +899,7 @@ document.addEventListener("selectionchange", () => {
   let rect = sel.getRangeAt(0).getBoundingClientRect();
   if (!rect.width) return;
   pop.classList.remove("hidden");
+  pop.style.setProperty("--accent-c", state.style.accentColor || defaults.accentColor);
   pop.style.left = Math.max(4, Math.min(rect.left, innerWidth - pop.offsetWidth - 4)) + "px";
   pop.style.top = Math.max(4, rect.top - pop.offsetHeight - 8) + "px";
 });

@@ -3945,3 +3945,15 @@ body.dark .picked-bar {
     padding: 10px 14px;
   }
 }
+
+/* 보조색 버튼: 지금 보조 글자색 점 */
+.accent-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+  background: var(--accent-c, #b5543a);
+  box-shadow: 0 0 0 1px #fff8;
+  vertical-align: 0;
+}
