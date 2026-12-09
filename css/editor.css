@@ -3592,3 +3592,12 @@ body.dark .help:focus-visible::after {
 body.dark .page-nav #overflowNote button {
   color: var(--sage-ink);
 }
+@media (min-width: 761px) {
+  /* 설정 칸을 내려도 탭 타일은 위에 그대로 */
+  .settings > nav#nav {
+    position: sticky;
+    top: 0;
+    z-index: 6;
+    background: var(--bg);
+  }
+}
