@@ -10,6 +10,7 @@ function render() {
   fitHtmlBlocks(p);
   fitVertical(p);
   fitIllustration(p);
+  fitAutoText(p);
   placeArtHandle(p);
   previewSize = "";
   layoutPreview();
@@ -127,7 +128,7 @@ const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "l
 const groups = {
   type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "italic"],
   paragraph: ["paragraph", "indent", "align", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
-  layout: ["width", "padding", "top", "bottom", "ratio", "valign", "canvasHeight"],
+  layout: ["width", "padding", "top", "bottom", "ratio", "valign", "canvasHeight", "autoFit"],
   design: [
     "color",
     "background",
@@ -412,7 +413,9 @@ function sectionHTML(t) {
             ["top", "위"],
             ["center", "가운데"],
             ["bottom", "아래"],
-          ]) + `<p class="hint">이미지 크기: ${s.width} × ${pageHeight()} px</p>`
+          ]) +
+          toggle("autoFit", "글이 넘치면 글자 자동으로 줄이기") +
+          `<p class="hint">이미지 크기: ${s.width} × ${pageHeight()} px${s.autoFit && $("paper").dataset.autoFit ? ` · 지금 글자를 ${$("paper").dataset.autoFit}%로 줄였어요` : ""}</p>`
         : '<p class="hint">높이는 원문 길이에 맞춰 자동 조절돼요.</p>') +
       '<div class="group" id="splitGroup"><h3>페이지 자동 나누기</h3>' +
       (s.ratio && s.ratio !== "auto"
@@ -511,7 +514,7 @@ function sectionHTML(t) {
         ["Literary", "Literary", "소설 · 첫 글자 크게, 들여쓰기"],
         ["Editorial", "Editorial", "잡지 · 2단, 굵은 제목"],
         ["Poem", "Poem", "시 · 가운데 정렬, 넉넉한 연 간격"],
-        ["Quote", "Quote Card", "인용 카드 · 정사각형 가운데"],
+        ["Quote", "Quote Card", "인용 카드 · 정사각형, 글자 자동 맞춤"],
         ["Archive", "Archive", "기록 · 고정폭, 라벨 제목"],
         ["Minimal", "Minimal", "깔끔 · 산세리프, 장식 없음"],
         ["Japanese", "Japanese", "일본어 · 세로쓰기"],
@@ -974,7 +977,7 @@ $("controls").addEventListener("input", (e) => {
       if (a !== el) a.value = v;
     });
     // 다른 칸의 활성/표시 여부를 바꾸는 설정은 패널을 바로 다시 그린다 (흐림 표시가 남지 않게)
-    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign"].includes(k)) panel();
+    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign", "autoFit"].includes(k)) panel();
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
   }
@@ -1105,7 +1108,7 @@ $("controls").addEventListener("click", (e) => {
       Literary: { font: '"Noto Serif KR", serif', bodyMode: "dropcap", indent: 18, align: "justify", titleMode: "novel" },
       Editorial: { font: "Pretendard, sans-serif", titleMode: "line", titleSize: 42, columns: 2, align: "justify" },
       Poem: { font: '"Nanum Myeongjo", serif', align: "center", titleAlign: "center", paragraph: 30, creditMode: "center" },
-      Quote: { font: '"Gowun Batang", serif', ratio: "1:1", valign: "center", align: "center", titleAlign: "center", padding: 80, creditMode: "center" },
+      Quote: { font: '"Gowun Batang", serif', ratio: "1:1", valign: "center", align: "center", titleAlign: "center", padding: 80, creditMode: "center", autoFit: true },
       Archive: { font: "monospace", titleMode: "label", creditMode: "line" },
       Minimal: { font: "Pretendard, sans-serif", border: 0, creditMode: "line" },
       Japanese: { font: '"Noto Serif JP", serif', writing: "vertical" },
@@ -1114,7 +1117,7 @@ $("controls").addEventListener("click", (e) => {
     Object.assign(
       state.style,
       // 앞서 고른 조판의 모양이 남지 않게 배치 값을 먼저 기본으로
-      { columns: 1, writing: "horizontal", bodyMode: "normal", titleMode: "basic", creditMode: "basic", align: defaults.align, titleAlign: defaults.titleAlign, indent: defaults.indent, paragraph: defaults.paragraph, ratio: defaults.ratio, valign: defaults.valign, padding: defaults.padding },
+      { columns: 1, writing: "horizontal", bodyMode: "normal", titleMode: "basic", creditMode: "basic", align: defaults.align, titleAlign: defaults.titleAlign, indent: defaults.indent, paragraph: defaults.paragraph, ratio: defaults.ratio, valign: defaults.valign, padding: defaults.padding, autoFit: false },
       themes[b.dataset.fullTheme],
       themes[b.dataset.fullTheme]?.font ? { fontEn: "", fontJp: "" } : {},
     );

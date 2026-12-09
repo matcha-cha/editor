@@ -649,6 +649,7 @@ function pageOverflows(i) {
   host.replaceChildren(root);
   try {
     fitHtmlBlocks(root);
+    fitAutoText(root);
     let w = root.querySelector(".typeset-wrapper"),
       cs = getComputedStyle(root);
     return w.offsetHeight > root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + 1;
@@ -687,6 +688,36 @@ function checkOverflow() {
   let s = state.style,
     over = !!pageHeight() && w && w.offsetHeight > p.clientHeight - s.top - s.bottom + 1;
   note.hidden = !over;
+}
+/* 글자 자동 줄이기: 정해진 캔버스(비율)에서 글이 넘치면 제목·본문·대사·출처 글자를 같은 비율로 줄여 한 장에 맞춘다
+   (40%까지. 그래도 넘치면 그대로 두고 '넘침' 안내). 미리보기와 저장 이미지에서 똑같이 부른다 */
+function fitAutoText(root) {
+  const s = state.style;
+  delete root.dataset.autoFit;
+  if (!s.autoFit || !pageHeight() || s.writing === "vertical") return;
+  let w = root.querySelector(".typeset-wrapper");
+  if (!w) return;
+  let cs = getComputedStyle(root),
+    avail = root.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) + 1;
+  if (w.offsetHeight <= avail) return;
+  let els = [w, ...w.querySelectorAll("*")].filter((el) => el === w || el.style.fontSize),
+    base = els.map((el) => parseFloat(el.style.fontSize || getComputedStyle(el).fontSize));
+  let apply = (k) => els.forEach((el, i) => (el.style.fontSize = (base[i] * k).toFixed(2) + "px"));
+  let lo = 0.4,
+    hi = 1;
+  apply(lo);
+  if (w.offsetHeight > avail) {
+    apply(1);
+    return;
+  }
+  for (let i = 0; i < 9; i++) {
+    let mid = (lo + hi) / 2;
+    apply(mid);
+    if (w.offsetHeight <= avail) lo = mid;
+    else hi = mid;
+  }
+  apply(lo);
+  root.dataset.autoFit = Math.round(lo * 100);
 }
 /* 삽화 칸 자동 크기: 지금 글 높이(또는 페이지 폭)에 맞춰 사진을 원래 비율대로 붙이고 그만큼 캔버스를 넓힌다 (문서에 붙은 뒤 호출) */
 function fitIllustration(root) {

@@ -219,6 +219,7 @@ async function makePageImage(page, scale, format) {
     fitHtmlBlocks(root);
     fitVertical(root);
     fitIllustration(root);
+    fitAutoText(root);
     let rect = root.getBoundingClientRect(),
       w = Math.ceil(rect.width),
       h = Math.ceil(rect.height);

@@ -50,6 +50,7 @@ const defaults = {
   speakerMode: "inline",
   ratio: "auto",
   valign: "center",
+  autoFit: false, // 정해진 캔버스에서 글이 넘치면 글자 크기를 자동으로 줄이기
   quoteColor: "",
   parenColor: "",
   parenSize: 100,

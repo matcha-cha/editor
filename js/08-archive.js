@@ -137,7 +137,9 @@ async function renderArchive() {
     '<h2>발췌 보관함</h2><p class="hint" style="margin-top:-6px">작업은 자동으로 여기에 보관돼요. 다른 발췌를 열거나 새로 시작해도 하던 작업은 남아 있어요.</p>' +
     '<div class="modalrow"><button id="arcNew" class="primary">＋ 새 발췌</button></div>' +
     `<ul class="archive-list">${rows}</ul>` +
-    '<h3 class="guide-sub">백업</h3><p class="hint">모든 것이 이 브라우저에만 있어요. 브라우저 기록을 지우거나 다른 기기로 옮기기 전에 백업 파일을 만들어 두세요. 백업 파일에는 보관함 전체, 프리셋, 사진, 내 폰트가 들어가요.</p>' +
+    '<h3 class="guide-sub">백업</h3><p class="archive-warn"><b>보관함은 이 기기·이 브라우저에만 있어요.</b> 브라우저 기록(사이트 데이터)을 지우거나, 다른 기기·브라우저에서 열면 보이지 않아요. 가끔 백업 파일을 만들어 두면 언제든 <b>백업 가져오기</b>로 되살릴 수 있어요.</p><p class="hint">백업 파일에는 보관함 전체, 프리셋, 사진, 내 폰트가 들어가요.' +
+    (lastBackupText() ? " " + lastBackupText() : "") +
+    "</p>" +
     '<div class="modalrow"><button id="arcBackup">백업 파일 만들기 ↓</button><button id="arcImport">백업 가져오기</button><input id="arcImportFile" type="file" accept=".json,application/json" hidden></div>' +
     `<p class="hint archive-storage">${est ? est + " · " : ""}${kept ? "오래 보관 켜짐 (브라우저가 공간이 부족해도 지우지 않아요)" : "브라우저가 공간이 부족하면 지울 수 있는 상태예요. 백업을 권해요."}</p>` +
     '<div class="modalrow"><button id="arcClose">닫기</button></div>';
@@ -240,6 +242,9 @@ async function makeBackup(btn) {
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     notice(`백업 파일을 만들었어요. 발췌 ${docs.length}개, 사진 ${media.length}장${fonts.length ? ", 내 폰트 " + fonts.length + "개" : ""}.`);
+    try {
+      localStorage.setItem("excerpt-last-backup", String(Date.now()));
+    } catch (e) {}
   } catch (e) {
     notice("백업 파일을 만들지 못했어요. " + (e.message || ""));
   } finally {
@@ -319,6 +324,26 @@ async function importBackup(b) {
 }
 
 $("archiveBtn").onclick = openArchive;
+function lastBackupText() {
+  let t = 0;
+  try {
+    t = +localStorage.getItem("excerpt-last-backup") || 0;
+  } catch (e) {}
+  return t ? `마지막 백업: ${fmtDate(t)}.` : "아직 백업한 적이 없어요.";
+}
+// 보관함에 발췌가 있는데 2주 넘게 백업하지 않았으면, 한 번(이 창을 연 동안) 고양이가 알려 준다
+setTimeout(async () => {
+  try {
+    if (!localStorage.getItem("excerpt-guide-v1")) return; // 처음 온 사람은 사용법부터
+    let docs = (await archiveAll()) || [],
+      last = +localStorage.getItem("excerpt-last-backup") || 0,
+      days = last ? Math.floor((Date.now() - last) / 864e5) : null;
+    if (docs.length < 1 || (days !== null && days < 14)) return;
+    if (+sessionStorage.getItem("excerpt-backup-nudge") === 1) return;
+    sessionStorage.setItem("excerpt-backup-nudge", "1");
+    notice(days === null ? "작업은 이 브라우저에만 있어요. 보관함에서 백업 파일을 한 번 만들어 두세요." : `마지막 백업 후 ${days}일 지났어요. 보관함에서 백업 파일을 만들어 두세요.`);
+  } catch (e) {}
+}, 4000);
 // 같은 브라우저의 다른 탭에서 편집기를 열어 고치면 서로 덮어쓸 수 있어 알려 준다
 window.addEventListener("storage", (e) => {
   if (e.key !== "excerpt-workspace-v1" || storageWarned) return;

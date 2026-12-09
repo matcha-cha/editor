@@ -3755,3 +3755,10 @@ body.dark .help:focus-visible::after {
   font-size: 11px;
   opacity: 0.75;
 }
+.archive-warn {
+  margin: 0 0 8px;
+  padding: 10px 12px;
+  border: 1px solid var(--ink);
+  font-size: 13px;
+  line-height: 1.6;
+}
