@@ -206,6 +206,22 @@ function photoNode(x, interactive) {
     render();
   };
   if (selectedPhoto === x.id) box.append(objectTools("photo", x.id));
+  else {
+    // 마우스를 올리면 바로 지울 수 있는 작은 × (선택하지 않아도 됨 — 감싸기 사진처럼 고르기 어려운 경우)
+    let del = document.createElement("button");
+    del.type = "button";
+    del.className = "photo-hover-del";
+    del.textContent = "×";
+    del.title = "사진 삭제";
+    del.setAttribute("aria-label", "사진 삭제");
+    del.onpointerdown = (e) => e.stopPropagation();
+    del.onclick = (e) => {
+      e.stopPropagation();
+      e.preventDefault();
+      deleteObject("photo", x.id);
+    };
+    box.append(del);
+  }
   return box;
 }
 

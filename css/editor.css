@@ -3405,3 +3405,51 @@ body.dark .help:focus-visible::after {
 #paper.vmode .drop-obj-after {
   box-shadow: -5px 0 0 -1px #82947599;
 }
+
+/* 사진에 마우스를 올리면 오른쪽 위에 뜨는 삭제(×) — 미리보기 전용, 선택하면 도구막대가 대신함 */
+#paper .photo-hover-del {
+  display: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 6;
+  width: 26px;
+  height: 26px;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 7px;
+  background: #222a22;
+  color: #eef3e8;
+  box-shadow: 0 3px 10px #0003, 0 1px 2px #0004;
+  font: 18px/1 system-ui, sans-serif;
+  cursor: pointer;
+  transform: scale(var(--inv, 1));
+  transform-origin: right top;
+}
+#paper .photo-hover-del:hover,
+#paper .photo-hover-del:focus-visible {
+  background: #c2573a;
+  color: #fff;
+}
+body.dark #paper .photo-hover-del {
+  background: #eef3e8;
+  color: #17201a;
+}
+body.dark #paper .photo-hover-del:hover {
+  background: #c2573a;
+  color: #fff;
+}
+@media (hover: hover) {
+  #paper .photo-node:hover > .photo-hover-del {
+    display: block;
+  }
+}
+#paper .photo-hover-del:focus-visible {
+  display: block;
+}
+#paper.ornament-dragging .photo-hover-del,
+#paper .ornament-dragging .photo-hover-del {
+  display: none !important;
+}
