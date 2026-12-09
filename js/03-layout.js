@@ -162,7 +162,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     if (area === "full") {
       let dim = document.createElement("div");
       dim.className = "page-bg-dim";
-      dim.style.background = s.background;
+      dim.style.background = s.bgDimColor || s.background;
       dim.style.opacity = (s.bgDim ?? 45) / 100;
       bg.append(dim);
     } else {
@@ -455,7 +455,13 @@ function backgroundPanel() {
           ["right", "오른쪽"],
         ]) +
         (area === "full"
-          ? range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) + '<p class="hint">덮는 색은 위의 배경색이에요. 진할수록 글이 잘 보여요.</p>'
+          ? select("bgDimColor", "덮는 색", [
+              ["", "배경색과 같게"],
+              ["#000000", "검은색"],
+              ["#ffffff", "흰색"],
+            ]) +
+            range("bgDim", "덮는 색 진하기 (%)", 0, 95, 1) +
+            `<p class="hint">진할수록 글이 잘 보여요.${s.bgDimColor === "#000000" ? " 검은색으로 덮을 땐 <b>글자색을 밝게</b> 바꿔 주세요 (색상 테마의 Midnight·Ink처럼)." : ""}</p>`
           : '<p class="hint">글 칸의 배경은 위의 배경색이에요. 캔버스 비율(배치)과 글 세로 위치 "가운데"를 함께 쓰면 예시처럼 정돈돼요.</p>') +
         '<button id="bgRemove" class="divider-add">사진 지우기</button>'
       : "") +

@@ -149,7 +149,7 @@ const resetGroups = {
   "type:color": ["color", "quoteColor", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
   dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt"],
-  "design:bg": ["background", "bgImage", "bgDim", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
+  "design:bg": ["background", "bgImage", "bgDim", "bgDimColor", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
   "design:decor": ["pageLabel", "pageAlign", "border", "radius", "watermark", "markPos"],
@@ -336,6 +336,7 @@ function validStyle(o) {
   for (let k of ["padding", "top", "bottom"]) s[k] = Math.max(0, Math.min(150, s[k]));
   for (let k of ["color", "background"]) if (!/^#[0-9a-f]{6}$/i.test(s[k])) s[k] = defaults[k];
   s.bgImage = "";
+  if (s.bgDimColor && !/^#[0-9a-f]{6}$/i.test(s.bgDimColor)) s.bgDimColor = "";
   for (let k of ["dialoguePt", "speakerPt"])
     if (typeof o[k] === "number" && Number.isFinite(o[k])) s[k] = Math.max(6, Math.min(72, o[k]));
   if (Array.isArray(o.characters))

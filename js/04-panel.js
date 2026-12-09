@@ -153,6 +153,7 @@ const groups = {
     "creditFormat",
     "bgImage",
     "bgDim",
+    "bgDimColor",
     "watermark",
     "markPos",
   ],
@@ -977,7 +978,7 @@ $("controls").addEventListener("input", (e) => {
       if (a !== el) a.value = v;
     });
     // 다른 칸의 활성/표시 여부를 바꾸는 설정은 패널을 바로 다시 그린다 (흐림 표시가 남지 않게)
-    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign", "autoFit"].includes(k)) panel();
+    if (["columns", "writing", "ratio", "speakerMode", "bgArea", "bgSizeMode", "valign", "autoFit", "bgDimColor"].includes(k)) panel();
     let label = document.querySelector(`[data-color-label="${k}"]`);
     if (label) label.textContent = v;
   }
@@ -1095,7 +1096,7 @@ $("controls").addEventListener("click", (e) => {
   if (b.dataset.fullTheme) {
     if (b.dataset.fullTheme === "Default") {
       // 초기 설정 조판: 조판·색·장식만 처음으로. 글꼴·크기 탭 설정, 글 내용(제목·출처), 인물, 삽화 사진은 그대로
-      let keep = new Set([...FONT_KEYS, "color", "background", "quoteColor", "parenColor", "title", "subtitle", "credit", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "pageLabel", "watermark", "characters", "bgImage", "bgAspect", "bgArea", "bgSizeMode", "bgSize", "bgHeight", "bgFit", "bgPos", "bgDim", "bgAutoWidth"]);
+      let keep = new Set([...FONT_KEYS, "color", "background", "quoteColor", "parenColor", "title", "subtitle", "credit", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "pageLabel", "watermark", "characters", "bgImage", "bgAspect", "bgArea", "bgSizeMode", "bgSize", "bgHeight", "bgFit", "bgPos", "bgDim", "bgDimColor", "bgAutoWidth"]);
       for (let k of Object.keys(defaults)) if (!keep.has(k)) state.style[k] = clone(defaults[k]);
       panel();
       render();

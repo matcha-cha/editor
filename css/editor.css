@@ -3351,8 +3351,9 @@ body.dark .help:focus-visible::after {
 .custom-select-group:first-child {
   border-top: 0;
 }
+/* 스크롤 막대 자리는 설정 칸에만 미리 비워 둔다 (원문·미리보기 칸은 안쪽이 스스로 스크롤 — 자리를 비우면 구분선이 끊겨 보임) */
 @media (min-width: 761px) {
-  .column {
+  .column.settings {
     scrollbar-gutter: stable;
   }
 }

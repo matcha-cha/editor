@@ -62,6 +62,7 @@ const defaults = {
   creditFormat: "book",
   bgImage: "",
   bgDim: 45,
+  bgDimColor: "",
   canvasHeight: 1350,
   bgArea: "full",
   bgSizeMode: "auto",
