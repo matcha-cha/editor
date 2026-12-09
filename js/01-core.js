@@ -33,6 +33,7 @@ const defaults = {
   paragraph: 16,
   indent: 0,
   align: "left",
+  wordBreak: "char",
   color: "#252a23",
   background: "#f8f8f1",
   width: 720,

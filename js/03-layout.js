@@ -135,6 +135,8 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     fontWeight: s.bold ? "bold" : "normal",
     fontStyle: s.italic ? "italic" : "normal",
     textAlign: s.align,
+    // 단어 단위: 한국어도 띄어쓰기에서만 줄을 바꾼다 (한 줄보다 긴 낱말은 그래도 잘림)
+    wordBreak: s.wordBreak === "word" ? "keep-all" : "",
   });
   if (fixedH) {
     // SNS 비율 캔버스: 높이 고정, 글은 위/가운데/아래 정렬

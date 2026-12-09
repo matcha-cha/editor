@@ -127,7 +127,7 @@ function toggle(k, label) {
 const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "italic", "parenSize", "dialoguePt", "speakerPt"];
 const groups = {
   type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "bold", "italic"],
-  paragraph: ["paragraph", "indent", "align", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
+  paragraph: ["paragraph", "indent", "align", "wordBreak", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
   layout: ["width", "padding", "top", "bottom", "ratio", "valign", "canvasHeight", "autoFit"],
   design: [
     "color",
@@ -359,6 +359,10 @@ function sectionHTML(t) {
         ["center", T("가운데")],
         ["right", T("오른쪽")],
         ["justify", T("양쪽")],
+      ]) +
+      select("wordBreak", T("줄바꿈") + help(T("글자 단위는 줄 끝에서 낱말 중간이라도 넘어가요. 단어 단위는 띄어쓰기에서만 넘어가서 낱말이 갈라지지 않아요. 대신 줄 끝이 들쭉날쭉해지고, 양쪽 정렬이면 글자 사이가 벌어질 수 있어요.")), [
+        ["char", T("글자 단위")],
+        ["word", T("단어 단위")],
       ]) +
       range("paragraph", T("문단 간격"), 0, 80, 1) +
       range("indent", T("들여쓰기") + help(T("문단 첫 줄만 안쪽으로 들여 써요. 말풍선 대사에는 적용되지 않아요.")), 0, 64, 1) +
