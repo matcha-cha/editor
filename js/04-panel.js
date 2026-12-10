@@ -664,8 +664,7 @@ $("controls").addEventListener("change", async (e) => {
   }
   if (el.dataset.htmlAt) {
     let b = htmlList().find((b) => b.id === el.dataset.htmlAt);
-    if (b) b.at = +el.value;
-    if (b) followAnchor(b.at);
+    if (b) (b.at = +el.value), delete b.tail, followAnchor(b.at);
     render();
     panel();
     commit();
@@ -676,7 +675,7 @@ $("controls").addEventListener("change", async (e) => {
     let d = dividerList().find((d) => d.id === divId);
     if (!d) return;
     if (el.dataset.dividerKind) d.kind = el.value;
-    else (d.at = +el.value), followAnchor(d.at);
+    else (d.at = +el.value), delete d.tail, followAnchor(d.at);
     selectedDivider = d.id;
     render();
     panel();
@@ -746,7 +745,7 @@ $("controls").addEventListener("change", async (e) => {
           (state.photos ||= []).push({
             ...data,
             id,
-            at: anchorHere(),
+            ...anchorHere(),
             align: "center",
             width: 65,
             line: "none",
@@ -821,7 +820,7 @@ $("controls").addEventListener("click", (e) => {
     return;
   }
   if (btn?.id === "addHtml") {
-    let b = { id: newId(), at: anchorHere(), html: T('<div style="border:1px solid currentColor;padding:10px 14px;border-radius:6px">여기에 HTML을 쓰세요</div>') };
+    let b = { id: newId(), ...anchorHere(), html: T('<div style="border:1px solid currentColor;padding:10px 14px;border-radius:6px">여기에 HTML을 쓰세요</div>') };
     htmlList().push(b);
     selectedHtml = b.id;
     render();
@@ -912,16 +911,7 @@ $("controls").addEventListener("click", (e) => {
     return;
   }
   if (btn?.dataset.photoMove) {
-    let x = photoList().find((x) => x.id === selectedPhoto),
-      n = paraTotal();
-    if (!x) return;
-    let pos = x.at < 0 || x.at >= n ? n : x.at;
-    pos = Math.max(0, Math.min(n, pos + Number(btn.dataset.photoMove)));
-    x.at = pos >= n ? -1 : pos;
-    followAnchor(x.at);
-    render();
-    panel();
-    commit();
+    if (selectedPhoto) moveObject("photo", selectedPhoto, Number(btn.dataset.photoMove));
     return;
   }
   let id = e.target.dataset.photoSelect;

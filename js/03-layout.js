@@ -359,6 +359,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       if (+s.dialogueIndent) para.style.marginInlineStart = +s.dialogueIndent + "px";
     }
     for (let { kind, o } of objectsAt(idx)) {
+      if (o.tail && idx === bounds[0] && idx > 0) continue; // 앞 장 맨 아래 자리
       if (kind === "divider") {
         let prev = body.lastElementChild;
         if (prev?.tagName === "P") prev.style.marginBottom = "0";
@@ -425,6 +426,13 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
   });
   if (para.childNodes.length || !body.childNodes.length) addPara();
   if (body.lastElementChild) body.lastElementChild.style.marginBottom = "0";
+  if (!isLastPage) {
+    // 이 장 맨 아래 자리(다음 장 첫 문단 앞이지만 이 장에 그린다)
+    for (let { kind, o } of objectsAt(bounds[1]).filter((x) => x.o.tail)) {
+      if (kind === "divider") (s.columns > 1 ? wrapper : body).append(dividerNode(o, interactive));
+      else body.append(kind === "photo" ? photoNode(o, interactive) : htmlNode(o, interactive));
+    }
+  }
   if (isLastPage) {
     // 맨 아래 묶음도 정한 순서대로 (2단이면 구분선은 단 밖 아래에)
     for (let { kind, o } of objectsAt(-1)) {

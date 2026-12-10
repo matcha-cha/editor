@@ -32,7 +32,8 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 function addDivider(at, kind) {
-  let d = { id: newId(), at: at ?? -1, kind: kind || defaultDividerKind() };
+  let spot = typeof at === "object" && at ? at : { at: at ?? -1, tail: false },
+    d = { id: newId(), at: spot.at, kind: kind || defaultDividerKind(), ...(spot.tail ? { tail: true } : {}) };
   dividerList().push(d);
   selectedDivider = d.id;
   return d;
@@ -229,19 +230,26 @@ function photoNode(x, interactive) {
 function objList(kind) {
   return kind === "photo" ? photoList() : kind === "html" ? htmlList() : dividerList();
 }
+// ── 장 끝 자리 ──
+// 물건의 자리(at)는 '그 문단 앞'이다. 그런데 장이 나뉘는 곳(다음 장 첫 문단 앞)에는 두 자리가 있다:
+// 이 장의 맨 아래(tail: true)와 다음 장의 맨 위(tail: false).
+function isPageStart(at) {
+  return at > 0 && pageRanges().some(([a]) => a === at);
+}
 // 새로 넣는 구분선·사진·HTML 블록의 자리: 지금 보고 있는 장 안에
-// (고른 문단이 이 장에 있으면 그 앞, 아니면 이 장의 마지막 문단 앞 — 마지막 장이면 맨 아래)
+// (고른 문단이 이 장에 있으면 그 앞, 아니면 이 장의 맨 아래)
 function anchorHere() {
   let ranges = pageRanges(),
     [a, z] = ranges[Math.min(currentPage, ranges.length - 1)] || [0, paraTotal()];
-  if (activePara >= a && activePara < z) return activePara;
-  return z >= paraTotal() ? -1 : Math.max(a, z - 1);
+  if (activePara >= a && activePara < z) return { at: activePara, tail: false };
+  return z >= paraTotal() ? { at: -1, tail: false } : { at: z, tail: true };
 }
 // 물건을 옮겨 다른 장으로 넘어가면 그 장을 따라가서 보여 준다
-function followAnchor(at) {
+function followAnchor(at, tail = false) {
   let ranges = pageRanges(),
     n = paraTotal(),
-    i = at < 0 || at >= n ? ranges.length - 1 : ranges.findIndex(([a, z]) => at >= a && at < z);
+    p = tail && isPageStart(at) ? at - 1 : at,
+    i = p < 0 || p >= n ? ranges.length - 1 : ranges.findIndex(([a, z]) => p >= a && p < z);
   if (i >= 0 && i !== currentPage) currentPage = i;
 }
 function moveObject(kind, id, dir) {
@@ -249,9 +257,18 @@ function moveObject(kind, id, dir) {
     n = paraTotal();
   if (!x) return;
   let pos = x.at < 0 || x.at >= n ? n : x.at;
-  pos = Math.max(0, Math.min(n, pos + dir));
+  if (dir > 0) {
+    if (x.tail && isPageStart(pos)) x.tail = false; // 장 맨 아래 → 다음 장 맨 위
+    else if (isPageStart(pos + 1)) (pos = pos + 1), (x.tail = true); // 마지막 문단 앞 → 이 장 맨 아래
+    else (pos = Math.min(n, pos + 1)), (x.tail = false);
+  } else {
+    if (x.tail && isPageStart(pos)) (pos = pos - 1), (x.tail = false); // 장 맨 아래 → 마지막 문단 앞
+    else if (!x.tail && isPageStart(pos)) x.tail = true; // 다음 장 맨 위 → 앞 장 맨 아래
+    else (pos = Math.max(0, pos - 1)), (x.tail = false);
+  }
   x.at = pos >= n ? -1 : pos;
-  followAnchor(x.at);
+  if (x.at < 0) x.tail = false;
+  followAnchor(x.at, x.tail);
   render();
   panel();
   commit();
@@ -436,7 +453,7 @@ function objectDropTarget(clientX, clientY, paraTarget) {
 // 같은 자리 묶음 안에서 x를 기준 블록(ref) 앞/뒤, 또는 묶음 맨 위/맨 아래로 넣고 순서를 0,1,2…로 다시 매긴다
 function placeInGroup(kind, x, at, ref, after, edge) {
   x.at = at;
-  let group = objectsAt(at < 0 ? -1 : at).filter((g) => g.o !== x);
+  let group = objectsAt(at < 0 ? -1 : at).filter((g) => g.o !== x && !!g.o.tail === !!x.tail);
   let i = ref ? group.findIndex((g) => g.kind === ref.kind && g.o.id === ref.id) + (after ? 1 : 0) : edge === "top" ? 0 : group.length;
   group.splice(Math.max(0, i), 0, { kind, o: x });
   group.forEach((g, n) => (g.o.order = n));
@@ -520,7 +537,8 @@ document.addEventListener("pointerup", (e) => {
     if (to !== d.from) movePara(d.from, Math.min(to, total - 1));
     return;
   }
-  let dest = b >= total ? -1 : b;
+  let dest = b >= total ? -1 : b,
+    tail = !!d.drop.after && !d.drop.obj && isPageStart(b);
   if (d.kind === "photo") {
     let x = photoList().find((x) => x.id === d.id);
     if (x) {
@@ -532,6 +550,7 @@ document.addEventListener("pointerup", (e) => {
         notice(T`사진을 ${d.drop.index + 1}번째 문단 ${side[d.drop.wrap]}에 두고 글이 옆으로 흐르게 했어요.`);
       } else {
         x.at = dest;
+        x.tail = tail || undefined;
         x.align = d.drop.side;
         notice(T`사진을 ${side[d.drop.side]} 정렬로 옮겼어요.`);
       }
@@ -541,9 +560,11 @@ document.addEventListener("pointerup", (e) => {
     if (x) {
       if (d.drop.obj) {
         let ref = objList(d.drop.obj.kind).find((o) => o.id === d.drop.obj.id);
+        x.tail = ref.tail || undefined;
         placeInGroup(d.kind, x, ref.at < 0 || ref.at >= total ? -1 : ref.at, d.drop.obj, d.drop.after);
       } else {
         // 문단 바로 뒤(=다음 문단 앞 묶음의 맨 위) 또는 문단 바로 앞(=묶음의 맨 아래)
+        x.tail = tail || undefined;
         placeInGroup(d.kind, x, dest, null, false, d.drop.after ? "top" : "bottom");
       }
     }
