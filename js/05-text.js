@@ -147,7 +147,7 @@ const resetGroups = {
   source: groups.type.filter((k) => k !== "color"),
   "type:font": [...groups.type, "parenSize", "parenColor"],
   paragraph: [...groups.paragraph, "tcy"],
-  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePt", "speakerPt", "quoteColor", "dialogueIndent", "dialogueGap"],
+  dialogue: ["speakerMode", "bilingualMode", "hideQuotes", "hideParens", "dialoguePx", "speakerPx", "quoteColor", "dialogueIndent", "dialogueGap"],
   "design:bg": ["background", "bgImage", "bgDim", "bgDimColor", "bgArea", "bgSize", "bgHeight", "bgFit", "bgPos", "bgSizeMode", "bgAspect"],
   "design:text": ["title", "subtitle", "titleMode", "titleSize", "titleAlign", "credit", "creditMode", "creditSize", "creditBook", "creditAuthor", "creditPublisher", "creditPage", "creditFormat"],
   "design:layout": groups.layout,
@@ -230,7 +230,7 @@ new ResizeObserver(() => requestAnimationFrame(layoutPreview)).observe($("paper"
    예전 프리셋(v1)에 들어 있던 '구분선 1개' 설정은 구분선이 하나도 없을 때만 추가해 준다.
    새 프리셋에 없는 인물로 지정된 문단만 화자 지정을 풀고, 나머지는 유지한다. */
 function applyStyle(s, legacy = false) {
-  state.style = { ...clone(defaults), ...clone(s) };
+  state.style = withDefaults(clone(s));
   let ids = new Set(["narration", ...state.style.characters.map((c) => c.id)]);
   for (let key of ["assign", "paraAssign"]) {
     let next = {};
@@ -340,8 +340,15 @@ function validStyle(o) {
   s.bgImage = "";
   if (!["char", "word"].includes(s.wordBreak)) s.wordBreak = "char";
   if (s.bgDimColor && !/^#[0-9a-f]{6}$/i.test(s.bgDimColor)) s.bgDimColor = "";
-  for (let k of ["dialoguePt", "speakerPt"])
-    if (typeof o[k] === "number" && Number.isFinite(o[k])) s[k] = Math.max(6, Math.min(72, o[k]));
+  // 대사·이름 크기: 예전 공유 링크(pt)는 보이는 크기 그대로 px로
+  for (let [pt, px] of [
+    ["dialoguePt", "dialoguePx"],
+    ["speakerPt", "speakerPx"],
+  ]) {
+    let v = typeof o[px] === "number" && Number.isFinite(o[px]) ? o[px] : typeof o[pt] === "number" && Number.isFinite(o[pt]) ? (o[pt] * 4) / 3 : null;
+    s[px] = v == null ? null : Math.max(8, Math.min(96, Math.round(v * 100) / 100));
+    delete s[pt];
+  }
   if (Array.isArray(o.characters))
     s.characters = o.characters
       .slice(0, 100)

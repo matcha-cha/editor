@@ -52,6 +52,8 @@ const defaults = {
   credit: "",
   dialogueSize: 100,
   speakerSize: 100,
+  dialoguePx: null, // 대사·이름 크기 (px, 본문 글자 크기와 같은 단위). 비어 있으면 본문 크기를 따른다
+  speakerPx: null,
   speakerMode: "inline",
   ratio: "auto",
   valign: "center",
@@ -89,7 +91,7 @@ function withDefaults(st) {
   st = st && typeof st === "object" ? st : null;
   let out = { ...defaults, ...(st || {}) };
   if (st) for (let [k, v] of Object.entries(LEGACY_STYLE)) if (!(k in st)) out[k] = v;
-  return out;
+  return normalizeSizes(out);
 }
 
 const sample =
@@ -656,9 +658,21 @@ async function initFonts() {
     render();
   };
 }
-function textPt(k) {
+function textPx(k) {
   let s = state.style;
-  return s[k] ?? (s.size * 0.75 * (k === "dialoguePt" ? (s.dialogueSize ?? 100) : (s.speakerSize ?? 100))) / 100;
+  if (s[k] != null && s[k] !== "") return +s[k];
+  return (s.size * (k === "dialoguePx" ? (s.dialogueSize ?? 100) : (s.speakerSize ?? 100))) / 100;
+}
+// 예전엔 대사·이름 크기를 pt로 저장했다 → 보이는 크기 그대로 px로 바꾼다 (1pt = 4/3px)
+function normalizeSizes(st) {
+  for (let [pt, px] of [
+    ["dialoguePt", "dialoguePx"],
+    ["speakerPt", "speakerPx"],
+  ]) {
+    if (st[pt] != null && st[pt] !== "" && (st[px] == null || st[px] === "")) st[px] = Math.round(((+st[pt] * 4) / 3) * 100) / 100;
+    delete st[pt];
+  }
+  return st;
 }
 function avatarRadius(c) {
   return c.avatarShape === "square" ? "0" : c.avatarShape === "rounded" ? "22%" : "50%";

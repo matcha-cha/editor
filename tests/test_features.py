@@ -163,13 +163,22 @@ async def desktop_tests(p):
     check("legacy preset with ornament creates divider", st == [[1, "diamond"]], st)
 
     # ── 공유 링크 왕복 ──
-    url = await pg.evaluate("() => { state.style.dialoguePt = 20; state.style.characters[0].nameColor = '#ff0000'; return location.href.split('#')[0] + '#preset=' + encode({v:2,name:'공유',style:validStyle(state.style)}); }")
+    url = await pg.evaluate("() => { state.style.dialoguePx = 20; state.style.characters[0].nameColor = '#ff0000'; return location.href.split('#')[0] + '#preset=' + encode({v:2,name:'공유',style:validStyle(state.style)}); }")
     pg2 = await pg.context.new_page()
     pg2.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
     await pg2.goto(url)
     await pg2.wait_for_timeout(600)
-    st = await pg2.evaluate("() => ({pt: state.style.dialoguePt, nc: state.style.characters[0].nameColor})")
-    check("shared preset keeps dialogue size and name colour", st == {"pt": 20, "nc": "#ff0000"}, st)
+    st = await pg2.evaluate("() => ({px: state.style.dialoguePx, nc: state.style.characters[0].nameColor})")
+    check("shared preset keeps dialogue size and name colour", st == {"px": 20, "nc": "#ff0000"}, st)
+    await pg2.close()
+    # 예전 공유 링크(pt)는 보이는 크기 그대로 px로
+    url = await pg.evaluate("() => { const st = {...validStyle(state.style), dialoguePt: 15}; delete st.dialoguePx; return location.href.split('#')[0] + '#preset=' + encode({v:2,name:'예전',style:st}); }")
+    pg2 = await pg.context.new_page()
+    pg2.on("dialog", lambda d: asyncio.ensure_future(d.accept()))
+    await pg2.goto(url)
+    await pg2.wait_for_timeout(600)
+    st = await pg2.evaluate("() => [state.style.dialoguePx, 'dialoguePt' in state.style]")
+    check("old pt share link → same size in px", st == [20, False], st)
     await pg2.close()
 
     # ── 내보내기 대화상자 클릭 경로 ──

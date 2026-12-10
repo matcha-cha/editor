@@ -325,7 +325,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
         label.style.background = bg;
         label.style.color = readableOn(bg);
       }
-      label.style.fontSize = (textPt("speakerPt") * 4) / 3 + "px";
+      label.style.fontSize = textPx("speakerPx") + "px";
       if (interactive) {
         pickable(label, "speaker", T`${speaker.name} · 눌러서 인물 설정`);
         label.dataset.char = speaker.id;
@@ -386,7 +386,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       {
         let span = document.createElement("span");
         span.style.color = seg.color;
-        let px = seg.dialogue ? (textPt("dialoguePt") * 4) / 3 : s.size;
+        let px = seg.dialogue ? textPx("dialoguePx") : s.size;
         if (seg.paren && (s.parenSize ?? 100) !== 100) px = (px * s.parenSize) / 100;
         if (seg.dialogue || px !== s.size) span.style.fontSize = px + "px";
         span.textContent = part;

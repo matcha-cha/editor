@@ -39,7 +39,7 @@ function oldName(n) {
   return uiLang === "ko" ? `<small class="old-name">${n}</small>` : "";
 }
 function range(k, label, min, max, step) {
-  let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePt" || k === "speakerPt" ? Math.round(textPt(k) * 2) / 2 : 0);
+  let v = state.style[k] ?? (k === "columnGap" ? 32 : k === "dialoguePx" || k === "speakerPx" ? Math.round(textPx(k) * 2) / 2 : 0);
   return field(
     label,
     T`<div class="range"><div class="range-top"><input aria-label="${plain(label)}" type="range" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><input aria-label="${plain(label)} 수치" type="number" inputmode="decimal" data-key="${k}" min="${min}" max="${max}" step="${step}" value="${v}"></div>${jumpButtons(k, label, min, max, step)}</div>`,
@@ -145,7 +145,7 @@ function toggle(k, label) {
   return `<label class="toggle-chip"><input type="checkbox" data-key="${k}" ${state.style[k] ? "checked" : ""}><span>${label}</span></label>`;
 }
 // 글자 → 글꼴·크기 탭의 설정 (초기 설정 조판에서도 유지)
-const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "weight", "italic", "parenSize", "dialoguePt", "speakerPt"];
+const FONT_KEYS = ["font", "baseFont", "fontEn", "fontJp", "size", "spacing", "line", "widthScale", "word", "bold", "weight", "italic", "parenSize", "dialoguePx", "speakerPx"];
 const groups = {
   type: ["font", "size", "spacing", "line", "widthScale", "word", "color", "accentColor", "bold", "weight", "italic"],
   paragraph: ["paragraph", "indent", "align", "wordBreak", "bodyMode", "columns", "columnGap", "writing", "verticalHeight"],
@@ -555,8 +555,8 @@ function sectionHTML(t) {
       "</div></div>";
   if (t === "dialogue") {
     html =
-      range("dialoguePt", T("대사 크기 (pt)"), 6, 72, 0.5) +
-      range("speakerPt", T("이름 크기 (pt)"), 6, 72, 0.5) +
+      range("dialoguePx", T("대사 크기") + help(T("본문 글자 크기와 같은 단위(px)예요. 따로 정하지 않으면 본문 크기를 따라가요.")), 8, 96, 0.5) +
+      range("speakerPx", T("이름 크기"), 8, 96, 0.5) +
       range("dialogueIndent", T("대사 들여쓰기") + help(T("대사(인물 대사와 따옴표로 시작하는 문단)를 서술보다 안쪽으로 밀어서 눈에 띄게 해요.")), 0, 120, 1) +
       range("dialogueGap", T("대사 앞뒤 간격") + help(T("서술과 대사가 바뀌는 곳에 여백을 더해요. 대사끼리는 원래 문단 간격 그대로예요.")), 0, 60, 1) +
       color("quoteColor", T("대사 기본 색") + help(T("인물을 지정하지 않은 따옴표 대사의 색이에요. 인물별 색은 인물 탭에서 정해요.")), s.color, true) +
