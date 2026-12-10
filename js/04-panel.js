@@ -212,7 +212,7 @@ function dividerPanel() {
       .join("") +
     T('<button id="addDivider" class="divider-add">＋ 구분선 추가</button>') +
     field(T("새 구분선"), T`<select aria-label="새 구분선 기본 모양" data-key="ornament">${opts(dividerKinds, defaultDividerKind())}</select>`) +
-    T('<p class="hint">미리보기에서 문단을 먼저 누르면 그 문단 앞에 추가돼요. 위치는 미리보기에서 구분선을 끌어서 옮겨요(휴대폰은 길게 누른 뒤 움직이기).</p></div>')
+    T('<p class="hint">지금 보고 있는 장에 추가돼요. 미리보기에서 문단을 먼저 누르면 그 문단 앞에 들어가요. 위치는 구분선을 끌거나(휴대폰은 길게 누른 뒤) ↑↓로 옮기고, ↑↓로는 앞뒤 장으로도 넘어가요.</p></div>')
   );
 }
 // 글꼴 고르기: 한국어(본문)·영어·일본어를 각각 기억한다
@@ -665,6 +665,7 @@ $("controls").addEventListener("change", async (e) => {
   if (el.dataset.htmlAt) {
     let b = htmlList().find((b) => b.id === el.dataset.htmlAt);
     if (b) b.at = +el.value;
+    if (b) followAnchor(b.at);
     render();
     panel();
     commit();
@@ -675,7 +676,7 @@ $("controls").addEventListener("change", async (e) => {
     let d = dividerList().find((d) => d.id === divId);
     if (!d) return;
     if (el.dataset.dividerKind) d.kind = el.value;
-    else d.at = +el.value;
+    else (d.at = +el.value), followAnchor(d.at);
     selectedDivider = d.id;
     render();
     panel();
@@ -745,7 +746,7 @@ $("controls").addEventListener("change", async (e) => {
           (state.photos ||= []).push({
             ...data,
             id,
-            at: activePara >= 0 ? activePara : -1,
+            at: anchorHere(),
             align: "center",
             width: 65,
             line: "none",
@@ -820,7 +821,7 @@ $("controls").addEventListener("click", (e) => {
     return;
   }
   if (btn?.id === "addHtml") {
-    let b = { id: newId(), at: activePara >= 0 ? activePara : -1, html: T('<div style="border:1px solid currentColor;padding:10px 14px;border-radius:6px">여기에 HTML을 쓰세요</div>') };
+    let b = { id: newId(), at: anchorHere(), html: T('<div style="border:1px solid currentColor;padding:10px 14px;border-radius:6px">여기에 HTML을 쓰세요</div>') };
     htmlList().push(b);
     selectedHtml = b.id;
     render();
@@ -881,11 +882,12 @@ $("controls").addEventListener("click", (e) => {
     return;
   }
   if (btn?.id === "addDivider") {
-    let d = addDivider(activePara >= 0 ? activePara : -1);
+    let d = addDivider(anchorHere());
+    selectedDivider = d.id;
     render();
     panel();
     commit();
-    notice(d.at >= 0 ? T`${d.at + 1}번째 문단 앞에 구분선을 추가했어요.` : T("본문 맨 아래에 구분선을 추가했어요."));
+    notice((d.at >= 0 ? T`${d.at + 1}번째 문단 앞에 구분선을 추가했어요.` : T("본문 맨 아래에 구분선을 추가했어요.")) + " " + T("끌거나 ↑↓로 옮길 수 있어요."));
     return;
   }
   if (btn?.dataset.dividerRemove) {
@@ -916,6 +918,7 @@ $("controls").addEventListener("click", (e) => {
     let pos = x.at < 0 || x.at >= n ? n : x.at;
     pos = Math.max(0, Math.min(n, pos + Number(btn.dataset.photoMove)));
     x.at = pos >= n ? -1 : pos;
+    followAnchor(x.at);
     render();
     panel();
     commit();

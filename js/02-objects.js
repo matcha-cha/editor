@@ -229,6 +229,21 @@ function photoNode(x, interactive) {
 function objList(kind) {
   return kind === "photo" ? photoList() : kind === "html" ? htmlList() : dividerList();
 }
+// 새로 넣는 구분선·사진·HTML 블록의 자리: 지금 보고 있는 장 안에
+// (고른 문단이 이 장에 있으면 그 앞, 아니면 이 장의 마지막 문단 앞 — 마지막 장이면 맨 아래)
+function anchorHere() {
+  let ranges = pageRanges(),
+    [a, z] = ranges[Math.min(currentPage, ranges.length - 1)] || [0, paraTotal()];
+  if (activePara >= a && activePara < z) return activePara;
+  return z >= paraTotal() ? -1 : Math.max(a, z - 1);
+}
+// 물건을 옮겨 다른 장으로 넘어가면 그 장을 따라가서 보여 준다
+function followAnchor(at) {
+  let ranges = pageRanges(),
+    n = paraTotal(),
+    i = at < 0 || at >= n ? ranges.length - 1 : ranges.findIndex(([a, z]) => at >= a && at < z);
+  if (i >= 0 && i !== currentPage) currentPage = i;
+}
 function moveObject(kind, id, dir) {
   let x = objList(kind).find((o) => o.id === id),
     n = paraTotal();
@@ -236,6 +251,7 @@ function moveObject(kind, id, dir) {
   let pos = x.at < 0 || x.at >= n ? n : x.at;
   pos = Math.max(0, Math.min(n, pos + dir));
   x.at = pos >= n ? -1 : pos;
+  followAnchor(x.at);
   render();
   panel();
   commit();
