@@ -314,6 +314,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
       bubble.append(...para.childNodes);
       para.append(bubble);
       para.classList.add("dialogue-bubble", "side-" + (speaker.side === "right" ? "right" : "left"));
+      para.dataset.speaker = speaker.id;
     }
     if (speaker && mode !== "color") {
       let label = document.createElement("span");
@@ -447,6 +448,14 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
     n.style.cssText = "text-align:" + s.pageAlign + ";font-size:.7em;margin-top:1em";
     if (interactive) pickable(n, "page", T("페이지 번호 · 눌러서 바꾸기"));
     wrapper.append(n);
+  }
+  // 말풍선: 같은 사람이 이어서 말하면 이름은 첫 말풍선에만, 말풍선끼리는 가깝게 (메신저처럼)
+  for (let p of wrapper.querySelectorAll("p.dialogue-bubble[data-speaker]")) {
+    let prev = p.previousElementSibling;
+    if (!prev?.matches("p.dialogue-bubble[data-speaker]") || prev.dataset.speaker !== p.dataset.speaker) continue;
+    p.querySelector(":scope > .speaker-label")?.remove();
+    p.classList.add("bubble-cont");
+    prev.style.marginBottom = Math.min(s.paragraph, 6) + "px";
   }
   // 대사 앞뒤 간격: 서술과 대사가 바뀌는 곳에만 여백을 더한다 (대사끼리는 원래 문단 간격)
   if (+s.dialogueGap)
