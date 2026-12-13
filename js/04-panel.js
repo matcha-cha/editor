@@ -405,7 +405,10 @@ function sectionHTML(t) {
   if (t === "marks") {
     html =
       T('<div class="group"><h3>부분 서식</h3><p class="hint">미리보기에서 글자를 선택한 뒤 눌러요. 형광펜은 방금 칠했거나 미리보기에서 칠한 글자를 누르면, 모양·색·투명도를 바꾸는 즉시 바뀌어요.</p><div class="mark-tools"><button data-mark="bold">굵게</button><button data-mark="italic">기울임</button><button data-mark="underline">밑줄</button><button data-mark="strike">취소선</button><button data-mark="dot">방점</button><button data-mark="accent">보조색</button><button data-mark="clear">서식 해제</button></div>') +
-      T('<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>') +
+      T('<h4 class="sub">글자색</h4><div class="mark-controls"><input type="color" id="textMarkColor" aria-label="선택 글자 색"><button data-mark="color">선택 글자에 적용</button></div>').replace(
+        "</h4>",
+        help(T("칠할 때마다 그때 고른 색으로 남아요. 나중에 여기서 다른 색을 골라도 이미 칠한 글자는 그대로예요. 한꺼번에 바꾸고 싶은 강조색은 글꼴·크기의 '보조 글자색'을 써 주세요.")) + "</h4>",
+      ) +
       swatches("textMarkColor") +
       T('<h4 class="sub">형광펜</h4><div class="mark-controls"><input type="color" id="markColor" aria-label="형광펜 색"><select id="markMode" aria-label="형광펜 모양"><option value="full">전체</option><option value="half">하프</option><option value="thin">얇게</option><option value="wave">물결</option><option value="hand">손그림</option><option value="round">둥글게</option></select></div>') +
       swatches("markColor") +
