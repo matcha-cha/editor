@@ -323,6 +323,11 @@ const KOREAN_GROUPS = [
       ['"Noto Serif KR", serif', "Noto Serif KR"],
       ['"Nanum Myeongjo", serif', T("나눔명조")],
       ['"Gowun Batang", serif', T("고운바탕")],
+      ["RIDIBatang, serif", T("리디바탕")],
+      ["Chosunilbo_myungjo, serif", T("조선일보명조")],
+      ["MaruBuri, serif", T("마루부리")],
+      ["SeoulHangang, serif", T("서울한강체")],
+      ['"Iropke Batang", serif', T("이롭게바탕체")],
     ],
   ],
   [
@@ -342,8 +347,6 @@ const KOREAN_GROUPS = [
       ["serif", T("기기 기본 명조")],
       ["sans-serif", T("기기 기본 고딕")],
       ["monospace", T("고정폭")],
-      ["Georgia, serif", T("Georgia (영문용)")],
-      ["Arial, sans-serif", T("Arial (영문용)")],
     ],
   ],
 ];

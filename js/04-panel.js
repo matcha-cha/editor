@@ -79,7 +79,37 @@ function docColors() {
   let list = [s.color, s.background, s.quoteColor, s.parenColor, s.accentColor, textMarkColor, markColor];
   for (let c of s.characters) list.push(c.color, c.nameColor);
   for (let m of state.marks || []) if (m.color) list.push(m.color);
-  return [...new Set(list.filter((c) => /^#[0-9a-f]{6}$/i.test(c || "")).map((c) => c.toLowerCase()))].slice(0, 14);
+  let all = [...new Set(list.filter((c) => /^#[0-9a-f]{6}$/i.test(c || "")).map((c) => c.toLowerCase()))].slice(0, 14);
+  // 거의 같은 색(같은 색조·비슷한 밝기)은 하나만 남기고, 빈자리는 겹치지 않는 색으로 채운다
+  let out = [];
+  for (let c of all) if (!out.some((o) => nearColor(o, c))) out.push(c);
+  for (let c of SWATCH_EXTRAS) {
+    if (out.length >= all.length) break;
+    if (!out.some((o) => nearColor(o, c, 35, 101))) out.push(c);
+  }
+  return out;
+}
+const SWATCH_EXTRAS = ["#4f7d3a", "#c0587e", "#4a8fc0", "#b98a2a", "#3d9970", "#7b5236", "#1f6fb2", "#d07a4a"];
+function colorLCh(hex) {
+  let [r, g, b] = [1, 3, 5].map((i) => {
+    let c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  let t = (v) => (v > 0.008856 ? Math.cbrt(v) : 7.787 * v + 16 / 116);
+  let fx = t((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.95047),
+    fy = t(0.2126 * r + 0.7152 * g + 0.0722 * b),
+    fz = t((0.0193 * r + 0.1192 * g + 0.9505 * b) / 1.08883);
+  let A = 500 * (fx - fy),
+    B = 200 * (fy - fz);
+  return [116 * fy - 16, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+}
+// 둘 다 색이 있는(무채색 아닌) 색이고 색조가 가까우면 '겹친다'. 검정·흰색·회색·짙은 남색 같은 무채색 계열은 그대로 둔다
+function nearColor(a, b, hueGap = 20, lightGap = 25) {
+  let [l1, c1, h1] = colorLCh(a),
+    [l2, c2, h2] = colorLCh(b);
+  if (c1 < 12 || c2 < 12) return false;
+  let dh = Math.abs(h1 - h2);
+  return Math.min(dh, 360 - dh) < hueGap && Math.abs(l1 - l2) < lightGap;
 }
 function swatches(target) {
   return (
@@ -229,8 +259,12 @@ function fontPicker() {
         FOREIGN_GROUPS[lang].map(([g, names]) => `<optgroup label="${esc(g)}">${names.map((n) => opt([n, n])).join("")}</optgroup>`).join("") +
         (cur && !FOREIGN_GROUPS[lang].some(([, l]) => l.includes(cur)) ? T`<optgroup label="예전에 고른 글꼴">${opt([cur, cur])}</optgroup>` : "")
       : fontTab === "ko"
-        ? (list.some(([v]) => String(v) === String(cur)) ? "" : `<option value="" selected hidden>—</option>`) +
-          KOREAN_GROUPS.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(opt).join("")}</optgroup>`).join("")
+        ? KOREAN_GROUPS.map(([g, l]) => `<optgroup label="${esc(g)}">${l.map(opt).join("")}</optgroup>`).join("") +
+          (list.some(([v]) => String(v) === String(cur))
+            ? ""
+            : cur
+              ? T`<optgroup label="예전에 고른 글꼴">${opt([cur, String(cur).split(",")[0].replace(/["']/g, "").trim()])}</optgroup>`
+              : `<option value="" selected hidden>—</option>`)
         : null,
     tip = {
       ko: T("한글과 숫자·기호(따옴표, 괄호, 말줄임표 등)는 늘 이 글꼴로 써요. 영어·일본어 글꼴을 고르지 않으면 영문·일본어도 이 글꼴이에요."),
