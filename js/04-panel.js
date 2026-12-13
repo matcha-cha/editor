@@ -279,6 +279,39 @@ function fontPicker() {
     `<select aria-label="${plain(label)}" data-key="font">${grouped ?? (known ? "" : `<option value="" selected hidden>—</option>`) + list.map(opt).join("")}</select>`,
   );
 }
+// 제목 디자인: 실제 제목과 같은 함수로 그린 작은 견본에서 고르기
+const TITLE_MODES = [
+  ["basic", T("기본")],
+  ["novel", T("소설형 (가운데)")],
+  ["line", T("아래 선")],
+  ["top", T("위 선")],
+  ["rules", T("위아래 선")],
+  ["thick", T("굵은 위 선")],
+  ["bar", T("짧은 밑줄")],
+  ["side", T("옆 막대")],
+  ["flank", T("양옆 선")],
+  ["label", T("테두리")],
+  ["band", T("채운 띠")],
+  ["marker", T("형광 밑줄")],
+  ["spaced", T("자간 넓게")],
+  ["chapter", T("챕터")],
+];
+function titleModePicker() {
+  let s = state.style,
+    cur = TITLE_MODES.some(([k]) => k === s.titleMode) ? s.titleMode : "basic",
+    demoStyle = { ...s, titleSize: 15 };
+  return (
+    T('<div class="field field-wide"><label>제목 디자인') +
+    help(T("제목에 선·막대·띠 같은 꾸밈을 더해요. 크기와 정렬은 아래에서 따로 바꿔요.")) +
+    T('</label><div class="speaker-modes title-modes" role="radiogroup" aria-label="제목 디자인">') +
+    TITLE_MODES.map(([k, n]) => {
+      let demo = titleElement(demoStyle, T("제목"), k);
+      demo.style.marginBottom = "0";
+      return `<button type="button" role="radio" aria-checked="${cur === k}" data-title-mode="${k}" class="${cur === k ? "active" : ""}"><span class="sm-demo tm-demo" aria-hidden="true" style="background:${esc(s.background)};color:${esc(s.color)};font-family:${esc(s.font)}">${demo.outerHTML}</span><span class="sm-name">${n}</span></button>`;
+    }).join("") +
+    "</div></div>"
+  );
+}
 // 대사 디자인: 이름만 늘어놓는 대신 작은 모양 그림으로 고르기
 const SPEAKER_MODES = [
   ["color", T("대사만"), T('<span class="sm-q">“그냥.”</span>')],
@@ -518,13 +551,7 @@ function sectionHTML(t) {
               ? T('<div class="group"><h3>제목</h3>') +
                 textfield("title", T("제목")) +
                 textfield("subtitle", T("부제목")) +
-                select("titleMode", T("스타일"), [
-                  ["basic", T("기본")],
-                  ["novel", T("소설형")],
-                  ["line", T("구분선")],
-                  ["label", T("라벨")],
-                  ["chapter", T("챕터")],
-                ]) +
+                titleModePicker() +
                 range("titleSize", T("크기"), 12, 80, 1) +
                 select("titleAlign", T("정렬"), [
                   ["left", T("왼쪽")],
@@ -1161,6 +1188,14 @@ $("controls").addEventListener("click", (e) => {
   }
   let b = e.target.closest("button");
   if (!b) return;
+  if (b.dataset.titleMode) {
+    state.style.titleMode = b.dataset.titleMode;
+    noteRecentSetting("titleMode");
+    render();
+    panel();
+    commit();
+    return;
+  }
   if (b.dataset.speakerMode) {
     state.style.speakerMode = b.dataset.speakerMode;
     render();

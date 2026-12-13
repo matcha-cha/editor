@@ -4064,3 +4064,13 @@ body.dark .picked-bar {
   box-sizing: border-box;
   font-size: 13px;
 }
+
+/* 제목 디자인 견본 */
+.title-modes .tm-demo {
+  min-height: 0;
+  padding: 10px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  line-height: 1.3;
+}

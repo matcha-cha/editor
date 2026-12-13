@@ -3,6 +3,62 @@
 /* ───────── 조판: 미리보기와 저장 이미지가 함께 쓰는 단일 조판 ─────────
    buildPage()는 실제 픽셀 크기로 한 페이지를 조판한다.
    미리보기는 이것을 화면에 맞게 축소해 보여주고, 저장은 같은 결과를 그대로 이미지로 바꾼다. */
+/* 제목 디자인: 미리보기·저장·설정 칸의 견본이 모두 이 함수 하나로 그린다 */
+function titleElement(s, text, mode) {
+  let h = document.createElement("div"),
+    al = mode === "novel" ? "center" : s.titleAlign || "left";
+  h.textContent = text;
+  h.style.cssText = "font-weight:bold;margin-bottom:1em;font-size:" + s.titleSize + "px;text-align:" + al;
+  let st = h.style,
+    fit = () => {
+      st.width = "fit-content";
+      st.maxWidth = "100%";
+      st.marginLeft = al === "left" ? "0" : "auto";
+      st.marginRight = al === "right" ? "0" : "auto";
+    };
+  if (mode === "line") st.borderBottom = "1px solid currentColor";
+  else if (mode === "label") st.border = "1px solid currentColor";
+  else if (mode === "chapter") h.textContent = "CHAPTER / " + text;
+  else if (mode === "top") Object.assign(st, { borderTop: "1px solid currentColor", paddingTop: ".45em" });
+  else if (mode === "rules") Object.assign(st, { borderTop: "1px solid currentColor", borderBottom: "1px solid currentColor", padding: ".35em 0" });
+  else if (mode === "thick") Object.assign(st, { borderTop: ".14em solid currentColor", paddingTop: ".4em" });
+  else if (mode === "bar")
+    Object.assign(st, {
+      paddingBottom: ".5em",
+      backgroundImage: "linear-gradient(currentColor,currentColor)",
+      backgroundRepeat: "no-repeat",
+      backgroundSize: "1.4em .1em",
+      backgroundPosition: al + " bottom",
+    });
+  else if (mode === "side") {
+    if (al === "center") fit();
+    Object.assign(st, al === "right" ? { borderRight: ".16em solid currentColor", paddingRight: ".45em" } : { borderLeft: ".16em solid currentColor", paddingLeft: ".45em" });
+  } else if (mode === "band") {
+    fit();
+    Object.assign(st, { background: s.color, color: s.background, padding: ".15em .5em" });
+  } else if (mode === "flank") {
+    h.textContent = "";
+    Object.assign(st, { display: "flex", alignItems: "center", gap: ".5em" });
+    let rule = () => {
+        let r = document.createElement("span");
+        r.style.cssText = "flex:1 1 0;min-width:1em;border-top:1px solid currentColor";
+        return r;
+      },
+      t = document.createElement("span");
+    t.textContent = text;
+    if (al !== "left") h.append(rule());
+    h.append(t);
+    if (al !== "right") h.append(rule());
+  } else if (mode === "marker") {
+    h.textContent = "";
+    let t = document.createElement("span");
+    t.textContent = text;
+    let c = s.penColor || defaults.penColor;
+    t.style.cssText = `background:linear-gradient(transparent 58%, ${c}b3 58%);padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone`;
+    h.append(t);
+  } else if (mode === "spaced") Object.assign(st, { letterSpacing: ".3em", fontWeight: "500" });
+  return h;
+}
 function paraTotal() {
   return state.text.split(/\n\n+/).length;
 }
@@ -270,13 +326,7 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
   wrapper.style.transform = `scaleX(${s.widthScale / 100})`;
   wrapper.style.transformOrigin = "left top";
   if (s.title) {
-    let h = document.createElement("div");
-    h.textContent = s.title;
-    h.style.cssText = "font-weight:bold;margin-bottom:1em;font-size:" + s.titleSize + "px;text-align:" + s.titleAlign;
-    if (s.titleMode === "line") h.style.borderBottom = "1px solid currentColor";
-    if (s.titleMode === "label") h.style.border = "1px solid currentColor";
-    if (s.titleMode === "novel") h.style.textAlign = "center";
-    if (s.titleMode === "chapter") h.textContent = "CHAPTER / " + s.title;
+    let h = titleElement(s, s.title, s.titleMode);
     if (interactive) pickable(h, "title", T("제목 · 눌러서 바꾸기"));
     wrapper.append(h);
     if (s.subtitle) {
