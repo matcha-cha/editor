@@ -294,7 +294,7 @@ const TITLE_MODES = [
   ["band", T("채운 띠")],
   ["marker", T("형광 밑줄")],
   ["spaced", T("자간 넓게")],
-  ["chapter", T("챕터")],
+  ["chapter", T("장식")],
 ];
 function titleModePicker() {
   let s = state.style,

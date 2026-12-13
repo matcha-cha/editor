@@ -17,8 +17,27 @@ function titleElement(s, text, mode) {
       st.marginRight = al === "right" ? "0" : "auto";
     };
   if (mode === "line") st.borderBottom = "1px solid currentColor";
-  else if (mode === "label") st.border = "1px solid currentColor";
-  else if (mode === "chapter") h.textContent = "CHAPTER / " + text;
+  else if (mode === "label") Object.assign(st, { border: "1px solid currentColor", padding: ".1em .5em" });
+  else if (mode === "chapter") {
+    // 장식: 제목 위에 '선 ◇ 선' 문양 (글꼴에 따라 모양이 바뀌지 않게 기호 대신 선과 마름모로 그림)
+    h.textContent = "";
+    let orn = document.createElement("div"),
+      line = () => {
+        let l = document.createElement("span");
+        l.style.cssText = "width:1.7em;border-top:1px solid currentColor";
+        return l;
+      },
+      dia = document.createElement("span"),
+      dot = () => {
+        let d = document.createElement("span");
+        d.style.cssText = "width:.14em;height:.14em;border-radius:50%;background:currentColor";
+        return d;
+      };
+    dia.style.cssText = "width:.36em;height:.36em;border:1px solid currentColor;transform:rotate(45deg);margin:0 .08em";
+    orn.style.cssText = `display:flex;align-items:center;gap:.28em;margin-bottom:.45em;font-size:.8em;justify-content:${al === "left" ? "flex-start" : al === "right" ? "flex-end" : "center"}`;
+    orn.append(line(), dot(), dia, dot(), line());
+    h.append(orn, document.createTextNode(text));
+  }
   else if (mode === "top") Object.assign(st, { borderTop: "1px solid currentColor", paddingTop: ".45em" });
   else if (mode === "rules") Object.assign(st, { borderTop: "1px solid currentColor", borderBottom: "1px solid currentColor", padding: ".35em 0" });
   else if (mode === "thick") Object.assign(st, { borderTop: ".14em solid currentColor", paddingTop: ".4em" });
