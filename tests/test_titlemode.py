@@ -16,7 +16,7 @@ async def main():
         # 예전 스타일은 예전 그대로
         old = await pg.evaluate("""() => ['line','label','chapter','novel'].map(m => { const h = titleElement(state.style, 'A', m); return [h.style.borderBottom, h.style.border, h.textContent, h.style.textAlign] })""")
         check("old styles unchanged", old[0][0].startswith("1px solid") and old[1][1].startswith("1px solid") and old[3][3] == "center", old)
-        for mode in ["flank", "band", "marker", "bar", "chapter", "label", "rules"]:
+        for mode in ["flank", "band", "marker", "bar", "chapter", "label", "spaced", "rules"]:
             await pg.locator(f'.title-modes [data-title-mode="{mode}"]').click()
             await pg.wait_for_timeout(120)
             ok = await pg.evaluate(f"() => state.style.titleMode === '{mode}' && document.querySelector('.title-modes [data-title-mode={mode}]').classList.contains('active')")

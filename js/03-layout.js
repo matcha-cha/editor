@@ -75,7 +75,26 @@ function titleElement(s, text, mode) {
     let c = s.penColor || defaults.penColor;
     t.style.cssText = `background:linear-gradient(transparent 58%, ${c}b3 58%);padding:0 .1em;-webkit-box-decoration-break:clone;box-decoration-break:clone`;
     h.append(t);
-  } else if (mode === "spaced") Object.assign(st, { letterSpacing: ".3em", fontWeight: "500" });
+  } else if (mode === "spaced") {
+    // 모서리 꺾쇠: 제목 둘레 네 모서리에만 ㄱ자 선 (예전 '자간 넓게' 자리)
+    fit();
+    let L = ".7em",
+      w = "1px",
+      g = "linear-gradient(currentColor,currentColor)",
+      corners = [
+        ["left top", L, w], ["left top", w, L],
+        ["right top", L, w], ["right top", w, L],
+        ["left bottom", L, w], ["left bottom", w, L],
+        ["right bottom", L, w], ["right bottom", w, L],
+      ];
+    Object.assign(st, {
+      padding: ".35em .75em",
+      backgroundImage: corners.map(() => g).join(","),
+      backgroundPosition: corners.map((c) => c[0]).join(","),
+      backgroundSize: corners.map((c) => c[1] + " " + c[2]).join(","),
+      backgroundRepeat: "no-repeat",
+    });
+  }
   return h;
 }
 function paraTotal() {

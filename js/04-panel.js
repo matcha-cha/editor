@@ -293,7 +293,7 @@ const TITLE_MODES = [
   ["label", T("테두리")],
   ["band", T("채운 띠")],
   ["marker", T("형광 밑줄")],
-  ["spaced", T("자간 넓게")],
+  ["spaced", T("모서리 꺾쇠")],
   ["chapter", T("장식")],
 ];
 function titleModePicker() {
