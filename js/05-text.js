@@ -339,6 +339,9 @@ function validStyle(o) {
   for (let k of ["color", "background", "accentColor"]) if (!/^#[0-9a-f]{6}$/i.test(s[k] || "")) s[k] = defaults[k];
   s.bgImage = "";
   if (!["char", "word"].includes(s.wordBreak)) s.wordBreak = "char";
+  for (let k of ["penColor", "penText"]) if (!/^#[0-9a-f]{6}$/i.test(s[k] || "")) s[k] = defaults[k];
+  s.penOpacity = Math.max(0.1, Math.min(1, +s.penOpacity || defaults.penOpacity));
+  if (!["full", "half", "thin", "wave", "hand", "round"].includes(s.penMode)) s.penMode = defaults.penMode;
   if (s.bgDimColor && !/^#[0-9a-f]{6}$/i.test(s.bgDimColor)) s.bgDimColor = "";
   // 대사·이름 크기: 예전 공유 링크(pt)는 보이는 크기 그대로 px로
   for (let [pt, px] of [
@@ -358,6 +361,7 @@ function validStyle(o) {
         if (/^#[0-9a-f]{6}$/i.test(c.nameColor)) out.nameColor = c.nameColor;
         if (["circle", "square", "rounded"].includes(c.avatarShape)) out.avatarShape = c.avatarShape;
         if (c.side === "right") out.side = "right";
+        if (typeof c.sub === "string" && c.sub.trim()) out.sub = c.sub.slice(0, 40);
         return out;
       });
   return s;

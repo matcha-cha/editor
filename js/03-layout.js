@@ -339,7 +339,16 @@ function buildPage(root, { page = currentPage, interactive = false, natural = fa
         im.style.borderRadius = avatarRadius(speaker);
         label.append(im);
       }
-      label.append(document.createTextNode(speaker.name + (mode === "inline" ? "  ·  " : "")));
+      label.append(document.createTextNode(speaker.name));
+      // 보조 이름: 이름 옆에 작게 (대본형은 이름 아래)
+      if (speaker.sub) {
+        let sub = document.createElement("small");
+        sub.className = "speaker-sub";
+        sub.textContent = speaker.sub;
+        sub.style.cssText = "font-size:.68em;font-weight:400;opacity:.75;letter-spacing:0;" + (mode === "script" ? "display:block;margin:.15em 0 0" : "margin-inline-start:.45em");
+        label.append(sub);
+      }
+      if (mode === "inline") label.append(document.createTextNode("  ·  "));
       para.prepend(label);
       if (mode === "script") para.classList.add("dialogue-script");
       if (["line", "box"].includes(mode)) {
@@ -611,6 +620,7 @@ function applyColorTheme(t) {
     delete c.nameColor;
   });
   markColor = t.mark;
+  s.penColor = t.mark;
   // 이미 칠한 형광펜도 새 테마의 형광펜 색으로
   for (let m of state.marks || []) if (m.kind === "highlight") m.color = t.mark;
 }
@@ -1027,6 +1037,7 @@ function addParaTools(para, idx) {
         markColor = m.color;
         markMode = m.mode;
         markOpacity = m.opacity;
+        savePens();
         if ($("markColor")) $("markColor").value = markColor;
         if ($("markMode")) $("markMode").value = markMode;
         if ($("markOpacity")) $("markOpacity").value = markOpacity;

@@ -47,6 +47,11 @@ const defaults = {
   bold: false,
   weight: 400,
   accentColor: "#b5543a",
+  // 다음에 칠할 형광펜·글자색 '펜' (고른 색이 새로고침·프리셋·백업에도 남도록 모양 설정에 둔다)
+  penColor: "#f2d76b",
+  penOpacity: 0.65,
+  penMode: "full",
+  penText: "#b4442f",
   italic: false,
   title: "",
   credit: "",
@@ -511,6 +516,16 @@ let textMarkColor = "#b4442f",
   markColor = "#f2d76b",
   markOpacity = 0.65,
   markMode = "full";
+function syncPens() {
+  let s = state.style;
+  markColor = s.penColor || defaults.penColor;
+  markOpacity = +s.penOpacity || defaults.penOpacity;
+  markMode = s.penMode || defaults.penMode;
+  textMarkColor = s.penText || defaults.penText;
+}
+function savePens() {
+  Object.assign(state.style, { penColor: markColor, penOpacity: markOpacity, penMode: markMode, penText: textMarkColor });
+}
 let customFonts = [],
   selection = null,
   activePara = -1;

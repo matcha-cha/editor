@@ -3957,3 +3957,13 @@ body.dark .picked-bar {
   box-shadow: 0 0 0 1px #fff8;
   vertical-align: 0;
 }
+
+/* 인물 카드: 보조 이름 */
+.char-sub {
+  margin: 6px 0 2px;
+}
+.char-sub input {
+  width: 100%;
+  box-sizing: border-box;
+  font-size: 13px;
+}

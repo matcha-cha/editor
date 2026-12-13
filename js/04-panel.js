@@ -2,6 +2,7 @@
    (일반 스크립트로 순서대로 불러옴: 앞 파일의 함수·변수를 뒤 파일에서 그대로 씀) */
 function render() {
   queueMicrotask(syncMobilePara);
+  syncPens();
   const s = state.style,
     p = $("paper");
   ensureFontLink(s.font);
@@ -578,7 +579,7 @@ function sectionHTML(t) {
       s.characters
         .map(
           (c) =>
-            T`<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
+            T`<div class="char-card"><div class="char-head"><label class="char-icon" title="인물 아이콘 변경" style="border-radius:${avatarRadius(c)}">${c.avatar ? `<img src="${esc(mediaSrc(c.avatar))}" alt="">` : "＋"}<input type="file" accept="image/*" data-avatar="${esc(c.id)}" aria-label="인물 아이콘 변경"></label><input type="text" aria-label="인물 이름" data-char-name="${esc(c.id)}" value="${esc(c.name)}"><button data-remove="${esc(c.id)}" aria-label="인물 삭제">×</button></div><div class="char-sub"><input type="text" aria-label="보조 이름" placeholder="보조 이름 (예: 고등학생)" data-char-sub="${esc(c.id)}" value="${esc(c.sub || "")}"></div><div class="char-colors"><label>이름색 <input type="color" data-name-color="${esc(c.id)}" value="${c.nameColor || c.color}"></label><label>대사색 <input type="color" data-char-color="${esc(c.id)}" value="${c.color}"></label></div><div class="char-shape"><span>아이콘 모양</span><select data-avatar-shape="${esc(c.id)}">${[
               ["circle", T("원형")],
               ["square", T("사각형")],
               ["rounded", T("둥근 사각형")],
@@ -594,6 +595,7 @@ function sectionHTML(t) {
   return html;
 }
 function panel() {
+  syncPens();
   let oldDetails = $("controls").querySelector("details");
   if (oldDetails) advancedOpen = oldDetails.open;
   let t = tab;
@@ -984,6 +986,7 @@ $("controls").addEventListener("input", (e) => {
   if (el.id === "markMode") markMode = el.value;
   if (el.id === "markOpacity") markOpacity = Number(el.value);
   if (el.id === "textMarkColor") textMarkColor = el.value;
+  if (["markColor", "markMode", "markOpacity", "textMarkColor"].includes(el.id)) savePens();
   // 글자를 선택해 둔 상태면 형광펜·글자색을 바꾸는 즉시 적용 (선택은 유지)
   if (["markColor", "markMode", "markOpacity"].includes(el.id)) {
     if (selection) markSelection("highlight", true);
@@ -1054,6 +1057,15 @@ $("controls").addEventListener("input", (e) => {
   if (el.dataset.charName) {
     state.style.characters.find((c) => c.id === el.dataset.charName).name = el.value;
     commit();
+  }
+  if (el.dataset.charSub) {
+    let c = state.style.characters.find((c) => c.id === el.dataset.charSub);
+    if (c) {
+      c.sub = el.value.slice(0, 40);
+      if (!c.sub) delete c.sub;
+      render();
+      commit(true);
+    }
   }
   if (el.dataset.dialogue !== undefined) {
     state.assign[el.dataset.dialogue] = el.value;
